@@ -84,10 +84,10 @@ A session keeps the role it was given at sign-in. Moving someone between groups,
 
 ## Deploy
 
-Every release from v0.5.1 publishes the image for amd64 and arm64:
+Every release publishes the image for amd64 and arm64. Use 0.6.0 or newer: 0.5.1 has a sign-in bypass and no roles.
 
 ```bash
-podman pull ghcr.io/srilals/meiliops-web:0.5.1
+podman pull ghcr.io/srilals/meiliops-web:0.6.0
 ```
 
 Pin a version rather than `latest`, and mirror it to your own registry if your cluster only pulls from there. To build it yourself instead, from `app/`:
