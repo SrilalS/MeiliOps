@@ -1,5 +1,5 @@
 import { Show, createMemo, createSignal, onMount } from "solid-js";
-import { api, indexes, notifyError, refreshIndexes, trackTask } from "../../state/app";
+import { api, indexes, notifyError, readOnly, refreshIndexes, trackTask } from "../../state/app";
 import VirtualTable, { Column } from "../../components/VirtualTable";
 import JsonEditor from "../../components/JsonEditor";
 import { Confirm, Spinner, formatNumber, pretty } from "../../components/ui";
@@ -28,7 +28,9 @@ export default function DocumentsTab(props: { uid: string; initialFilter?: strin
   const [columnKeys, setColumnKeys] = createSignal<string[]>([]);
   const [selected, setSelected] = createSignal<number>();
   const [editText, setEditText] = createSignal("");
-  const [dialog, setDialog] = createSignal<"add" | "edit-fn" | "delete-ids" | "delete-filter" | "delete-all" | "delete-one">();
+  const [dialogState, setDialog] = createSignal<"add" | "edit-fn" | "delete-ids" | "delete-filter" | "delete-all" | "delete-one">();
+  // Every dialog here writes: none can open for a read-only user.
+  const dialog = () => (readOnly() ? undefined : dialogState());
   const [exporting, setExporting] = createSignal(false);
 
   // Page cache. `generation` invalidates in-flight requests when the query changes.
@@ -203,27 +205,31 @@ export default function DocumentsTab(props: { uid: string; initialFilter?: strin
           <IconRefresh />
         </button>
         <span class="sep" />
-        <button class="primary" onClick={() => setDialog("add")}>
-          <IconPlus /> Add documents
-        </button>
+        <Show when={!readOnly()}>
+          <button class="primary" onClick={() => setDialog("add")}>
+            <IconPlus /> Add documents
+          </button>
+        </Show>
         <button onClick={exportAll} disabled={exporting()}>
           {exporting() ? "Exporting…" : "Export JSON"}
         </button>
-        <details class="menu">
-          <summary>
-            More <IconChevronDown />
-          </summary>
-          <div class="menu-items">
-            <button onClick={() => setDialog("edit-fn")}>Edit with function… (experimental)</button>
-            <button onClick={() => setDialog("delete-ids")}>Delete by IDs…</button>
-            <button disabled={!query().filter.trim()} onClick={() => setDialog("delete-filter")}>
-              Delete matching current filter…
-            </button>
-            <button class="danger" onClick={() => setDialog("delete-all")}>
-              Delete ALL documents…
-            </button>
-          </div>
-        </details>
+        <Show when={!readOnly()}>
+          <details class="menu">
+            <summary>
+              More <IconChevronDown />
+            </summary>
+            <div class="menu-items">
+              <button onClick={() => setDialog("edit-fn")}>Edit with function… (experimental)</button>
+              <button onClick={() => setDialog("delete-ids")}>Delete by IDs…</button>
+              <button disabled={!query().filter.trim()} onClick={() => setDialog("delete-filter")}>
+                Delete matching current filter…
+              </button>
+              <button class="danger" onClick={() => setDialog("delete-all")}>
+                Delete ALL documents…
+              </button>
+            </div>
+          </details>
+        </Show>
       </div>
 
       <div class="muted small toolbar-info">
@@ -256,19 +262,23 @@ export default function DocumentsTab(props: { uid: string; initialFilter?: strin
                 <IconX />
               </button>
             </div>
-            <JsonEditor value={editText()} onChange={setEditText} onSubmit={saveDoc} class="grow" />
+            <JsonEditor value={editText()} onChange={setEditText} onSubmit={readOnly() ? undefined : saveDoc} readOnly={readOnly()} class="grow" />
             <div class="side-actions">
-              <button class="primary" onClick={saveDoc} title="Ctrl+Enter">
-                Save
-              </button>
+              <Show when={!readOnly()}>
+                <button class="primary" onClick={saveDoc} title="Ctrl+Enter">
+                  Save
+                </button>
+              </Show>
               <button onClick={() => copyText(editText())}>Copy</button>
               <button disabled={docId() === undefined} onClick={reloadDoc} title="Fetch this document again from the server">
                 Reload
               </button>
               <span class="grow" />
-              <button class="danger" disabled={docId() === undefined} onClick={() => setDialog("delete-one")}>
-                Delete
-              </button>
+              <Show when={!readOnly()}>
+                <button class="danger" disabled={docId() === undefined} onClick={() => setDialog("delete-one")}>
+                  Delete
+                </button>
+              </Show>
             </div>
           </div>
         </Show>

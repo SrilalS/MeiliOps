@@ -19,6 +19,18 @@ export default function ConnectionForm(props: { id?: string }) {
     if (e?.hasKey) setKey((await getConnectionKey(e.id)) ?? "");
   });
 
+  /** A key is about to travel unencrypted to another machine. */
+  const plaintextKey = () => {
+    if (!key()) return false;
+    try {
+      const u = new URL(url().trim());
+      const host = u.hostname.replace(/^\[|\]$/g, "");
+      return u.protocol === "http:" && !(host === "localhost" || host.endsWith(".localhost") || host === "::1" || /^127\./.test(host));
+    } catch {
+      return false;
+    }
+  };
+
   const runTest = async () => {
     setTest({ busy: true });
     try {
@@ -82,6 +94,9 @@ export default function ConnectionForm(props: { id?: string }) {
             </button>
           </div>
           <small class="muted">Stored in the OS credential store, never in a config file.</small>
+          <Show when={plaintextKey()}>
+            <small class="warn">This URL is plain http, so the key is sent unencrypted and anyone on the network path can read it. Use https for servers on other machines.</small>
+          </Show>
         </label>
         <label class="field">
           <span>Color</span>

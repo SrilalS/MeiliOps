@@ -112,8 +112,9 @@ export function ApiError(props: { error: unknown; onRetry?: () => void }) {
             This route is enabled at launch with <code>{launchFlag()}</code>. For local instances, set it in the instance's launch flags.
           </span>
         </Show>
-        <Show when={(e() as MeiliError)?.link}>
-          <a class="small" href={(e() as MeiliError).link} target="_blank" rel="noreferrer">
+        {/* The link comes from the server: only ever open it as a web page. */}
+        <Show when={/^https?:\/\//i.test((e() as MeiliError)?.link ?? "")}>
+          <a class="small" href={(e() as MeiliError).link} target="_blank" rel="noopener noreferrer">
             Docs
           </a>
         </Show>

@@ -1,5 +1,5 @@
 import { For, Show, createSignal } from "solid-js";
-import { api, connections, activeId, getConnectionKey, indexes, trackTask } from "../state/app";
+import { api, connections, activeId, getConnectionKey, indexes, readOnly, trackTask } from "../state/app";
 import { hosted, hostedExportUrl } from "../lib/hosted";
 import { IconPlus, IconX } from "../components/icons";
 
@@ -48,6 +48,8 @@ export default function ExportView() {
         <h2>Export to another Meilisearch</h2>
       </div>
       <p class="muted small">The server pushes documents (and optionally settings) straight to the destination instance. No dump files involved. Runs as a task.</p>
+      {/* Not in the navigation for read-only users; this covers any other way of getting here. */}
+      <Show when={!readOnly()} fallback={<p class="muted small">Your account is read only, so it can't start an export.</p>}>
       <div class="form">
         <label class="field">
           <span>Destination</span>
@@ -100,6 +102,7 @@ export default function ExportView() {
           </button>
         </div>
       </div>
+      </Show>
     </div>
   );
 }

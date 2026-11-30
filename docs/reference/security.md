@@ -30,7 +30,13 @@ The app sends no identifiers of its own in these requests.
 
 ## Local instance binaries
 
-The Meilisearch binary is downloaded from the official GitHub release and its **SHA-256** is checked against the digest GitHub publishes for that release file. A mismatch aborts the install. File operations for instances are restricted to the app's own data folder.
+The Meilisearch binary is downloaded from the official GitHub release and its **SHA-256** is checked against the digest GitHub publishes for that release file. A mismatch aborts the install, and so does a release with no published digest. The digest and the download both come from GitHub over HTTPS (Meilisearch doesn't sign its binaries), so this guards against a corrupted or swapped download, not against a compromised release. File operations for instances are restricted to the app's own data folder, following symlinks.
+
+## Desktop app hardening
+
+Docker and Podman are started by native code that accepts only the commands MeiliOps itself issues: the official Meilisearch image, `meiliops-*` containers and volumes, a port on `127.0.0.1`, and no host folders.
+
+The window runs under a Content Security Policy: scripts load only from the app itself, never inline or from a server. Links supplied by a server open only if they are `http(s)`. The connection form warns before a key is sent over plain `http` to another machine.
 
 ## Reporting a vulnerability
 

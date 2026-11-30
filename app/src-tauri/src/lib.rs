@@ -5,7 +5,10 @@
 // - `memory.rs`: WebView2 memory target while minimized (not exposed by Tauri)
 // - `process.rs`: runs side-by-side Meilisearch versions (the shell scope can't allow a
 //   per-version path)
+// - `container.rs`: runs Docker / Podman, limited to the invocations MeiliOps makes (the
+//   shell scope can only allow a program with any arguments)
 
+mod container;
 mod files;
 mod memory;
 mod process;
@@ -62,7 +65,9 @@ pub fn run() {
             process::meili_versions,
             process::meili_output,
             process::meili_spawn,
-            process::meili_kill
+            process::meili_kill,
+            container::engine_output,
+            container::engine_spawn
         ])
         .run(tauri::generate_context!())
         .expect("error while running MeiliOps");

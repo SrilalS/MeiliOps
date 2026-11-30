@@ -1,5 +1,5 @@
 import { For, Show, createResource } from "solid-js";
-import { api, notify, notifyError } from "../state/app";
+import { api, notify, notifyError, readOnly } from "../state/app";
 import { ApiError, Spinner } from "../components/ui";
 
 export default function ExperimentalView() {
@@ -28,7 +28,7 @@ export default function ExperimentalView() {
               {([name, value]) => (
                 <label class="flag">
                   <Show when={typeof value === "boolean"} fallback={<code class="small">{JSON.stringify(value)}</code>}>
-                    <input type="checkbox" checked={value as boolean} onChange={(e) => toggle(name, e.currentTarget.checked)} />
+                    <input type="checkbox" checked={value as boolean} disabled={readOnly()} onChange={(e) => toggle(name, e.currentTarget.checked)} />
                   </Show>
                   <code>{name}</code>
                 </label>

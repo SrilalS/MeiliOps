@@ -1,5 +1,5 @@
 import { For, Show, createResource, createSignal } from "solid-js";
-import { api, notifyError, trackTask } from "../state/app";
+import { api, notifyError, readOnly, trackTask } from "../state/app";
 import JsonEditor from "../components/JsonEditor";
 import { ApiError, Confirm, Modal, formatDate, formatNumber, pretty } from "../components/ui";
 import { IconPlus, IconRefresh } from "../components/icons";
@@ -81,7 +81,7 @@ function SearchRules() {
   };
 
   const open = async (uid?: string) => {
-    if (!uid) return setEditing({ uid: "", isNew: true, text: pretty(TEMPLATE) });
+    if (!uid) return readOnly() ? undefined : setEditing({ uid: "", isNew: true, text: pretty(TEMPLATE) });
     try {
       const { uid: _u, lastUpdatedAt: _l, ...rest } = await api().req<Rule>("GET", "/dynamic-search-rules/{uid}", { path: { uid } });
       setEditing({ uid, isNew: false, text: pretty(rest) });
@@ -91,6 +91,7 @@ function SearchRules() {
   };
 
   const save = async () => {
+    if (readOnly()) return;
     const e = editing()!;
     let body: unknown;
     try {
@@ -112,12 +113,14 @@ function SearchRules() {
         <button class="square" onClick={refetch} title="Refresh">
           <IconRefresh />
         </button>
-        <button class="danger" disabled={!!needs("DELETE /dynamic-search-rules")} title={needs("DELETE /dynamic-search-rules")} onClick={() => setConfirm({ kind: "all" })}>
-          Delete all…
-        </button>
-        <button class="primary" onClick={() => open()}>
-          <IconPlus /> New rule
-        </button>
+        <Show when={!readOnly()}>
+          <button class="danger" disabled={!!needs("DELETE /dynamic-search-rules")} title={needs("DELETE /dynamic-search-rules")} onClick={() => setConfirm({ kind: "all" })}>
+            Delete all…
+          </button>
+          <button class="primary" onClick={() => open()}>
+            <IconPlus /> New rule
+          </button>
+        </Show>
       </div>
       <div class="toolbar">
         <input placeholder="Rule name pattern, e.g. promo*" value={query()} onInput={(e) => (setOffset(0), setQuery(e.currentTarget.value))} />
@@ -187,16 +190,19 @@ function SearchRules() {
                       }}
                     >
                       target
-                    </button>{" "}
-                    <button
-                      class="link small err"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setConfirm({ kind: "one", uid: r.uid });
-                      }}
-                    >
-                      delete
                     </button>
+                    <Show when={!readOnly()}>
+                      {" "}
+                      <button
+                        class="link small err"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setConfirm({ kind: "one", uid: r.uid });
+                        }}
+                      >
+                        delete
+                      </button>
+                    </Show>
                   </td>
                 </tr>
               )}
@@ -207,15 +213,17 @@ function SearchRules() {
 
       <Show when={editing()}>
         <Modal
-          title={editing()!.isNew ? "New search rule" : `Edit rule ${editing()!.uid}`}
+          title={editing()!.isNew ? "New search rule" : `${readOnly() ? "Rule" : "Edit rule"} ${editing()!.uid}`}
           onClose={() => setEditing(undefined)}
           wide
           actions={
             <>
-              <button onClick={() => setEditing(undefined)}>Cancel</button>
-              <button class="primary" disabled={!editing()!.uid.trim()} onClick={save}>
-                Save
-              </button>
+              <button onClick={() => setEditing(undefined)}>{readOnly() ? "Close" : "Cancel"}</button>
+              <Show when={!readOnly()}>
+                <button class="primary" disabled={!editing()!.uid.trim()} onClick={save}>
+                  Save
+                </button>
+              </Show>
             </>
           }
         >
@@ -226,7 +234,7 @@ function SearchRules() {
             </label>
           </Show>
           <div class="editor-box">
-            <JsonEditor value={editing()!.text} onChange={(t) => setEditing({ ...editing()!, text: t })} onSubmit={save} />
+            <JsonEditor value={editing()!.text} onChange={(t) => setEditing({ ...editing()!, text: t })} onSubmit={save} readOnly={readOnly()} />
           </div>
           <p class="muted small">
             conditions: query (words, isEmpty) · time (start, end) · filter. actions: pin [{"{"}id, position, indexUid?{"}"}] · scale [{"{"}weight, ids? | filter?{"}"}] (weight &gt;1 boosts, &lt;1 demotes, 0 hides).
@@ -249,7 +257,7 @@ function SearchRules() {
           </Modal>
         )}
       </Show>
-      <Show when={confirm()}>
+      <Show when={confirm() && !readOnly()}>
         <Confirm
           title={confirm()!.kind === "all" ? "Delete all search rules" : "Delete search rule"}
           message={confirm()!.kind === "all" ? <>Delete every dynamic search rule on this server?</> : <>Delete rule {(confirm() as { uid: string }).uid}?</>}

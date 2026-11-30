@@ -1,5 +1,5 @@
 import { For, Show, createResource, createSignal } from "solid-js";
-import { api, indexes, refreshIndexes, setView, trackTask } from "../../state/app";
+import { api, indexes, readOnly, refreshIndexes, setView, trackTask } from "../../state/app";
 import { Confirm, Modal, Spinner, Stat, formatBytes, formatDate, formatNumber } from "../../components/ui";
 import { needs } from "../../lib/compat";
 import { FieldCaps, loadFieldCaps } from "../../lib/fieldCaps";
@@ -21,7 +21,9 @@ export default function IndexOverviewTab(props: { uid: string }) {
   const [stats, { refetch }] = createResource(() => api().req<IndexStats>("GET", "/indexes/{index_uid}/stats", { path: { index_uid: props.uid } }));
   // From /fields on 1.36+, from the settings before that.
   const [fields] = createResource(() => loadFieldCaps(api(), props.uid).catch(() => undefined));
-  const [dialog, setDialog] = createSignal<"rename" | "pk" | "delete" | "swap" | "compact">();
+  const [dialogState, setDialog] = createSignal<"rename" | "pk" | "delete" | "swap" | "compact">();
+  // Every dialog here writes: none can open for a read-only user.
+  const dialog = () => (readOnly() ? undefined : dialogState());
   const [input, setInput] = createSignal("");
 
   const done = async (t: { status: string } | undefined, next?: () => void) => {
@@ -33,39 +35,41 @@ export default function IndexOverviewTab(props: { uid: string }) {
 
   return (
     <div class="page-body">
-      <div class="row wrap">
-        <button
-          onClick={() => {
-            setInput(props.uid);
-            setDialog("rename");
-          }}
-        >
-          Rename
-        </button>
-        <button
-          onClick={() => {
-            setInput(info()?.primaryKey ?? "");
-            setDialog("pk");
-          }}
-        >
-          Change primary key
-        </button>
-        <button
-          onClick={() => {
-            setInput("");
-            setDialog("swap");
-          }}
-        >
-          Swap with…
-        </button>
-        <button disabled={!!needs("POST /indexes/{index_uid}/compact")} title={needs("POST /indexes/{index_uid}/compact")} onClick={() => setDialog("compact")}>
-          Compact
-        </button>
-        <span class="grow" />
-        <button class="danger" onClick={() => setDialog("delete")}>
-          Delete index
-        </button>
-      </div>
+      <Show when={!readOnly()}>
+        <div class="row wrap">
+          <button
+            onClick={() => {
+              setInput(props.uid);
+              setDialog("rename");
+            }}
+          >
+            Rename
+          </button>
+          <button
+            onClick={() => {
+              setInput(info()?.primaryKey ?? "");
+              setDialog("pk");
+            }}
+          >
+            Change primary key
+          </button>
+          <button
+            onClick={() => {
+              setInput("");
+              setDialog("swap");
+            }}
+          >
+            Swap with…
+          </button>
+          <button disabled={!!needs("POST /indexes/{index_uid}/compact")} title={needs("POST /indexes/{index_uid}/compact")} onClick={() => setDialog("compact")}>
+            Compact
+          </button>
+          <span class="grow" />
+          <button class="danger" onClick={() => setDialog("delete")}>
+            Delete index
+          </button>
+        </div>
+      </Show>
 
       <Show when={stats()} fallback={<Spinner />}>
         <div class="stats-row">

@@ -19,6 +19,8 @@ const jwk = { ...good.publicKey.export({ format: "jwk" }), kid: "k1", use: "sig"
 
 const USERS = {
   alice: { desc: "admin group member", groups: ["g-admins"] },
+  rita: { desc: "read-only group member", groups: ["g-readers"] },
+  both: { desc: "in the admin and the read-only group", groups: ["g-readers", "g-admins"] },
   bob: { desc: "not in an allowed group", groups: ["g-other"] },
   overage: { desc: "too many groups (Entra overage)", overage: true },
   forged: { desc: "token signed with the wrong key" },

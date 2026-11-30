@@ -26,11 +26,12 @@ Each server is a group of environment variables. `<ID>` is any name in capitals,
 |---|---|
 | `MEILIOPS_SERVER_<ID>_URL` | Required. The in-cluster URL, e.g. `http://meilisearch.search.svc.cluster.local:7700` |
 | `MEILIOPS_SERVER_<ID>_KEY` | The API key MeiliOps uses for that server. Take it from a Secret |
+| `MEILIOPS_SERVER_<ID>_READONLY_KEY` | Optional. The key used for [read-only users](#roles) instead, so Meilisearch refuses their changes too |
 | `MEILIOPS_SERVER_<ID>_NAME` | Display name (default: the ID) |
 | `MEILIOPS_SERVER_<ID>_COLOR` | Dot color, e.g. `#ef4444` |
 | `MEILIOPS_SERVERS` | Optional comma-separated IDs, to set the order |
 
-Everyone signed in uses the same key for a server. To limit what MeiliOps users can do, give it an [API key](./keys) scoped to the actions and indexes they need rather than the master key. Leave out the `keys.*` actions unless key management is on.
+Admins all use the same key for a server. To limit what they can do, give it an [API key](./keys) scoped to the actions and indexes they need rather than the master key. Leave out the `keys.*` actions unless key management is on.
 
 With one server configured, MeiliOps connects to it on load. With several (for example one per shard), users pick one.
 
@@ -38,25 +39,40 @@ With one server configured, MeiliOps connects to it on load. With several (for e
 
 | Variable | |
 |---|---|
-| `MEILIOPS_AUTH_ENABLED` | `true` to require sign-in |
+| `MEILIOPS_AUTH_ENABLED` | Required. `true` to require sign-in. `false` only [behind an SSO proxy](#behind-an-sso-proxy): MeiliOps then lets in anyone who can reach it. It won't start until you choose |
 | `MEILIOPS_AUTH_ISSUER_URL` | The provider's issuer. Entra ID: `https://login.microsoftonline.com/<tenant-id>/v2.0` |
 | `MEILIOPS_AUTH_PROVIDER_URL` | Where to read `.well-known/openid-configuration`, if not the issuer |
 | `MEILIOPS_AUTH_CLIENT_ID` | The app registration's client ID |
 | `MEILIOPS_AUTH_CLIENT_SECRET` | Its client secret. Take it from a Secret |
 | `MEILIOPS_AUTH_CALLBACK_URL` | `https://<host><public path>/auth/callback`, registered as a redirect URI on the app |
 | `MEILIOPS_AUTH_SCOPES` | Default `openid,profile,email` |
-| `MEILIOPS_AUTH_ALLOWED_GROUPS` | Comma-separated group object IDs or app role values. Only their members can sign in |
-| `MEILIOPS_SESSION_SECRET` | 32+ random characters, the same on every replica. Changing it signs everyone out |
-| `MEILIOPS_SESSION_HOURS` | Session length. Default `8` |
+| `MEILIOPS_AUTH_ADMIN_GROUPS` | Comma-separated group object IDs or app role values. Their members are admins. (`MEILIOPS_AUTH_ALLOWED_GROUPS`, the older name, still works) |
+| `MEILIOPS_AUTH_READONLY_GROUPS` | Comma-separated group object IDs or app role values. Their members can only read |
+| `MEILIOPS_SESSION_SECRET` | 32+ random characters. Changing it signs everyone out |
+| `MEILIOPS_SESSION_HOURS` | Session length. Default `1`, at most `8` |
 
-MeiliOps uses the authorization-code flow with PKCE, checks the ID token's signature against the provider's published keys, its issuer, audience, expiry and nonce, and then keeps a signed session cookie. It doesn't keep access or refresh tokens: it only needs to know who you are. When a session ends, the next action takes you through sign-in and back.
+MeiliOps uses the authorization-code flow with PKCE, checks the ID token's signature against the provider's published keys, its issuer, audience, expiry and nonce, and then keeps a signed session cookie. It doesn't keep access or refresh tokens: it only needs to know who you are. When a session ends, the next action takes you through sign-in and back, which is silent while you're still signed in to the provider.
+
+#### Roles
+
+| Role | Who | Can |
+|---|---|---|
+| Admin | Members of an admin group | Everything the server's key allows |
+| Read only | Members of a read-only group (and no admin group) | Browse and search: indexes, documents, settings, tasks, stats. A **Read only** label shows in the title bar |
+| - | Anyone else | Refused at sign-in |
+
+With neither variable set, everyone your provider signs in is an admin.
+
+For read-only users the MeiliOps server refuses every request that changes something (creating, updating, deleting, dumps, snapshots, exports, swaps), the API key routes and the MCP endpoint. The app follows suit: buttons and menus that change something are hidden, editors (settings, documents, webhooks, rules) open read-only, the Export, Logs and API keys screens are gone from the sidebar, and the API console lists only read operations. Set `MEILIOPS_SERVER_<ID>_READONLY_KEY` to a key with only read actions and Meilisearch enforces it as well.
+
+A session keeps the role it was given at sign-in. Moving someone between groups, or removing them, takes effect when their session ends: within `MEILIOPS_SESSION_HOURS`. Signing out ends the session at once, including any copy of its cookie. That list is kept in the pod's memory, which is one reason MeiliOps runs as a single replica.
 
 #### Microsoft Entra ID
 
 1. **App registrations → New registration**, single tenant. Add a **Web** redirect URI: your `MEILIOPS_AUTH_CALLBACK_URL`.
 2. **Certificates & secrets → New client secret.** Store it where your cluster's secrets come from (e.g. Key Vault through the Secrets Store CSI driver).
 3. **Token configuration → Add groups claim**, and pick **Groups assigned to the application**. Users in many groups otherwise get no groups in the token (MeiliOps then explains this when refusing them).
-4. **Enterprise applications → (the app) → Properties → Assignment required: Yes**, and assign the admin group. Put the same group's object ID in `MEILIOPS_AUTH_ALLOWED_GROUPS`.
+4. **Enterprise applications → (the app) → Properties → Assignment required: Yes**, and assign the admin group and the read-only group. Put their object IDs in `MEILIOPS_AUTH_ADMIN_GROUPS` and `MEILIOPS_AUTH_READONLY_GROUPS`.
 
 ### Other settings
 
@@ -84,11 +100,13 @@ podman build -t meiliops-web -f Containerfile .
 
 The image is about 80 MB: Alpine with Node.js and no other dependencies. It runs as a non-root user and works with a read-only root filesystem. `/healthz` answers without sign-in, at the root and under the public path, for probes.
 
-[`deploy/kubernetes/meiliops.yaml`](https://github.com/SrilalS/MeiliOps/blob/main/deploy/kubernetes/meiliops.yaml) is a starting point: the Secret, Deployment, Service, a Gateway API `HTTPRoute` for `/meiliops`, and a NetworkPolicy. Replace the `REPLACE_*` values, then:
+[`deploy/kubernetes/meiliops.yaml`](https://github.com/SrilalS/MeiliOps/blob/main/deploy/kubernetes/meiliops.yaml) is a production manifest: the Namespace (restricted Pod Security), Deployment, Service, a Gateway API `HTTPRoute` for `/meiliops`, and a NetworkPolicy. The Secret is separate, in [`meiliops-secret.example.yaml`](https://github.com/SrilalS/MeiliOps/blob/main/deploy/kubernetes/meiliops-secret.example.yaml), so re-applying the manifest never overwrites real secrets; create it from your secret store or with the `kubectl create secret` command in that file. Replace the `REPLACE_*` values, then:
 
 ```bash
 kubectl apply -f deploy/kubernetes/meiliops.yaml
 ```
+
+Run **one replica**. MeiliOps is a low-traffic admin tool, and the list of signed-out sessions is in the pod's memory: with several replicas a sign-out would reach only one. The manifest has no autoscaler and no PodDisruptionBudget (with one replica it would block node drains).
 
 Network access it needs:
 
@@ -103,7 +121,7 @@ If Meilisearch has its own NetworkPolicy, it must admit the MeiliOps pod too.
 
 ## Behind an SSO proxy
 
-Leave `MEILIOPS_AUTH_ENABLED` unset and route your SSO-protected ingress (for example ingress-nginx with oauth2-proxy and `auth-response-headers: X-Auth-Request-Email`) to the Service. MeiliOps then takes the user from those headers for the audit log. They're only trustworthy if nothing but the proxy can reach the pod, so keep the NetworkPolicy.
+Set `MEILIOPS_AUTH_ENABLED=false` and route your SSO-protected ingress (for example ingress-nginx with oauth2-proxy and `auth-response-headers: X-Auth-Request-Email`) to the Service. MeiliOps then takes the user from those headers for the audit log. MeiliOps itself checks nothing in this mode: anyone who can reach the pod directly gets in and can name any user in those headers. That's only safe if nothing but the proxy can reach the pod, so keep the NetworkPolicy.
 
 ## What's different from the desktop app
 
@@ -120,8 +138,11 @@ Leave `MEILIOPS_AUTH_ENABLED` unset and route your SSO-protected ingress (for ex
 ## Security details
 
 - API calls go to `/api/servers/<id>/...` on the MeiliOps pod, which forwards them only to the configured URL. Browsers can't use it to reach anything else.
+- API paths are reduced to one spelling before any decision is made (escapes decoded, a trailing slash dropped), and paths with empty or relative segments are refused. The key routes can't be reached as `//keys` or `/%6beys`, and the audit log records the path Meilisearch actually served.
 - The pod drops cookies, proxy headers and any `Authorization` header the browser sends, and adds the server's key itself.
 - API calls must carry an `X-MeiliOps` header and come from the same site, and the session cookie is `HttpOnly` and `SameSite=Lax`, so other websites can't make a signed-in user's browser call the API.
+- Signing out ends that session on the server, so a copy of its cookie stops working. Removing someone from a group takes effect when their session ends (`MEILIOPS_SESSION_HOURS`, default 1). A pod restart forgets which sessions were signed out, for what is left of that time. Changing `MEILIOPS_SESSION_SECRET` ends every session at once.
+- Admins all act with the same Meilisearch key, so scope it: with `documents.*` or the export action an admin can copy data out, including to a server of their own. Read-only users can't export.
 - After sign-in MeiliOps only redirects to its own pages, so the sign-in link can't be used to send people elsewhere.
 - Pages are served with a strict Content Security Policy and `X-Frame-Options: DENY`.
 - The audit log is one JSON line per event on the pod's stdout: sign-ins and refused sign-ins (with the reason), sign-outs, and requests with time, user, server, `kind` (`read` or `write`), method, path with query string, status and duration. Refused requests and requests that couldn't reach Meilisearch are logged too.
@@ -144,7 +165,7 @@ Open `http://localhost:8098/meiliops/`.
 
 ### Sign-in, with a mock provider
 
-`app/scripts/mock-oidc.mjs` is a test-only OpenID Connect provider with users that sign in fine, aren't in the allowed group, or produce forged, expired or mismatched tokens. `app/scripts/test-hosted-auth.mjs` runs the whole flow against it. With a Meilisearch on `http://127.0.0.1:7700`:
+`app/scripts/mock-oidc.mjs` is a test-only OpenID Connect provider with users that sign in as admin or read-only, aren't in an allowed group, or produce forged, expired or mismatched tokens. `app/scripts/test-hosted-auth.mjs` runs the whole flow against it. With a Meilisearch on `http://127.0.0.1:7700`:
 
 ```bash
 npm run build:web
@@ -154,7 +175,7 @@ MEILIOPS_SERVER_LOCAL_URL=http://127.0.0.1:7700 MEILIOPS_SERVER_LOCAL_KEY=<key> 
 MEILIOPS_AUTH_ENABLED=true MEILIOPS_AUTH_ISSUER_URL=http://localhost:9099/tenant-1/v2.0 \
 MEILIOPS_AUTH_CLIENT_ID=meiliops-client MEILIOPS_AUTH_CLIENT_SECRET=meiliops-secret \
 MEILIOPS_AUTH_CALLBACK_URL=http://localhost:8090/meiliops/auth/callback \
-MEILIOPS_AUTH_ALLOWED_GROUPS=g-admins MEILIOPS_SESSION_SECRET=local-test-session-secret-0123456789 \
+MEILIOPS_AUTH_ADMIN_GROUPS=g-admins MEILIOPS_AUTH_READONLY_GROUPS=g-readers MEILIOPS_SESSION_SECRET=local-test-session-secret-0123456789 \
 node dist-server/main.js &
 node scripts/test-hosted-auth.mjs
 ```

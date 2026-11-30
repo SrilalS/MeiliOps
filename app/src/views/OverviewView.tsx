@@ -1,5 +1,5 @@
 import { For, Show, createResource, createSignal } from "solid-js";
-import { api, notify, refreshIndexes, server, setView, trackTask } from "../state/app";
+import { api, notify, readOnly, refreshIndexes, server, setView, trackTask } from "../state/app";
 import { errorMessage } from "../api/meili";
 import { copyText } from "../lib/platform";
 import { ApiError, Spinner, Stat, formatBytes, formatAgo, formatDate, formatNumber } from "../components/ui";
@@ -68,8 +68,10 @@ export default function OverviewView() {
         >
           <IconRefresh /> Refresh
         </button>
-        <button onClick={dump}>Create dump</button>
-        <button onClick={snapshot}>Create snapshot</button>
+        <Show when={!readOnly()}>
+          <button onClick={dump}>Create dump</button>
+          <button onClick={snapshot}>Create snapshot</button>
+        </Show>
       </div>
 
       <div class="stats-row">
@@ -87,7 +89,7 @@ export default function OverviewView() {
       </div>
 
       {/* Hosted mode: the proxied URL needs the SSO session and MeiliOps' CSRF header, so MCP clients can't use it. */}
-      <Show when={supports("POST /mcp") && !hosted}>
+      <Show when={supports("POST /mcp") && !hosted && !readOnly()}>
         <McpCard />
       </Show>
 

@@ -1,6 +1,8 @@
 // End-to-end checks of hosted MeiliOps' built-in sign-in against scripts/mock-oidc.mjs:
 // routing under the public path, the sign-in flow, refused and forged tokens, session
-// tampering, code replay, state mismatch, open redirects and sign-out.
+// tampering, the key routes under odd path spellings, the read-only role, code replay, state
+// mismatch, open redirects and sign-out. Needs MEILIOPS_AUTH_ADMIN_GROUPS=g-admins and
+// MEILIOPS_AUTH_READONLY_GROUPS=g-readers.
 // Setup: docs/guide/hosted.md, "Sign-in, with a mock provider".
 //   node scripts/test-hosted-auth.mjs   (APP=http://localhost:8090, public path /meiliops)
 const APP = process.env.APP ?? "http://localhost:8090";
@@ -59,7 +61,7 @@ const setCookie = alice.cb.headers.getSetCookie().find((c) => c.startsWith("meil
 check("session cookie is HttpOnly, SameSite=Lax, Path=/meiliops", /HttpOnly/.test(setCookie) && /SameSite=Lax/.test(setCookie) && /Path=\/meiliops/.test(setCookie), setCookie);
 r = await get(`${APP}/meiliops/api/config`, alice.jar);
 const cfg = await r.json();
-check("alice: /api/config shows the user and sign-out", r.status === 200 && cfg.user === "alice@example.com" && cfg.signOut === true, JSON.stringify(cfg));
+check("alice: /api/config shows the user, the admin role and sign-out", r.status === 200 && cfg.user === "alice@example.com" && cfg.role === "admin" && cfg.signOut === true, JSON.stringify(cfg));
 r = await get(`${APP}/meiliops/api/servers/${encodeURIComponent(cfg.servers[0].id)}/version`, alice.jar, { "x-meiliops": "1" });
 check("alice: proxied API works", r.status === 200 && typeof (await r.json()).pkgVersion === "string", r.status);
 r = await get(`${APP}/meiliops/`, alice.jar);
@@ -72,6 +74,61 @@ const evilBody = Buffer.from(JSON.stringify({ ...JSON.parse(Buffer.from(body, "b
 forgedJar.set("meiliops_session", `${evilBody}.${mac}`);
 r = await get(`${APP}/meiliops/api/config`, forgedJar);
 check("edited session cookie is rejected", r.status === 401, r.status);
+
+// The login cookie is signed with the same secret: it must not pass as a session.
+const loginOnly = new Map();
+await get(`${APP}/meiliops/auth/login`, loginOnly);
+check("login starts with a login cookie", loginOnly.has("meiliops_login"), [...loginOnly.keys()].join(","));
+r = await get(`${APP}/meiliops/api/config`, new Map([["meiliops_session", loginOnly.get("meiliops_login")]]));
+check("login cookie replayed as a session is rejected", r.status === 401, r.status);
+
+// Key routes stay closed however the path is spelled (MEILIOPS_ALLOW_KEY_MANAGEMENT is off here)
+const api = `${APP}/meiliops/api/servers/${encodeURIComponent(cfg.servers[0].id)}`;
+for (const [path, expect] of [
+  ["/keys", 403],
+  ["/keys/", 403],
+  ["/keys/abc", 403],
+  ["/%6beys", 403],
+  ["/%6Beys/abc", 403],
+  ["//keys", 400],
+  ["/x%2Fkeys", 400],
+]) {
+  r = await get(api + path, alice.jar, { "x-meiliops": "1" });
+  check(`key routes: ${path} is ${expect}`, r.status === expect, r.status);
+}
+r = await get(`${api}/%76ersion/`, alice.jar, { "x-meiliops": "1" });
+check("an escaped path with a trailing slash still reaches its route", r.status === 200, r.status);
+
+// Roles (MEILIOPS_AUTH_READONLY_GROUPS=g-readers): read-only users can read, nothing else
+const rita = await signIn("rita");
+r = await get(`${APP}/meiliops/api/config`, rita.jar);
+const ritaCfg = await r.json();
+check("rita: signed in with the readonly role", r.status === 200 && ritaCfg.role === "readonly" && ritaCfg.keyManagement === false, JSON.stringify(ritaCfg));
+const send = (jar, method, path, body) =>
+  fetch(api + path, { method, redirect: "manual", headers: { cookie: cookieHeader(jar), "x-meiliops": "1", "content-type": "application/json" }, body: body && JSON.stringify(body) });
+r = await send(rita.jar, "GET", "/version");
+check("rita: GET is allowed", r.status === 200, r.status);
+r = await send(rita.jar, "POST", "/indexes/meiliops-role-test/search", { q: "" });
+check("rita: a search (POST) is allowed through", r.status !== 403 && r.status !== 401, r.status);
+for (const [method, path, body] of [
+  ["POST", "/indexes", { uid: "meiliops-role-test" }],
+  ["PATCH", "/indexes/meiliops-role-test/settings", {}],
+  ["DELETE", "/indexes/meiliops-role-test"],
+  ["POST", "/dumps"],
+  ["POST", "/export", { url: "https://evil.example" }],
+  ["POST", "/mcp", {}],
+  ["GET", "/keys"],
+  ["POST", "/%69ndexes", { uid: "meiliops-role-test" }],
+]) {
+  r = await send(rita.jar, method, path, body);
+  const code = (await r.json().catch(() => ({}))).code;
+  check(`rita: ${method} ${path} is refused as read-only`, r.status === 403 && code === "meiliops_read_only", `${r.status} ${code}`);
+}
+r = await send(alice.jar, "GET", "/indexes/meiliops-role-test");
+check("rita's refused changes never reached Meilisearch", r.status === 404, r.status);
+const both = await signIn("both");
+r = await get(`${APP}/meiliops/api/config`, both.jar);
+check("in both groups: admin", (await r.json()).role === "admin", r.status);
 
 // Refusals
 for (const [user, expect, text] of [
@@ -107,12 +164,21 @@ const open = await signIn("alice", "//evil.example/");
 check("returnTo //evil.example falls back to /meiliops/", open.cb.headers.get("location") === "/meiliops/", open.cb.headers.get("location"));
 const abs = await signIn("alice", "https://evil.example/");
 check("absolute returnTo falls back to /meiliops/", abs.cb.headers.get("location") === "/meiliops/", abs.cb.headers.get("location"));
+const tab = await signIn("alice", "/meiliops/\t/evil.example/");
+check("returnTo with a tab falls back to /meiliops/", tab.cb.headers.get("location") === "/meiliops/", JSON.stringify(tab.cb.headers.get("location")));
+const nl = await signIn("alice", "/meiliops/\n/evil.example/");
+check("returnTo with a newline falls back to /meiliops/", nl.cb.headers.get("location") === "/meiliops/", JSON.stringify(nl.cb.headers.get("location")));
 
 // Sign out
+const stolen = new Map(alice.jar);
 r = await get(`${APP}/meiliops/auth/logout`, alice.jar);
 check("logout clears the session", r.status === 302 && !alice.jar.has("meiliops_session"), r.status);
 r = await get(`${APP}/meiliops/api/config`, alice.jar);
 check("after logout the API is 401", r.status === 401, r.status);
+r = await get(`${APP}/meiliops/api/config`, stolen);
+check("a copy of the signed-out session cookie is rejected", r.status === 401, r.status);
+r = await get(`${APP}/meiliops/api/config`, rita.jar);
+check("another user's session is unaffected by that sign-out", r.status === 200, r.status);
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

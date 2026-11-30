@@ -1,5 +1,5 @@
 import { For, Show, createResource, createSignal } from "solid-js";
-import { api, notify, notifyError } from "../state/app";
+import { api, notify, notifyError, readOnly } from "../state/app";
 import { errorMessage } from "../api/meili";
 import JsonEditor from "../components/JsonEditor";
 import { ApiError, Confirm, Modal, Tabs, pretty } from "../components/ui";
@@ -38,9 +38,11 @@ export default function ChatsView() {
         <button class="square" onClick={refetch} title="Refresh">
           <IconRefresh />
         </button>
-        <button class="primary" onClick={() => setCreating(true)}>
-          <IconPlus /> New workspace
-        </button>
+        <Show when={!readOnly()}>
+          <button class="primary" onClick={() => setCreating(true)}>
+            <IconPlus /> New workspace
+          </button>
+        </Show>
       </div>
       <Show when={!list.error} fallback={<ApiError error={list.error} />}>
         <div class="split">
@@ -67,10 +69,12 @@ export default function ChatsView() {
                       value={tab()}
                       onChange={setTab}
                     />
-                    <button onClick={() => setConfirm("reset")}>Reset settings</button>
-                    <button class="danger" onClick={() => setConfirm("delete")}>
-                      Delete
-                    </button>
+                    <Show when={!readOnly()}>
+                      <button onClick={() => setConfirm("reset")}>Reset settings</button>
+                      <button class="danger" onClick={() => setConfirm("delete")}>
+                        Delete
+                      </button>
+                    </Show>
                   </div>
                   <Show when={tab() === "chat"} fallback={<WorkspaceSettings uid={uid} />}>
                     <Playground uid={uid} />
@@ -82,7 +86,7 @@ export default function ChatsView() {
         </div>
       </Show>
 
-      <Show when={creating()}>
+      <Show when={creating() && !readOnly()}>
         <Modal
           title="New chat workspace"
           onClose={() => setCreating(false)}
@@ -113,7 +117,7 @@ export default function ChatsView() {
           <p class="muted small">Creates the workspace with placeholder OpenAI settings. Edit them in the Settings tab.</p>
         </Modal>
       </Show>
-      <Show when={confirm() && ws()}>
+      <Show when={confirm() && ws() && !readOnly()}>
         <Confirm
           title={confirm() === "delete" ? "Delete workspace" : "Reset workspace settings"}
           message={<>{confirm() === "delete" ? "Delete" : "Reset settings of"} workspace “{ws()}”?</>}
@@ -146,6 +150,7 @@ function WorkspaceSettings(props: { uid: string }) {
     return s;
   });
   const save = async () => {
+    if (readOnly()) return;
     try {
       await api().req("PATCH", "/chats/{workspace_uid}/settings", { path: { workspace_uid: props.uid }, body: JSON.parse(text()) });
       notify("success", "Workspace settings saved");
@@ -158,13 +163,15 @@ function WorkspaceSettings(props: { uid: string }) {
     <>
       <p class="muted small">source: openAi · mistral · azureOpenAi · vLlm. The API key is redacted when read back. Leave it unchanged to keep the stored one.</p>
       <div class="editor-box fill">
-        <JsonEditor value={text()} onChange={setText} original={server()} onSubmit={save} />
+        <JsonEditor value={text()} onChange={setText} original={server()} onSubmit={save} readOnly={readOnly()} />
       </div>
-      <div class="row">
-        <button class="primary" onClick={save}>
-          Save (Ctrl+Enter)
-        </button>
-      </div>
+      <Show when={!readOnly()}>
+        <div class="row">
+          <button class="primary" onClick={save}>
+            Save (Ctrl+Enter)
+          </button>
+        </div>
+      </Show>
     </>
   );
 }

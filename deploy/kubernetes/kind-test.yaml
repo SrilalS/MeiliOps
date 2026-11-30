@@ -97,6 +97,7 @@ spec:
       securityContext:
         runAsNonRoot: true
         runAsUser: 10001
+        runAsGroup: 10001
         seccompProfile: { type: RuntimeDefault }
       containers:
         - name: meiliops
@@ -117,6 +118,7 @@ spec:
             # Served under /meiliops, as behind a shared Gateway. Sign-in is off here: kind has no
             # identity provider. docs/guide/hosted.md shows how to test it with a mock provider.
             - { name: MEILIOPS_PUBLIC_PATH, value: "/meiliops" }
+            - { name: MEILIOPS_AUTH_ENABLED, value: "false" }
             - { name: MEILIOPS_AUDIT, value: "all" }
           readinessProbe:
             httpGet: { path: /healthz, port: http }

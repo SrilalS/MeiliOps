@@ -1,6 +1,6 @@
 import { Show, createSignal, onCleanup, onMount } from "solid-js";
 import { Task } from "../api/meili";
-import { api, indexes, notify, notifyError, online, refreshIndexes, trackTask } from "../state/app";
+import { api, indexes, notify, notifyError, online, readOnly, refreshIndexes, trackTask } from "../state/app";
 import VirtualTable, { Column } from "../components/VirtualTable";
 import JsonEditor from "../components/JsonEditor";
 import { Confirm, StatusPill, formatDate, formatNumber, pretty } from "../components/ui";
@@ -155,13 +155,15 @@ export default function TasksView() {
           ))}
         </select>
         <span class="grow" />
-        <button disabled={!!needs("POST /tasks/compact")} onClick={() => setConfirm("compact")} title={needs("POST /tasks/compact") ?? "Experimental: taskQueueCompactionRoute"}>
-          Compact queue…
-        </button>
-        <button onClick={() => setConfirm("cancel")}>Cancel matching…</button>
-        <button class="danger" onClick={() => setConfirm("delete")}>
-          Delete matching…
-        </button>
+        <Show when={!readOnly()}>
+          <button disabled={!!needs("POST /tasks/compact")} onClick={() => setConfirm("compact")} title={needs("POST /tasks/compact") ?? "Experimental: taskQueueCompactionRoute"}>
+            Compact queue…
+          </button>
+          <button onClick={() => setConfirm("cancel")}>Cancel matching…</button>
+          <button class="danger" onClick={() => setConfirm("delete")}>
+            Delete matching…
+          </button>
+        </Show>
       </div>
       <div class="split">
         <div class="split-main">
@@ -180,7 +182,7 @@ export default function TasksView() {
             <div class="side-head">
               <b>Task {task()!.uid}</b>
               <span class="grow" />
-              <Show when={task()!.status === "enqueued" || task()!.status === "processing"}>
+              <Show when={!readOnly() && (task()!.status === "enqueued" || task()!.status === "processing")}>
                 <button onClick={() => trackTask(api().req("POST", "/tasks/cancel", { query: { uids: task()!.uid } }), `Cancel task ${task()!.uid}`).then(load)}>Cancel task</button>
               </Show>
               <button onClick={loadPayload}>Payload</button>
@@ -192,7 +194,7 @@ export default function TasksView() {
           </div>
         </Show>
       </div>
-      <Show when={confirm() === "compact"}>
+      <Show when={!readOnly() && confirm() === "compact"}>
         <Confirm
           title="Compact task queue"
           message={
@@ -205,7 +207,7 @@ export default function TasksView() {
           onConfirm={compact}
         />
       </Show>
-      <Show when={confirm() === "cancel" || confirm() === "delete"}>
+      <Show when={!readOnly() && (confirm() === "cancel" || confirm() === "delete")}>
         <Confirm
           title={confirm() === "cancel" ? "Cancel tasks" : "Delete tasks"}
           message={

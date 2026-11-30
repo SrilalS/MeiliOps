@@ -187,25 +187,43 @@ async function spawnNative(version: string, args: string[], cwd: string, env: Re
 
 const nativeOutput = (version: string, args: string[]) => invoke<{ code: number | null; stdout: string; stderr: string }>("meili_output", { version, args });
 
-// ---------- container engines (Docker / Podman through the shell plugin) ----------
+// ---------- container engines (Docker / Podman through container.rs) ----------
+// container.rs only runs the exact commands built in this file. A new or changed command
+// must be added to its allowlist (and its tests) too.
 
-/** Scope names per engine, in the order to try (capabilities/default.json). */
+/** Program names per engine, in the order to try (container.rs maps them to paths). */
 const PROGRAMS: Record<"docker" | "podman", string[]> = {
   docker: ["docker", "docker-usr-local", "docker-homebrew", "docker-app"],
   podman: ["podman", "podman-usr-local", "podman-homebrew", "podman-opt"],
 };
 
-async function engineCmd(engine: "docker" | "podman", args: string[], opts: { env?: Record<string, string> } = {}) {
+type ProcOutput = { code: number | null; stdout: string; stderr: string };
+
+const engineOutput = (programName: string, args: string[]) => invoke<ProcOutput>("engine_output", { programName, args });
+
+function engineProgram(engine: "docker" | "podman"): string {
   const program = s.engines[engine]?.program;
   if (!program) throw new Error(`${engineLabel(engine)} isn't installed.`);
-  const { Command } = await import("@tauri-apps/plugin-shell");
-  return Command.create(program, args, opts);
+  return program;
 }
 
 async function engineRun(engine: "docker" | "podman", args: string[]) {
-  const out = await (await engineCmd(engine, args)).execute();
+  const out = await engineOutput(engineProgram(engine), args);
   if (out.code !== 0) throw new Error(out.stderr.trim() || `${engineLabel(engine)} exited with code ${out.code}`);
   return out.stdout;
+}
+
+/** Start an engine command and stream its output line by line. */
+async function engineSpawn(engine: "docker" | "podman", args: string[], env: Record<string, string>, onLine: (l: string) => void, onClose: (code: number | null) => void): Promise<Child> {
+  const programName = engineProgram(engine);
+  const { Channel } = await import("@tauri-apps/api/core");
+  const ch = new Channel<ProcEvent>();
+  ch.onmessage = (m) => {
+    if (m.event === "close") onClose(m.data.code);
+    else onLine(m.event === "error" ? `[error] ${m.data}` : m.data);
+  };
+  const pid = await invoke<number>("engine_spawn", { programName, args, env, onEvent: ch });
+  return { pid, kill: () => invoke<void>("meili_kill", { pid }) };
 }
 
 const containerName = (id: string) => `meiliops-${id}`;
@@ -213,18 +231,17 @@ const volumeName = (id: string) => `meiliops-${id}`;
 const imageRef = (version: string) => `${IMAGE}:v${version}`;
 
 async function detectEngine(engine: "docker" | "podman"): Promise<EngineInfo | undefined> {
-  const { Command } = await import("@tauri-apps/plugin-shell");
   for (const program of PROGRAMS[engine]) {
     try {
-      const v = await Command.create(program, ["--version"]).execute();
+      const v = await engineOutput(program, ["--version"]);
       if (v.code !== 0) continue;
       const version = v.stdout.match(/(\d+\.\d+\.\d+)/)?.[1] ?? v.stdout.trim();
       // `info` needs the daemon (Docker) or a running machine (Podman on Windows/macOS).
-      const info = await Command.create(program, ["info", "--format", "{{json .}}"]).execute();
+      const info = await engineOutput(program, ["info", "--format", "{{json .}}"]);
       const running = info.code === 0;
       let images: string[] = [];
       if (running) {
-        const out = await Command.create(program, ["images", IMAGE, "--format", "{{.Tag}}"]).execute();
+        const out = await engineOutput(program, ["images", IMAGE, "--format", "{{.Tag}}"]);
         images = newestFirst(out.stdout.split(/\s+/).filter((t) => /^v\d/.test(t)).map((t) => t.slice(1)));
       }
       return { program, version, running, images };
@@ -450,6 +467,9 @@ export async function listReleases(): Promise<Release[]> {
 
 export async function installVersion(rel: Release, onProgress: (phase: string, done: number, total: number) => void) {
   if (!rel.url) throw new Error(`${rel.tag} has no binary for this platform.`);
+  // Never install a binary that can't be checked. Every release MeiliOps supports has a digest.
+  if (!rel.sha256) throw new Error(`GitHub publishes no SHA-256 for ${rel.tag}, so the download can't be verified. It was not installed.`);
+  const expected = rel.sha256.toLowerCase();
   if (s.instances.some((i) => engineOf(i) === "native" && i.version === rel.version && isLive(rt(i.id).status))) {
     throw new Error(`Stop the instances running ${rel.tag} before reinstalling it.`);
   }
@@ -462,13 +482,11 @@ export async function installVersion(rel: Release, onProgress: (phase: string, d
 
   await download(rel.url, tmp, (e) => onProgress("Downloading", e.progressTotal, e.total || rel.size || 0));
 
-  if (rel.sha256) {
-    onProgress("Verifying SHA-256", rel.size ?? 0, rel.size ?? 0);
-    const actual = await files.sha256(tmp);
-    if (actual !== rel.sha256) {
-      await files.remove(tmp);
-      throw new Error(`Checksum mismatch — expected ${rel.sha256.slice(0, 12)}…, got ${actual.slice(0, 12)}…. The download was discarded.`);
-    }
+  onProgress("Verifying SHA-256", rel.size ?? 0, rel.size ?? 0);
+  const actual = (await files.sha256(tmp)).toLowerCase();
+  if (actual !== expected) {
+    await files.remove(tmp);
+    throw new Error(`Checksum mismatch: expected ${expected.slice(0, 12)}…, got ${actual.slice(0, 12)}…. The download was discarded.`);
   }
 
   await files.replace(tmp, target); // also sets the executable bit on macOS/Linux
@@ -486,13 +504,8 @@ export async function removeVersion(version: string) {
 }
 
 export async function pullImage(engine: "docker" | "podman", version: string, onLine: (l: string) => void = () => {}) {
-  const cmd = await engineCmd(engine, ["pull", imageRef(version)]);
   const code = await new Promise<number | null>((resolve, reject) => {
-    cmd.stdout.on("data", onLine);
-    cmd.stderr.on("data", onLine);
-    cmd.on("close", ({ code }) => resolve(code));
-    cmd.on("error", reject);
-    cmd.spawn().catch(reject);
+    engineSpawn(engine, ["pull", imageRef(version)], {}, onLine, resolve).catch(reject);
   });
   if (code !== 0) throw new Error(`Pulling ${imageRef(version)} failed (exit code ${code}). See the logs.`);
   await refreshEngines();
@@ -617,12 +630,7 @@ export async function startInstance(id: string) {
         imageRef(version), "/bin/meilisearch", ...args,
       ];
       pushLog(id, `$ ${engine} ${run.join(" ")}`);
-      const cmd = await engineCmd(engine, run, { env });
-      cmd.stdout.on("data", (l: string) => pushLog(id, l));
-      cmd.stderr.on("data", (l: string) => pushLog(id, l));
-      cmd.on("error", (e: string) => pushLog(id, `[error] ${e}`));
-      cmd.on("close", ({ code }: { code: number | null }) => onClose(code));
-      const proc = await cmd.spawn();
+      const proc = await engineSpawn(engine, run, env, (l) => pushLog(id, l), onClose);
       children.set(id, containerChild(engine, id, proc));
     }
   } catch (e) {
@@ -676,14 +684,10 @@ async function adoptContainers() {
       if (engineOf(inst) !== engine || children.has(inst.id) || !names.includes(containerName(inst.id))) continue;
       const id = inst.id;
       s.setRuntime(id, { status: "running", logs: [`[reattached to running container ${containerName(id)}]`], startedAt: Date.now() });
-      const cmd = await engineCmd(engine, ["logs", "-f", "--tail", "200", containerName(id)]);
-      cmd.stdout.on("data", (l: string) => pushLog(id, l));
-      cmd.stderr.on("data", (l: string) => pushLog(id, l));
-      cmd.on("close", () => {
+      const proc = await engineSpawn(engine, ["logs", "-f", "--tail", "200", containerName(id)], {}, (l) => pushLog(id, l), () => {
         children.delete(id);
         s.setRuntime(id, (r) => ({ ...r, status: "stopped" }));
       });
-      const proc = await cmd.spawn();
       children.set(id, containerChild(engine, id, proc));
     }
   }

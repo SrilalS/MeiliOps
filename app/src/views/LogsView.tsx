@@ -1,5 +1,5 @@
 import { For, Show, createSignal, onCleanup } from "solid-js";
-import { api, notify, notifyError } from "../state/app";
+import { api, notify, notifyError, readOnly } from "../state/app";
 import { errorMessage } from "../api/meili";
 import { downloadText, isTauri } from "../lib/platform";
 import { hosted } from "../lib/hosted";
@@ -7,6 +7,25 @@ import { hosted } from "../lib/hosted";
 const MAX_LINES = 5000;
 
 export default function LogsView() {
+  // Opening, releasing and configuring the stream are all writes the hosted server refuses for read-only users.
+  return (
+    <Show
+      when={!readOnly()}
+      fallback={
+        <div class="page">
+          <div class="page-head">
+            <h2>Logs</h2>
+          </div>
+          <div class="empty muted">Live logs need an administrator account.</div>
+        </div>
+      }
+    >
+      <LogStream />
+    </Show>
+  );
+}
+
+function LogStream() {
   // "info" is nearly silent for normal traffic; "debug" shows every HTTP request and task step.
   const [target, setTarget] = createSignal("debug");
   const [mode, setMode] = createSignal<"human" | "json" | "profile">("human");

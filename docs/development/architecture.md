@@ -8,14 +8,15 @@
 │               │    tasks, toasts)    reachability hooks)              │
 │               ├─ state/instances.ts ─┬─ process.rs ───▶ meilisearch   │
 │               │                      │                  (native)      │
-│               │                      └─ shell plugin ─▶ docker/podman │
+│               │                      └─ container.rs ─▶ docker/podman │
 │               └─ state/updater.ts ── updater plugin ──▶ GitHub        │
 ├───────────────────────────────────────────────────────────────────────┤
-│  Tauri 2 shell (Rust, under 400 lines)                                │
-│   lib.rs      OS keychain for API keys                                │
-│   files.rs    file ops inside the app data folder                     │
-│   memory.rs   WebView2 memory target while minimized                  │
-│   process.rs  side-by-side Meilisearch versions                       │
+│  Tauri 2 shell (Rust, a few hundred lines)                            │
+│   lib.rs       OS keychain for API keys                               │
+│   files.rs     file ops inside the app data folder                    │
+│   memory.rs    WebView2 memory target while minimized                 │
+│   process.rs   side-by-side Meilisearch versions                      │
+│   container.rs Docker / Podman, only the commands MeiliOps issues     │
 │   plugins     store · shell · http · upload · os · updater · process  │
 └───────────────────────────────────────────────────────────────────────┘
 ```

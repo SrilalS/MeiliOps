@@ -17,8 +17,21 @@ use tauri::{AppHandle, Manager, Runtime};
 pub(crate) fn checked<R: Runtime>(app: &AppHandle<R>, path: &str) -> Result<PathBuf, String> {
     let root = app.path().app_local_data_dir().map_err(|e| e.to_string())?;
     let p = PathBuf::from(path);
+    let outside = || format!("path is outside the app data directory: {path}");
     if !p.is_absolute() || p.components().any(|c| matches!(c, Component::ParentDir)) || !p.starts_with(&root) {
-        return Err(format!("path is outside the app data directory: {path}"));
+        return Err(outside());
+    }
+    // The check above is on the text of the path. A symlink or junction inside the data dir
+    // could still point elsewhere, so also compare where the deepest existing part really is.
+    // (Skipped until the data dir exists: nothing can be linked inside it yet.)
+    if let Ok(real_root) = fs::canonicalize(&root) {
+        let mut existing = p.as_path();
+        while !existing.exists() {
+            existing = existing.parent().ok_or_else(outside)?;
+        }
+        if !fs::canonicalize(existing).map_err(|e| e.to_string())?.starts_with(&real_root) {
+            return Err(outside());
+        }
     }
     Ok(p)
 }

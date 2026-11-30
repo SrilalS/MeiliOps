@@ -6,7 +6,7 @@
 
 import { For, JSX, Show, createSignal, onCleanup, onMount } from "solid-js";
 import { Dynamic } from "solid-js/web";
-import { activeConnection, activeId, connect, connected, connections, disconnect, hostedSignOut, hostedUser, openConnectionForm, server, setView, view } from "../state/app";
+import { activeConnection, activeId, connect, connected, connections, disconnect, hostedSignOut, hostedUser, openConnectionForm, readOnly, server, setView, view } from "../state/app";
 import { hosted, signOut } from "../lib/hosted";
 import { runningCount } from "../state/instances";
 import { ThemeMode, setThemeMode, themeMode } from "../state/theme";
@@ -82,6 +82,11 @@ export default function TitleBar() {
         </span>
       </Show>
       <span class="grow" data-tauri-drag-region />
+      <Show when={readOnly()}>
+        <span class="pill hint" title="You can browse and search. The server refuses changes from your account.">
+          Read only
+        </span>
+      </Show>
       <Show when={availableUpdate()}>
         <button class="titlebar-btn update-btn" title={`Update to MeiliOps ${availableUpdate()!.version}`} onClick={openUpdateDialog}>
           <IconUpdate />
@@ -197,7 +202,10 @@ function ConnectionPicker() {
             fallback={
               <>
                 <Show when={hostedUser()}>
-                  <div class="popover-empty">Signed in as {hostedUser()}</div>
+                  <div class="popover-empty">
+                    Signed in as {hostedUser()}
+                    {readOnly() ? " (read only)" : ""}
+                  </div>
                 </Show>
                 <Show when={hostedSignOut()}>
                   <div class="popover-item" onClick={signOut}>

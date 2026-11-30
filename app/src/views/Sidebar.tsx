@@ -1,6 +1,6 @@
 import { Component, For, Show, createSignal } from "solid-js";
 import { Dynamic } from "solid-js/web";
-import { activeId, connect, connected, connections, indexes, keyManagement, openConnectionForm, refreshIndexes, setView, view, View } from "../state/app";
+import { activeId, connect, connected, connections, indexes, keyManagement, openConnectionForm, readOnly, refreshIndexes, setView, view, View } from "../state/app";
 import { formatNumber } from "../components/ui";
 import CreateIndexDialog from "./CreateIndexDialog";
 import { runningCount } from "../state/instances";
@@ -60,6 +60,10 @@ const NAV: { group: string; items: NavItem[] }[] = [
   },
 ];
 
+/** Screens a read-only user can't use: Export only writes, and opening the log stream is a POST. */
+const WRITE_ONLY: View["kind"][] = ["export", "logs"];
+const shown = (n: NavItem) => (n.kind !== "keys" || keyManagement()) && !(readOnly() && (n.kind === "keys" || WRITE_ONLY.includes(n.kind)));
+
 export default function Sidebar() {
   const [filter, setFilter] = createSignal("");
   const [creating, setCreating] = createSignal(false);
@@ -118,8 +122,8 @@ export default function Sidebar() {
             {(g) => (
               <>
                 <div class="nav-group">{g.group}</div>
-                {/* Hosted servers hide API keys unless they allow key management. */}
-                <For each={g.items.filter((n) => n.kind !== "keys" || keyManagement())}>
+                {/* Hosted servers hide API keys unless they allow key management, and write-only screens from read-only users. */}
+                <For each={g.items.filter(shown)}>
                   {(n) => (
                     <div
                       class="nav-item"
@@ -146,9 +150,11 @@ export default function Sidebar() {
               <button class="icon-btn" title="Refresh" onClick={refreshIndexes}>
                 <IconRefresh />
               </button>
-              <button class="icon-btn" title="Create index" onClick={() => setCreating(true)}>
-                <IconPlus />
-              </button>
+              <Show when={!readOnly()}>
+                <button class="icon-btn" title="Create index" onClick={() => setCreating(true)}>
+                  <IconPlus />
+                </button>
+              </Show>
             </span>
           </div>
           <Show when={indexes().length > 6}>
@@ -176,7 +182,7 @@ export default function Sidebar() {
           </For>
         </div>
       </Show>
-      <Show when={creating()}>
+      <Show when={creating() && !readOnly()}>
         <CreateIndexDialog onClose={() => setCreating(false)} />
       </Show>
     </aside>

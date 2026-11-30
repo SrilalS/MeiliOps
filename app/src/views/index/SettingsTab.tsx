@@ -1,6 +1,6 @@
 import { For, Show, createMemo, createResource, createSignal } from "solid-js";
 import { ApiPath } from "../../api/meili";
-import { api, notify, trackTask } from "../../state/app";
+import { api, notify, readOnly, trackTask } from "../../state/app";
 import JsonEditor from "../../components/JsonEditor";
 import { ApiError, Confirm, Empty, Spinner, pretty } from "../../components/ui";
 import { needs, serverVersion, settingMissing, shortVersion } from "../../lib/compat";
@@ -11,7 +11,9 @@ const ALL: SettingDef = { key: "*", slug: "", method: "PATCH", group: "", label:
 
 export default function SettingsTab(props: { uid: string }) {
   const [current, setCurrent] = createSignal<SettingDef>(SETTINGS[0]);
-  const [confirm, setConfirm] = createSignal<"reset" | "reset-all">();
+  const [confirmState, setConfirm] = createSignal<"reset" | "reset-all">();
+  // Both confirmations reset settings: neither can open for a read-only user.
+  const confirm = () => (readOnly() ? undefined : confirmState());
   const [text, setText] = createSignal("");
   const [busy, setBusy] = createSignal(false);
   const [templateTest, setTemplateTest] = createSignal(false);
@@ -101,7 +103,7 @@ export default function SettingsTab(props: { uid: string }) {
             <div class="muted small">
               {current().help} <code>{current().method} {path(current())}</code>
             </div>
-            <Show when={current().reindex}>
+            <Show when={current().reindex && !readOnly()}>
               <div class="warn small">⚠ Changing this triggers a re-index of all documents in {props.uid}.</div>
             </Show>
           </div>
@@ -116,19 +118,21 @@ export default function SettingsTab(props: { uid: string }) {
         <Show when={!tooNew() && (!server.loading || server())} fallback={<Show when={!tooNew()}><Spinner /></Show>}>
           <Show when={!server.error} fallback={<ApiError error={server.error} />}>
             <div class="editor-box fill">
-              <JsonEditor value={text()} onChange={setText} original={server()} onSubmit={apply} />
+              <JsonEditor value={text()} onChange={setText} original={server()} onSubmit={readOnly() ? undefined : apply} readOnly={readOnly()} />
             </div>
           </Show>
         </Show>
         <div class="row" style={{ display: tooNew() ? "none" : undefined }}>
-          <button class="primary" disabled={!dirty() || busy()} onClick={apply} title="Ctrl+Enter">
-            {busy() ? "Applying…" : "Apply changes"}
-          </button>
-          <button disabled={!dirty()} onClick={() => setText(server() ?? "")}>
-            Discard
-          </button>
+          <Show when={!readOnly()}>
+            <button class="primary" disabled={!dirty() || busy()} onClick={apply} title="Ctrl+Enter">
+              {busy() ? "Applying…" : "Apply changes"}
+            </button>
+            <button disabled={!dirty()} onClick={() => setText(server() ?? "")}>
+              Discard
+            </button>
+          </Show>
           <span class="grow" />
-          <Show when={dirty()}>
+          <Show when={dirty() && !readOnly()}>
             <span class="warn small">Unsaved changes (highlighted)</span>
           </Show>
           <Show when={current().key === "embedders" || current().key === "chat"}>
@@ -136,9 +140,11 @@ export default function SettingsTab(props: { uid: string }) {
               Test template…
             </button>
           </Show>
-          <button class="danger" onClick={() => setConfirm(current().key === "*" ? "reset-all" : "reset")}>
-            {current().key === "*" ? "Reset ALL settings" : "Reset to default"}
-          </button>
+          <Show when={!readOnly()}>
+            <button class="danger" onClick={() => setConfirm(current().key === "*" ? "reset-all" : "reset")}>
+              {current().key === "*" ? "Reset ALL settings" : "Reset to default"}
+            </button>
+          </Show>
         </div>
       </section>
       <Show when={templateTest()}>

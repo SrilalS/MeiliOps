@@ -14,6 +14,8 @@ export interface HostedConfig {
   servers: HostedServer[];
   /** The signed-in user, as reported by the SSO proxy in front of MeiliOps. */
   user: string | null;
+  /** "readonly": the server refuses every change from this user. */
+  role: "admin" | "readonly";
   /** The server proxies the /keys routes (MEILIOPS_ALLOW_KEY_MANAGEMENT). */
   keyManagement: boolean;
   /** The server signs users in itself (MEILIOPS_AUTH_*), so it can sign them out. */

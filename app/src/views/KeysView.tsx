@@ -1,5 +1,5 @@
 import { For, Show, createResource, createSignal } from "solid-js";
-import { api, indexes, notify, notifyError } from "../state/app";
+import { api, indexes, notify, notifyError, readOnly } from "../state/app";
 import { ApiError, Confirm, Modal, Spinner, formatDate, pretty } from "../components/ui";
 import JsonEditor from "../components/JsonEditor";
 import { copyText } from "../lib/platform";
@@ -54,9 +54,11 @@ export default function KeysView() {
         <button class="square" onClick={refetch} title="Refresh">
           <IconRefresh />
         </button>
-        <button class="primary" onClick={() => setDialog({ kind: "create" })}>
-          <IconPlus /> New key
-        </button>
+        <Show when={!readOnly()}>
+          <button class="primary" onClick={() => setDialog({ kind: "create" })}>
+            <IconPlus /> New key
+          </button>
+        </Show>
       </div>
       <Show when={!keys.error} fallback={<ApiError error={keys.error} />}>
         <Show when={keys()} fallback={<Spinner />}>
@@ -99,17 +101,21 @@ export default function KeysView() {
                       <button class="icon-btn" title="Details" onClick={() => setDialog({ kind: "view", key: k })}>
                         <IconInfo />
                       </button>
-                      <button class="icon-btn" title="Edit" onClick={() => setDialog({ kind: "edit", key: k })}>
-                        <IconPencil />
-                      </button>
+                      <Show when={!readOnly()}>
+                        <button class="icon-btn" title="Edit" onClick={() => setDialog({ kind: "edit", key: k })}>
+                          <IconPencil />
+                        </button>
+                      </Show>
                       <Show when={k.actions.includes("search") || k.actions.includes("*")}>
                         <button class="icon-btn" title="Generate a tenant token" onClick={() => setDialog({ kind: "token", key: k })}>
                           <IconTicket />
                         </button>
                       </Show>
-                      <button class="icon-btn danger" title="Delete" onClick={() => setDialog({ kind: "delete", key: k })}>
-                        <IconTrash />
-                      </button>
+                      <Show when={!readOnly()}>
+                        <button class="icon-btn danger" title="Delete" onClick={() => setDialog({ kind: "delete", key: k })}>
+                          <IconTrash />
+                        </button>
+                      </Show>
                     </td>
                   </tr>
                 )}
@@ -119,10 +125,10 @@ export default function KeysView() {
         </Show>
       </Show>
 
-      <Show when={dialog()?.kind === "create"}>
+      <Show when={!readOnly() && dialog()?.kind === "create"}>
         <CreateKeyDialog onClose={() => setDialog(undefined)} onDone={refetch} />
       </Show>
-      <Show when={dialog()?.kind === "edit" && (dialog() as { key: ApiKey }).key} keyed>
+      <Show when={!readOnly() && dialog()?.kind === "edit" && (dialog() as { key: ApiKey }).key} keyed>
         {(k) => <EditKeyDialog k={k} onClose={() => setDialog(undefined)} onDone={refetch} />}
       </Show>
       <Show when={dialog()?.kind === "view" && (dialog() as { key: ApiKey }).key} keyed>
@@ -131,7 +137,7 @@ export default function KeysView() {
       <Show when={dialog()?.kind === "token" && (dialog() as { key: ApiKey }).key} keyed>
         {(k) => <TenantTokenDialog k={k} onClose={() => setDialog(undefined)} />}
       </Show>
-      <Show when={dialog()?.kind === "delete" && (dialog() as { key: ApiKey }).key} keyed>
+      <Show when={!readOnly() && dialog()?.kind === "delete" && (dialog() as { key: ApiKey }).key} keyed>
         {(k) => (
           <Confirm
             title="Delete API key"

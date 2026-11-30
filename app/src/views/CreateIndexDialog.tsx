@@ -1,5 +1,5 @@
-import { createSignal } from "solid-js";
-import { api, refreshIndexes, setView, trackTask } from "../state/app";
+import { Show, createSignal } from "solid-js";
+import { api, readOnly, refreshIndexes, setView, trackTask } from "../state/app";
 import { Modal } from "../components/ui";
 
 export default function CreateIndexDialog(props: { onClose: () => void }) {
@@ -24,9 +24,11 @@ export default function CreateIndexDialog(props: { onClose: () => void }) {
       actions={
         <>
           <button onClick={props.onClose}>Cancel</button>
-          <button class="primary" disabled={!valid()} onClick={create}>
-            Create
-          </button>
+          <Show when={!readOnly()}>
+            <button class="primary" disabled={!valid()} onClick={create}>
+              Create
+            </button>
+          </Show>
         </>
       }
     >

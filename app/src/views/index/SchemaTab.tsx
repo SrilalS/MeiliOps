@@ -1,5 +1,5 @@
 import { For, Show, createMemo, createResource, createSignal, onCleanup } from "solid-js";
-import { api, indexes, notifyError, setView, trackTask } from "../../state/app";
+import { api, indexes, notifyError, readOnly, setView, trackTask } from "../../state/app";
 import { ApiError, Confirm, Spinner, formatNumber } from "../../components/ui";
 import { IconChevronRight } from "../../components/icons";
 import { FieldCaps, loadFieldCaps } from "../../lib/fieldCaps";
@@ -156,7 +156,7 @@ export default function SchemaTab(props: { uid: string }) {
         </table>
       </div>
 
-      <Show when={makeFilterable()}>
+      <Show when={!readOnly() && makeFilterable()}>
         <Confirm
           title="Make field filterable"
           message={
@@ -317,7 +317,9 @@ function FieldDetail(props: {
           fallback={
             <>
               <span class="muted">Not filterable: counts below are from the sample only.</span>
-              <button onClick={props.onMakeFilterable}>Make filterable…</button>
+              <Show when={!readOnly()}>
+                <button onClick={props.onMakeFilterable}>Make filterable…</button>
+              </Show>
             </>
           }
         >
@@ -341,7 +343,7 @@ function FieldDetail(props: {
               <button
                 class="schema-bar"
                 disabled={!filterable()}
-                title={filterable() ? "Show matching documents" : "Make the field filterable to open matching documents"}
+                title={filterable() ? "Show matching documents" : readOnly() ? "The field is not filterable" : "Make the field filterable to open matching documents"}
                 onClick={() => props.onFilter(filterFor(props.f.path, value, valueType()))}
               >
                 <span class="schema-bar-fill" style={{ width: `${(n / barMax()) * 100}%` }} />

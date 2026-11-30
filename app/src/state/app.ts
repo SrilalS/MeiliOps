@@ -132,6 +132,9 @@ const PALETTE = ["#6366f1", "#10b981", "#f59e0b", "#ef4444", "#06b6d4", "#a855f7
 const [hostedUser, setHostedUser] = createSignal<string | null>(null);
 const [keyManagement, setKeyManagement] = createSignal(!hosted);
 const [hostedSignOut, setHostedSignOut] = createSignal(false);
+const [readOnly, setReadOnly] = createSignal(false);
+/** Hosted mode: this user can only read; the server refuses their changes. */
+export { readOnly };
 /** Hosted mode: who is signed in (built-in sign-in or the SSO proxy). */
 export { hostedUser };
 /** Hosted mode: the server signs users in itself, so offer Sign out. */
@@ -146,6 +149,7 @@ export async function loadConnections() {
     const cfg = await loadHostedConfig();
     setHostedUser(cfg.user);
     setHostedSignOut(cfg.signOut);
+    setReadOnly(cfg.role === "readonly");
     setKeyManagement(cfg.keyManagement);
     state.setConnections(cfg.servers.map((s) => ({ id: s.id, name: s.name, color: s.color, url: hostedServerUrl(s.id), hasKey: false })));
     if (cfg.servers.length === 1) connect(cfg.servers[0].id);

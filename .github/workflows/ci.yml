@@ -1,6 +1,7 @@
 name: CI
 
-# Fast checks only. App builds and releases happen on version tags (release.yml).
+# Fast checks only (plus the hosted server's sign-in tests). App builds and releases happen on
+# version tags (release.yml).
 
 on:
   push:
@@ -30,3 +31,48 @@ jobs:
       - run: npm run typecheck
       # Fails when a stable Meilisearch operation has no dedicated screen.
       - run: npm run coverage -- --strict
+
+  hosted-auth:
+    name: Hosted sign-in tests
+    runs-on: ubuntu-latest
+    services:
+      meilisearch:
+        image: getmeili/meilisearch:v1.58.0
+        env:
+          MEILI_MASTER_KEY: ci-only-master-key-0123456789
+          MEILI_NO_ANALYTICS: "true"
+        ports:
+          - 7700:7700
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+      - run: npm run build:web
+      # The hosted server with built-in sign-in, against the test-only OIDC provider.
+      - name: Start the mock provider and MeiliOps
+        env:
+          PORT: 8090
+          MEILIOPS_PUBLIC_PATH: /meiliops
+          MEILIOPS_SERVER_LOCAL_URL: http://127.0.0.1:7700
+          MEILIOPS_SERVER_LOCAL_KEY: ci-only-master-key-0123456789
+          MEILIOPS_AUTH_ENABLED: "true"
+          MEILIOPS_AUTH_ISSUER_URL: http://localhost:9099/tenant-1/v2.0
+          MEILIOPS_AUTH_CLIENT_ID: meiliops-client
+          MEILIOPS_AUTH_CLIENT_SECRET: meiliops-secret
+          MEILIOPS_AUTH_CALLBACK_URL: http://localhost:8090/meiliops/auth/callback
+          MEILIOPS_AUTH_ADMIN_GROUPS: g-admins
+          MEILIOPS_AUTH_READONLY_GROUPS: g-readers
+          MEILIOPS_SESSION_SECRET: ci-only-session-secret-0123456789abcdef
+        run: |
+          node scripts/mock-oidc.mjs &
+          node dist-server/main.js &
+          for i in $(seq 1 30); do
+            curl -fsS http://localhost:8090/healthz > /dev/null && curl -fsS http://127.0.0.1:7700/health > /dev/null && exit 0
+            sleep 1
+          done
+          echo "MeiliOps or Meilisearch did not start" && exit 1
+      - run: node scripts/test-hosted-auth.mjs

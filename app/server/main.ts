@@ -17,7 +17,7 @@ import { IncomingMessage, OutgoingHttpHeaders, ServerResponse, createServer, req
 import { request as httpsRequest } from "node:https";
 import { dirname, extname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { Auth, SignInError } from "./auth.js";
+import { Auth, type Role, SignInError } from "./auth.js";
 import { ServerConfig, loadConfig } from "./config.js";
 
 const cfg = loadConfig(process.env);
@@ -174,14 +174,14 @@ function rewriteExport(body: Buffer): Buffer | string {
   return Buffer.from(JSON.stringify(parsed));
 }
 
-async function proxy(req: IncomingMessage, res: ServerResponse, srv: ServerConfig, rest: string, search: string) {
+async function proxy(req: IncomingMessage, res: ServerResponse, srv: ServerConfig, rest: string, search: string, role: Role) {
   const started = Date.now();
   const isRead = req.method === "GET" || req.method === "HEAD" || (req.method === "POST" && READ_POSTS.test(rest));
   // "all" adds reads of data (documents, search results), not the polling of tasks, stats or
   // settings, which would log a line every few seconds per open screen.
   const audited = !isRead || (cfg.audit === "all" && DATA_READS.test(rest));
   const log = (status: number | undefined, extra: Record<string, unknown> = {}) =>
-    audit({ user: user(req) ?? null, server: srv.id, kind: isRead ? "read" : "write", method: req.method, path: rest + search, status, ms: Date.now() - started, ...extra });
+    audit({ user: user(req) ?? null, role, server: srv.id, kind: isRead ? "read" : "write", method: req.method, path: rest + search, status, ms: Date.now() - started, ...extra });
   const refuse = (status: number, code: string, message: string) => {
     log(status, { refused: code });
     apiError(res, status, code, message);
@@ -192,6 +192,11 @@ async function proxy(req: IncomingMessage, res: ServerResponse, srv: ServerConfi
   const site = req.headers["sec-fetch-site"];
   if (req.headers["x-meiliops"] !== "1" || (site && site !== "same-origin" && site !== "none")) {
     return refuse(403, "meiliops_forbidden", "Cross-site API requests are not allowed");
+  }
+  // Read-only users: reads only. The key routes (a key is a way around this) and the MCP
+  // endpoint (its tools can write) are closed to them whatever the method.
+  if (role === "readonly" && (!isRead || rest === "/keys" || rest.startsWith("/keys/") || rest === "/mcp")) {
+    return refuse(403, "meiliops_read_only", "You have read-only access to MeiliOps, so this change was not made. Ask an administrator if you need it.");
   }
   // The key routes return API keys in plain text. Anyone who reads one can use it
   // without SSO and keeps it after leaving, so they're off unless enabled.
@@ -204,7 +209,8 @@ async function proxy(req: IncomingMessage, res: ServerResponse, srv: ServerConfi
   const headers: OutgoingHttpHeaders = {};
   for (const [k, v] of Object.entries(req.headers)) if (v !== undefined && (FORWARD_REQUEST.has(k) || k.startsWith("meili-"))) headers[k] = v;
   headers["accept-encoding"] = STREAMING.test(rest) ? "identity" : (req.headers["accept-encoding"] ?? "identity");
-  if (srv.key) headers.authorization = `Bearer ${srv.key}`;
+  const key = role === "readonly" ? (srv.readonlyKey ?? srv.key) : srv.key;
+  if (key) headers.authorization = `Bearer ${key}`;
 
   let body: Buffer | undefined;
   if (req.method === "POST" && rest === "/export") {
@@ -240,6 +246,24 @@ async function proxy(req: IncomingMessage, res: ServerResponse, srv: ServerConfi
   else req.pipe(up);
 }
 
+/**
+ * The one spelling of an API path, or undefined if it has no safe one. Meilisearch merges
+ * repeated slashes, drops a trailing one and decodes escapes before routing, so "//keys" and
+ * "/%6beys" both reach /keys. Every decision here (the key routes, export, the audit log) and
+ * the request sent upstream use this spelling, so they can't disagree with Meilisearch.
+ */
+function canonicalPath(raw: string): string | undefined {
+  const trimmed = raw.replace(/\/+$/, "");
+  if (!trimmed) return "/";
+  const out: string[] = [];
+  for (const part of trimmed.split("/").slice(1)) {
+    const seg = safeDecode(part);
+    if (!seg || seg === "." || seg === ".." || /[/\\\u0000-\u001f\u007f]/.test(seg)) return undefined;
+    out.push(encodeURIComponent(seg));
+  }
+  return `/${out.join("/")}`;
+}
+
 /** decodeURIComponent that returns undefined on a malformed escape instead of throwing. */
 function safeDecode(s: string): string | undefined {
   try {
@@ -270,7 +294,7 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
       if (path === "/auth/login") return await auth.login(res, url.searchParams.get("returnTo") ?? `${base}/`);
       if (path === "/auth/callback") {
         const u = await auth.callback(req, res, url.searchParams);
-        return audit({ user: u.name === u.id ? u.id : `${u.name} (${u.id})`, event: "sign-in" });
+        return audit({ user: u.name === u.id ? u.id : `${u.name} (${u.id})`, role: u.role, event: "sign-in" });
       }
     } catch (e) {
       const known = e instanceof SignInError;
@@ -287,7 +311,7 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
     }
     if (path === "/auth/logout") {
       if (auth.user(req)) audit({ user: user(req) ?? null, event: "sign-out" });
-      return auth.logout(res);
+      return auth.logout(req, res);
     }
     if (path === "/auth/signed-out") return page(res, 200, "You're signed out of MeiliOps", "Your organization's sign-in may still be active in this browser.", { href: `${base}/auth/login`, text: "Sign in again" });
 
@@ -301,13 +325,17 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
     }
   }
 
+  // Behind an SSO proxy (built-in sign-in off) MeiliOps knows no groups: everyone is an admin.
+  const role: Role = auth?.user(req)?.role ?? "admin";
+
   if (path === "/api/config") {
     if (req.method !== "GET") return apiError(res, 405, "method_not_allowed", "Method not allowed");
     return sendJson(res, 200, {
       servers: cfg.servers.map(({ id, name, color }) => ({ id, name, color })),
       user: (auth ? auth.user(req)?.name : user(req)) ?? null,
+      role,
       signOut: !!auth,
-      keyManagement: cfg.allowKeyManagement,
+      keyManagement: cfg.allowKeyManagement && role === "admin",
     });
   }
   const m = /^\/api\/servers\/([^/]+)(\/.*)?$/.exec(path);
@@ -315,7 +343,12 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
     const id = safeDecode(m[1]);
     const srv = id === undefined ? undefined : servers.get(id);
     if (!srv) return apiError(res, 404, "meiliops_unknown_server", `No server ${m[1]} is configured`);
-    return void proxy(req, res, srv, m[2] ?? "/", url.search).catch((e) => {
+    const rest = canonicalPath(m[2] ?? "/");
+    if (rest === undefined) {
+      audit({ user: user(req) ?? null, server: srv.id, method: req.method, path: (m[2] ?? "/") + url.search, status: 400, refused: "meiliops_bad_path" });
+      return apiError(res, 400, "meiliops_bad_path", "The request path has an empty, relative or malformed segment");
+    }
+    return void proxy(req, res, srv, rest, url.search, role).catch((e) => {
       if (!res.headersSent) apiError(res, 500, "meiliops_internal", (e as Error).message);
       else res.destroy();
     });
@@ -333,17 +366,21 @@ const server = createServer((req, res) => {
   });
 });
 
-// Streams (logs, tasks) stay open for a long time: no request timeout.
-server.requestTimeout = 0;
+// How long a client may take to send a request (headers and body). It doesn't limit responses,
+// so streams (logs, tasks) stay open; it only stops slow senders from holding connections forever.
+// Generous, because document uploads can be large. Headers keep Node's own 60 s limit.
+server.requestTimeout = 30 * 60_000;
 server.listen(cfg.port, () => {
   console.log(
     JSON.stringify({
       time: new Date().toISOString(),
       msg: `MeiliOps listening on :${cfg.port}`,
-      servers: cfg.servers.map((s) => ({ id: s.id, name: s.name, url: s.url, key: s.key ? "set" : "none" })),
+      servers: cfg.servers.map((s) => ({ id: s.id, name: s.name, url: s.url, key: s.key ? "set" : "none", readonlyKey: s.readonlyKey ? "set" : "none" })),
       keyManagement: cfg.allowKeyManagement,
       publicPath: cfg.publicPath || "/",
-      auth: cfg.auth ? { issuer: cfg.auth.issuer, clientId: cfg.auth.clientId, callback: cfg.auth.callbackUrl.href, allowedGroups: cfg.auth.allowedGroups.length } : "off (trusting SSO proxy headers)",
+      auth: cfg.auth
+        ? { issuer: cfg.auth.issuer, clientId: cfg.auth.clientId, callback: cfg.auth.callbackUrl.href, adminGroups: cfg.auth.adminGroups.length, readonlyGroups: cfg.auth.readonlyGroups.length, sessionHours: cfg.auth.sessionHours }
+        : "off: anyone who can reach this port is let in, and the SSO proxy's user headers are trusted",
       audit: cfg.audit,
     }),
   );

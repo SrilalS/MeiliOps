@@ -1,5 +1,5 @@
 import { For, Show, createMemo, createResource, createSignal, onCleanup } from "solid-js";
-import { api, indexes } from "../state/app";
+import { api, indexes, readOnly } from "../state/app";
 import JsonEditor from "../components/JsonEditor";
 import { pretty } from "../components/ui";
 import type { HttpMethod } from "../api/meili";
@@ -21,6 +21,14 @@ interface Op {
   body: { contentTypes: string[]; example: unknown } | null;
 }
 
+// POSTs that only read. Mirrors what the hosted server lets a read-only user send.
+const READ_POST_SUFFIXES = ["/search", "/documents/fetch", "/facet-search", "/similar", "/fields", "/chat/completions"];
+const READ_POST_PATHS = ["/multi-search", "/render-template", "/dynamic-search-rules"];
+const isReadOp = (o: Op) =>
+  // The server closes the key routes and the MCP endpoint to read-only users whatever the method.
+  !/^\/(keys|mcp)(\/|$)/.test(o.path) &&
+  (o.method === "GET" || (o.method === "POST" && (READ_POST_PATHS.includes(o.path) || READ_POST_SUFFIXES.some((s) => o.path.endsWith(s)))));
+
 /**
  * Generic API console generated from the OpenAPI spec: every Meilisearch operation
  * is reachable here, including streaming (SSE) routes.
@@ -35,10 +43,16 @@ export default function ConsoleView() {
   let ctrl: AbortController | undefined;
   onCleanup(() => ctrl?.abort());
 
+  // Read-only users are offered only the operations the server will accept from them.
+  const ops = createMemo(() => {
+    const all = catalog()?.ops ?? [];
+    return readOnly() ? all.filter(isReadOp) : all;
+  });
+
   const groups = createMemo(() => {
     const q = search().toLowerCase();
     const m = new Map<string, Op[]>();
-    for (const o of catalog()?.ops ?? []) {
+    for (const o of ops()) {
       if (q && !`${o.method} ${o.path} ${o.summary} ${o.tag}`.toLowerCase().includes(q)) continue;
       m.set(o.tag, [...(m.get(o.tag) ?? []), o]);
     }
@@ -56,7 +70,7 @@ export default function ConsoleView() {
 
   const send = async () => {
     const o = op();
-    if (!o) return;
+    if (!o || (readOnly() && !isReadOp(o))) return;
     ctrl?.abort();
     ctrl = new AbortController();
     const m = api();
@@ -112,7 +126,7 @@ export default function ConsoleView() {
   return (
     <div class="console">
       <nav class="console-nav">
-        <input class="sidebar-filter" placeholder={`Search ${catalog()?.ops.length ?? ""} operations…`} value={search()} onInput={(e) => setSearch(e.currentTarget.value)} />
+        <input class="sidebar-filter" placeholder={`Search ${catalog() ? ops().length : ""} operations…`} value={search()} onInput={(e) => setSearch(e.currentTarget.value)} />
         <div class="console-list">
           <For each={groups()}>
             {([tag, list]) => (

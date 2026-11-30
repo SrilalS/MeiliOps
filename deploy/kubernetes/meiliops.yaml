@@ -3,26 +3,20 @@
 # - Each Meilisearch server is MEILIOPS_SERVER_<ID>_URL plus an optional _KEY, _NAME and _COLOR.
 # - Users sign in with your OpenID Connect provider (e.g. Microsoft Entra ID), handled by MeiliOps
 #   itself (MEILIOPS_AUTH_*), the same way Temporal UI's TEMPORAL_AUTH_* works.
-# - Keys and the client secret come from a Secret (or a Secrets Store CSI SecretProviderClass)
-#   and stay in the pod: the browser never sees them.
+# - Two groups: admins, and read-only users whose changes MeiliOps refuses.
+# - Keys and the client secret come from the Secret `meiliops-secrets`, which is NOT in this
+#   file (see meiliops-secret.example.yaml), and stay in the pod: the browser never sees them.
 # - It is served under /meiliops on an existing host; the route forwards the path as-is.
 #
-# Replace every REPLACE_* value, then: kubectl apply -f meiliops.yaml
+# Create the Secret first, replace every REPLACE_* value here, then:
+#   kubectl apply -f meiliops.yaml
 apiVersion: v1
-kind: Secret
+kind: Namespace
 metadata:
-  name: meiliops-secrets
-  namespace: meiliops
-type: Opaque
-stringData:
-  # Every signed-in user acts with this key, so scope it to what MeiliOps users may do. Leave out
-  # the keys.* actions unless you set MEILIOPS_ALLOW_KEY_MANAGEMENT: the /keys routes reveal API
-  # keys in plain text.
-  meili-key: "REPLACE_WITH_MEILISEARCH_KEY"
-  # The OIDC app registration's client secret.
-  oidc-client-secret: "REPLACE_WITH_CLIENT_SECRET"
-  # 32+ random characters, e.g. `openssl rand -base64 48`. Rotating it signs everyone out.
-  session-secret: "REPLACE_WITH_SESSION_SECRET"
+  name: meiliops
+  labels:
+    # The pod below meets the "restricted" Pod Security Standard; this keeps it that way.
+    pod-security.kubernetes.io/enforce: restricted
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -31,7 +25,16 @@ metadata:
   namespace: meiliops
   labels: { app.kubernetes.io/name: meiliops }
 spec:
+  # One replica, deliberately. MeiliOps is a low-traffic admin tool, and the list of signed-out
+  # sessions lives in the pod's memory: with more replicas a sign-out would only reach one of
+  # them. Don't add a HorizontalPodAutoscaler. No PodDisruptionBudget either: with one replica
+  # it would block node drains. A drain means a few seconds of downtime, after which open pages
+  # carry on (sessions are in the cookie, not the pod). A rollout starts the new pod before
+  # stopping the old one.
   replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: { maxSurge: 1, maxUnavailable: 0 }
   selector:
     matchLabels: { app.kubernetes.io/name: meiliops }
   template:
@@ -42,12 +45,16 @@ spec:
       securityContext:
         runAsNonRoot: true
         runAsUser: 10001
+        runAsGroup: 10001
         seccompProfile: { type: RuntimeDefault }
       containers:
         - name: meiliops
-          # Published with every release from v0.5.1 (amd64 and arm64). Pin a version; mirror it to
-          # your own registry if your cluster pulls only from there.
-          image: ghcr.io/srilals/meiliops-web:0.5.1
+          # Published with every release from v0.5.1 (amd64 and arm64). Pin a version, and for
+          # production pin its digest too (image: ...:0.5.1@sha256:..., from
+          # `podman manifest inspect` or the package page), so the tag can't be moved under you.
+          # Mirror it to your own registry if your cluster pulls only from there.
+          # Use a release that has the role and sign-in fixes: 0.5.1 does not.
+          image: ghcr.io/srilals/meiliops-web:REPLACE_VERSION
           ports:
             - { name: http, containerPort: 8080 }
           env:
@@ -56,6 +63,8 @@ spec:
             - { name: MEILIOPS_SERVER_PROD_NAME, value: "Production" }
             - name: MEILIOPS_SERVER_PROD_KEY
               valueFrom: { secretKeyRef: { name: meiliops-secrets, key: meili-key } }
+            - name: MEILIOPS_SERVER_PROD_READONLY_KEY
+              valueFrom: { secretKeyRef: { name: meiliops-secrets, key: meili-readonly-key } }
 
             # --- Served under https://REPLACE_HOST/meiliops ---
             - { name: MEILIOPS_PUBLIC_PATH, value: "/meiliops" }
@@ -67,11 +76,17 @@ spec:
             - name: MEILIOPS_AUTH_CLIENT_SECRET
               valueFrom: { secretKeyRef: { name: meiliops-secrets, key: oidc-client-secret } }
             - { name: MEILIOPS_AUTH_CALLBACK_URL, value: "https://REPLACE_HOST/meiliops/auth/callback" }
-            # Group object IDs (or app role values) allowed to sign in. Needs the app registration
-            # to emit the groups claim, ideally only "groups assigned to the application".
-            - { name: MEILIOPS_AUTH_ALLOWED_GROUPS, value: "REPLACE_ADMIN_GROUP_ID" }
+            # Group object IDs (or app role values). Admins can do everything the key allows;
+            # read-only users can browse and search. Anyone in neither group is refused. Needs the
+            # app registration to emit the groups claim, ideally only "groups assigned to the
+            # application".
+            - { name: MEILIOPS_AUTH_ADMIN_GROUPS, value: "REPLACE_ADMIN_GROUP_ID" }
+            - { name: MEILIOPS_AUTH_READONLY_GROUPS, value: "REPLACE_READONLY_GROUP_ID" }
             - name: MEILIOPS_SESSION_SECRET
               valueFrom: { secretKeyRef: { name: meiliops-secrets, key: session-secret } }
+            # How long before a user is sent back through Entra ID (silent while they are signed
+            # in there). It is also how long a removed user or a changed group can linger.
+            - { name: MEILIOPS_SESSION_HOURS, value: "1" }
 
             # "all" also logs searches and document reads, with the user.
             - { name: MEILIOPS_AUDIT, value: "all" }
@@ -80,8 +95,11 @@ spec:
             # - { name: MEILIOPS_ALLOW_KEY_MANAGEMENT, value: "true" }
           readinessProbe:
             httpGet: { path: /healthz, port: http }
+            periodSeconds: 5
           livenessProbe:
             httpGet: { path: /healthz, port: http }
+            periodSeconds: 20
+            failureThreshold: 3
           resources:
             requests: { cpu: 10m, memory: 32Mi }
             limits: { memory: 128Mi }
@@ -131,8 +149,13 @@ spec:
   policyTypes: ["Ingress", "Egress"]
   ingress:
     - from:
+        # Both selectors in one entry: pods with this label, in this namespace. Set the label
+        # to your Gateway's proxy pods (e.g. gateway.networking.k8s.io/gateway-name: <name>)
+        # so other workloads in that namespace can't reach MeiliOps.
         - namespaceSelector:
             matchLabels: { kubernetes.io/metadata.name: REPLACE_GATEWAY_NAMESPACE }
+          podSelector:
+            matchLabels: { REPLACE_GATEWAY_POD_LABEL_KEY: REPLACE_GATEWAY_POD_LABEL_VALUE }
       ports:
         - { port: 8080 }
   egress:
@@ -150,6 +173,9 @@ spec:
       ports:
         - { port: 7700 }
     # The identity provider (discovery, token and signing-key endpoints). Public internet only.
+    # A NetworkPolicy can't name hosts, and Entra ID has no stable address list, so this is
+    # "any public address on 443". If your CNI has DNS-aware policies (Cilium, Calico), replace
+    # this rule with one for login.microsoftonline.com.
     - to:
         - ipBlock:
             cidr: 0.0.0.0/0

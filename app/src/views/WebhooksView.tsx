@@ -1,5 +1,5 @@
 import { For, Show, createResource, createSignal } from "solid-js";
-import { api, notify, notifyError } from "../state/app";
+import { api, notify, notifyError, readOnly } from "../state/app";
 import { ApiError, Confirm, Modal, Spinner, pretty } from "../components/ui";
 import JsonEditor from "../components/JsonEditor";
 import { IconPlus, IconRefresh } from "../components/icons";
@@ -27,6 +27,7 @@ export default function WebhooksView() {
   };
 
   const save = async () => {
+    if (readOnly()) return;
     const e = editing()!;
     try {
       const body = JSON.parse(e.text);
@@ -49,9 +50,11 @@ export default function WebhooksView() {
         <button class="square" onClick={refetch} title="Refresh">
           <IconRefresh />
         </button>
-        <button class="primary" onClick={() => open()}>
-          <IconPlus /> New webhook
-        </button>
+        <Show when={!readOnly()}>
+          <button class="primary" onClick={() => open()}>
+            <IconPlus /> New webhook
+          </button>
+        </Show>
       </div>
       <Show when={!hooks.error} fallback={<ApiError error={hooks.error} />}>
         <Show when={hooks()} fallback={<Spinner />}>
@@ -73,12 +76,21 @@ export default function WebhooksView() {
                     <td class="mono small muted">{w.uuid}</td>
                     <td class="nowrap">
                       <Show when={w.isEditable} fallback={<span class="muted small">set by CLI</span>}>
-                        <button class="link small" onClick={() => open(w)}>
-                          edit
-                        </button>{" "}
-                        <button class="link small err" onClick={() => setDeleting(w)}>
-                          delete
-                        </button>
+                        <Show
+                          when={!readOnly()}
+                          fallback={
+                            <button class="link small" onClick={() => open(w)}>
+                              view
+                            </button>
+                          }
+                        >
+                          <button class="link small" onClick={() => open(w)}>
+                            edit
+                          </button>{" "}
+                          <button class="link small err" onClick={() => setDeleting(w)}>
+                            delete
+                          </button>
+                        </Show>
                       </Show>
                     </td>
                   </tr>
@@ -90,24 +102,24 @@ export default function WebhooksView() {
       </Show>
       <Show when={editing()}>
         <Modal
-          title={editing()!.uuid ? "Edit webhook" : "New webhook"}
+          title={readOnly() ? "Webhook" : editing()!.uuid ? "Edit webhook" : "New webhook"}
           onClose={() => setEditing(undefined)}
           wide
           actions={
-            <>
+            <Show when={!readOnly()} fallback={<button onClick={() => setEditing(undefined)}>Close</button>}>
               <button onClick={() => setEditing(undefined)}>Cancel</button>
               <button class="primary" onClick={save}>
                 Save
               </button>
-            </>
+            </Show>
           }
         >
           <div class="editor-box">
-            <JsonEditor value={editing()!.text} onChange={(t) => setEditing({ ...editing()!, text: t })} onSubmit={save} />
+            <JsonEditor value={editing()!.text} onChange={(t) => setEditing({ ...editing()!, text: t })} onSubmit={save} readOnly={readOnly()} />
           </div>
         </Modal>
       </Show>
-      <Show when={deleting()}>
+      <Show when={!readOnly() && deleting()}>
         <Confirm
           title="Delete webhook"
           message={<>Delete webhook to {deleting()!.url}?</>}

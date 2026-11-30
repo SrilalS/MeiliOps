@@ -5,7 +5,7 @@
 // `$APPLOCALDATA/bin/<version>/meilisearch[.exe]`, one path per version, so they can't be
 // listed up front. These commands only ever run a binary from that layout (the version is
 // validated, the path is built here) and reuse the shell plugin's Rust `Command`, which
-// hides the console window on Windows. Docker and Podman still go through the JS API.
+// hides the console window on Windows. Docker and Podman are in `container.rs`.
 //
 // On Windows every started instance joins a job object that kills it when MeiliOps exits for
 // any reason (crash, Task Manager, the updater's installer, a `tauri dev` reload). Without it,
@@ -22,6 +22,12 @@ use tauri_plugin_shell::{
 #[derive(Default)]
 pub struct Children(Mutex<HashMap<u32, CommandChild>>);
 
+impl Children {
+    pub(crate) fn insert(&self, pid: u32, child: CommandChild) {
+        self.0.lock().unwrap().insert(pid, child);
+    }
+}
+
 #[derive(Clone, serde::Serialize)]
 #[serde(tag = "event", content = "data", rename_all = "lowercase")]
 pub enum ProcEvent {
@@ -36,6 +42,32 @@ pub struct ProcOutput {
     code: Option<i32>,
     stdout: String,
     stderr: String,
+}
+
+impl ProcOutput {
+    pub(crate) fn new(code: Option<i32>, stdout: &[u8], stderr: &[u8]) -> Self {
+        Self { code, stdout: String::from_utf8_lossy(stdout).into_owned(), stderr: String::from_utf8_lossy(stderr).into_owned() }
+    }
+}
+
+/// Sends a started process's output to the window until it exits, then forgets the child.
+pub(crate) fn forward_events<R: Runtime>(app: AppHandle<R>, pid: u32, mut rx: tauri::async_runtime::Receiver<CommandEvent>, on_event: Channel<ProcEvent>) {
+    tauri::async_runtime::spawn(async move {
+        let text = |b: Vec<u8>| String::from_utf8_lossy(&b).into_owned();
+        while let Some(ev) = rx.recv().await {
+            let msg = match ev {
+                CommandEvent::Stdout(b) => ProcEvent::Stdout(text(b)),
+                CommandEvent::Stderr(b) => ProcEvent::Stderr(text(b)),
+                CommandEvent::Error(e) => ProcEvent::Error(e),
+                CommandEvent::Terminated(t) => {
+                    app.state::<Children>().0.lock().unwrap().remove(&pid);
+                    ProcEvent::Close { code: t.code }
+                }
+                _ => continue,
+            };
+            let _ = on_event.send(msg);
+        }
+    });
 }
 
 const EXE: &str = if cfg!(windows) { "meilisearch.exe" } else { "meilisearch" };
@@ -75,11 +107,7 @@ pub fn meili_versions<R: Runtime>(app: AppHandle<R>) -> Result<Vec<String>, Stri
 #[tauri::command]
 pub async fn meili_output<R: Runtime>(app: AppHandle<R>, version: String, args: Vec<String>) -> Result<ProcOutput, String> {
     let out = app.shell().command(binary(&app, &version)?).args(args).output().await.map_err(|e| e.to_string())?;
-    Ok(ProcOutput {
-        code: out.status.code(),
-        stdout: String::from_utf8_lossy(&out.stdout).into_owned(),
-        stderr: String::from_utf8_lossy(&out.stderr).into_owned(),
-    })
+    Ok(ProcOutput::new(out.status.code(), &out.stdout, &out.stderr))
 }
 
 /// Start a version and stream its output. Returns the pid.
@@ -94,7 +122,7 @@ pub fn meili_spawn<R: Runtime>(
     on_event: Channel<ProcEvent>,
 ) -> Result<u32, String> {
     let cwd = crate::files::checked(&app, &cwd)?;
-    let (mut rx, child) = app
+    let (rx, child) = app
         .shell()
         .command(binary(&app, &version)?)
         .args(args)
@@ -107,24 +135,8 @@ pub fn meili_spawn<R: Runtime>(
     if let Err(e) = kill_on_exit::assign(pid) {
         log_warn(&format!("pid {pid} not tied to the app's lifetime: {e}"));
     }
-    children.0.lock().unwrap().insert(pid, child);
-    let app = app.clone();
-    tauri::async_runtime::spawn(async move {
-        let text = |b: Vec<u8>| String::from_utf8_lossy(&b).into_owned();
-        while let Some(ev) = rx.recv().await {
-            let msg = match ev {
-                CommandEvent::Stdout(b) => ProcEvent::Stdout(text(b)),
-                CommandEvent::Stderr(b) => ProcEvent::Stderr(text(b)),
-                CommandEvent::Error(e) => ProcEvent::Error(e),
-                CommandEvent::Terminated(t) => {
-                    app.state::<Children>().0.lock().unwrap().remove(&pid);
-                    ProcEvent::Close { code: t.code }
-                }
-                _ => continue,
-            };
-            let _ = on_event.send(msg);
-        }
-    });
+    children.insert(pid, child);
+    forward_events(app, pid, rx, on_event);
     Ok(pid)
 }
 
