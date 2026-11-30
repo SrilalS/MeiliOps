@@ -30,7 +30,7 @@ RUN npm run build:web && node scripts/check-hosted-bundle.mjs
 # is a plain file), so those packages' files are deleted and their entries dropped from the
 # package database. The database then lists exactly what is in the image, which is what image
 # scanners read.
-FROM docker.io/library/alpine:3.22@sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f AS rootfs
+FROM docker.io/library/alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf AS rootfs
 RUN apk add --no-cache --initdb --no-scripts --root /rootfs \
       --keys-dir /etc/apk/keys --repositories-file /etc/apk/repositories \
       nodejs ca-certificates-bundle \
