@@ -69,10 +69,12 @@ jobs:
           MEILIOPS_AUTH_READONLY_GROUPS: g-readers
           MEILIOPS_SESSION_SECRET: ci-only-session-secret-0123456789abcdef
         run: |
-          node scripts/mock-oidc.mjs &
+          # Both read PORT: the provider must not inherit MeiliOps' 8090.
+          PORT=9099 node scripts/mock-oidc.mjs &
           node dist-server/main.js &
           for i in $(seq 1 30); do
-            curl -fsS http://localhost:8090/healthz > /dev/null && curl -fsS http://127.0.0.1:7700/health > /dev/null && exit 0
+            curl -fsS http://localhost:8090/healthz > /dev/null && curl -fsS http://127.0.0.1:7700/health > /dev/null \
+              && curl -fsS http://localhost:9099/tenant-1/v2.0/.well-known/openid-configuration > /dev/null && exit 0
             sleep 1
           done
           echo "MeiliOps or Meilisearch did not start" && exit 1

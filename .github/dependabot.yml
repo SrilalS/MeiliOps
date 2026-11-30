@@ -9,5 +9,10 @@ updates:
     directory: /app
     schedule:
       interval: weekly
+    # Digest refreshes only. Moving to a newer Node.js or Alpine release is a deliberate change:
+    # the build stage, the runtime's Alpine packages and CI must stay on the same Node.js major.
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
     commit-message:
       prefix: "image"
