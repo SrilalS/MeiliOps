@@ -4,7 +4,7 @@
 
 ## 🎯 Headline findings
 
-1. ✅ **The gap is real.** Every existing Meilisearch admin tool is a web app. No native desktop client exists, and none covers the full API. → `02`
+1. ✅ **The gap is real, but it moved** (updated 2026-11-30). In September every Meilisearch admin tool was a web app. Since then a Tauri desktop client has appeared and one web UI covers most of the API. What still nobody has is a team-ready hosted mode: server-side keys, SSO, roles, audit. → `02`
 2. 🏃 **Meilisearch is a fast-moving target:** weekly releases, 180+ operations, and experimental APIs that break between minors. → `01`
 3. 🧬 **"100% coverage" can be made measurable.** Every release ships an official `meilisearch-openapi.json`, so we can generate the client and **CI-diff the spec for each release**. → `01`, `05`
 4. 🦀 **Framework shortlist:** GPUI (Rust) 🥇, Avalonia 12 (C#) 🥈, Tauri 2 🥉 as a baseline. The pick depends on team language plus a benchmark spike. → `03`, `04`

@@ -5,15 +5,15 @@
 <h1 align="center">MeiliOps</h1>
 
 <p align="center">
-  <b>The desktop admin app for <a href="https://www.meilisearch.com">Meilisearch</a>.</b><br />
-  Browse documents, tune settings, watch tasks and run local instances.<br />
-  Native, fast and light on memory. No Electron.
+  <b>The admin console for self-hosted <a href="https://www.meilisearch.com">Meilisearch</a>.</b><br />
+  For a team: single sign-on, admin and read-only roles, an audit log, and API keys that never reach the browser.<br />
+  For yourself: a small desktop app with your keys in the OS keychain.
 </p>
 
 <p align="center">
   <a href="https://github.com/SrilalS/MeiliOps/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/SrilalS/MeiliOps?color=ff5cb2&label=download" /></a>
   <a href="https://github.com/SrilalS/MeiliOps/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/SrilalS/MeiliOps/actions/workflows/ci.yml/badge.svg" /></a>
-  <img alt="Meilisearch API coverage" src="https://img.shields.io/badge/Meilisearch%201.58%20API-100%25-5468ff" />
+  <img alt="Meilisearch stable API coverage" src="https://img.shields.io/badge/Meilisearch%201.58%20stable%20API-100%25-5468ff" />
   <img alt="Status: beta" src="https://img.shields.io/badge/status-beta-f5a524" />
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-00c7b7" /></a>
 </p>
@@ -22,6 +22,7 @@
   <a href="https://srilals.github.io/MeiliOps/"><b>Documentation</b></a> ·
   <a href="https://github.com/SrilalS/MeiliOps/releases/latest"><b>Download</b></a> ·
   <a href="https://srilals.github.io/MeiliOps/guide/getting-started">Getting started</a> ·
+  <a href="https://srilals.github.io/MeiliOps/guide/hosted">Host it for a team</a> ·
   <a href="https://srilals.github.io/MeiliOps/development/">Contributing</a>
 </p>
 
@@ -29,12 +30,27 @@
 
 ## Why MeiliOps
 
-Meilisearch ships a search preview, but no full admin tool. MeiliOps is that tool, in the spirit of MongoDB Compass and pgAdmin:
+Self-hosted Meilisearch ships a search preview, but no admin tool, and no way to give a team access without handing everyone a key. MeiliOps is that tool, in the spirit of MongoDB Compass and pgAdmin:
 
-- 🧭 **The whole API.** Every stable Meilisearch operation has a screen (144 of 147 in v1.58; the other 3 are Enterprise-only and reachable from the built-in API console). CI enforces it on every release.
-- ⚡ **Native and lightweight.** Tauri 2 and SolidJS: a 3 MB installer and about 145 MB of RAM at idle, most of it the system WebView.
-- 🔐 **Keys stay in your keychain.** API keys go to Windows Credential Manager, macOS Keychain or the Secret Service, never to a config file.
-- 🕵️ **No telemetry.** MeiliOps talks to your servers and GitHub (update check, Meilisearch downloads), nothing else. [Every host it contacts](https://srilals.github.io/MeiliOps/reference/security#network-access).
+- 🔐 **Your keys never sit in a browser.** Hosted, they stay in the server's environment and it adds them to each request it forwards. On the desktop they go to Windows Credential Manager, macOS Keychain or the Secret Service. Nothing to paste into a web page, and no CORS to open on your Meilisearch.
+- 👥 **Built for a team.** People sign in with your identity provider (OpenID Connect, tested with Microsoft Entra ID). Their groups make them an admin or read-only, and read-only is enforced on the server, not just hidden in the UI. Every change is logged with who made it.
+- 🧭 **The whole stable API, checked.** Every stable Meilisearch operation has a screen (144 of 147 in v1.58; the other 3 are Enterprise-only and reachable from the built-in API console). CI fails the build when a new one doesn't. Works with Meilisearch 1.18 and newer.
+- 🕵️ **No telemetry.** MeiliOps talks to your servers and, on the desktop, GitHub (update check, Meilisearch downloads). Nothing else. [Every host it contacts](https://srilals.github.io/MeiliOps/reference/security#network-access).
+
+## Two ways to run it
+
+| | 👥 Hosted, for a team | 🖥️ Desktop, for yourself |
+|---|---|---|
+| What it is | A small container next to your Meilisearch servers | An app for Windows, macOS and Linux |
+| Who signs in | Your identity provider. Sign-in can't be turned off | Nobody: it's your machine |
+| Access | Admin or read-only, from your groups | Whatever your key allows |
+| Where keys live | The server's environment (a Kubernetes Secret) | The OS keychain |
+| Audit | Every change, with the user (optionally every read) | Not applicable |
+| Updates | Deploy a new image | Signed in-app updates |
+| Only here | Roles, audit log | Local instances, any Meilisearch version side by side |
+| Footprint | 76 MB image with no shell; runs in 64 MB of RAM | 3 MB installer; about 145 MB of RAM, mostly the system WebView |
+
+The hosted build contains none of the desktop-only code (updater, instance manager, keychain bridge), and CI checks that. Details: [hosting guide](https://srilals.github.io/MeiliOps/guide/hosted).
 
 ## Features
 
@@ -48,7 +64,8 @@ Meilisearch ships a search preview, but no full admin tool. MeiliOps is that too
 | 🔑 **API keys** | Create, edit and delete keys; generate tenant tokens locally |
 | 📈 **Operations** | Prometheus metrics dashboard, live logs, export to another instance, webhooks, dumps and snapshots, experimental features |
 | 🧪 **Search features** | Multi-search (federated), search rules, chat workspaces with a streaming playground |
-| 🖥️ **Local instances** | Run any Meilisearch version natively (SHA-256 verified binaries, side by side) or in Docker / Podman, each instance with its own port, key and launch flags |
+| 👥 **Team access** (hosted) | OpenID Connect sign-in, admin and read-only roles from your groups, sessions that end on sign-out, an audit log of every change |
+| 🖥️ **Local instances** (desktop) | Run any Meilisearch version natively (SHA-256 verified binaries, side by side) or in Docker / Podman, each instance with its own port, key and launch flags |
 | 🛟 **Resilient connections** | Detects a server going away, keeps your place, and reconnects on its own |
 | 🌗 **Themes** | System, light and dark, in Meilisearch's colors |
 
@@ -66,7 +83,17 @@ Meilisearch ships a search preview, but no full admin tool. MeiliOps is that too
 ## Install
 
 > [!IMPORTANT]
-> MeiliOps is in **beta** (0.x). It's used daily on Windows; the macOS and Linux builds have had less real-world use. Expect rough edges and please [report them](https://github.com/SrilalS/MeiliOps/issues).
+> MeiliOps is in **beta** (0.x). The desktop app is used daily on Windows; the macOS and Linux builds have had less real-world use. Hosted mode is newer: **use 0.6.0 or later**, because 0.5.x had a sign-in bypass. Expect rough edges and please [report them](https://github.com/SrilalS/MeiliOps/issues) (security issues [privately](https://github.com/SrilalS/MeiliOps/security/advisories/new)).
+
+### Hosted, for a team
+
+```bash
+podman pull ghcr.io/srilals/meiliops-web:0.6.0
+```
+
+The image is published for amd64 and arm64 with every release. You give it your Meilisearch URLs and keys, and your identity provider's details, as environment variables. [`deploy/kubernetes/meiliops.yaml`](deploy/kubernetes/meiliops.yaml) is a production manifest (restricted Pod Security, NetworkPolicy, one replica by design), and the [hosting guide](https://srilals.github.io/MeiliOps/guide/hosted) covers the settings, Microsoft Entra ID setup, sizing and a local test setup.
+
+### Desktop
 
 Download the latest installer from **[Releases](https://github.com/SrilalS/MeiliOps/releases/latest)**:
 
@@ -85,7 +112,7 @@ MeiliOps supports **Meilisearch 1.18 and newer**, with full coverage of the late
 
 ## Development
 
-The app is TypeScript end to end; the Rust shell is under 400 lines and you shouldn't need to touch it.
+The app is TypeScript end to end, including the hosted server (plain Node.js, no dependencies). The Rust shell is about 500 lines and you shouldn't need to touch it.
 
 ```bash
 cd app
@@ -94,13 +121,15 @@ npm run dev          # UI in a browser at http://localhost:1420
 npm run tauri dev    # the desktop app
 npm run typecheck
 npm run coverage     # which Meilisearch operations have a screen
+npm run build:web    # the hosted build (web app + server) into dist-server/
 ```
 
 Prerequisites: Node.js 20+, Rust via [rustup](https://rustup.rs), and on Windows the MSVC build tools. See the [contributing guide](https://srilals.github.io/MeiliOps/development/) and [architecture notes](https://srilals.github.io/MeiliOps/development/architecture).
 
 | Folder | What |
 |---|---|
-| [`app/`](app) | The desktop app (Tauri 2 + SolidJS) |
+| [`app/`](app) | The app (Tauri 2 + SolidJS) and, in [`app/server/`](app/server), the hosted server |
+| [`deploy/`](deploy) | Kubernetes manifests for hosted mode |
 | [`docs/`](docs) | This project's documentation site (VitePress) |
 | [`Research/`](Research) | Design research: API surface, framework evaluation, performance measurements |
 
