@@ -3,7 +3,7 @@ import solid from "vite-plugin-solid";
 // @ts-expect-error type error without @types/node package
 import process from "node:process";
 // @ts-expect-error type error without @types/node package
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 // @ts-expect-error type error without @types/node package
 import { fileURLToPath } from "node:url";
 const host = process.env.TAURI_DEV_HOST;
@@ -37,6 +37,9 @@ function hostedOnly(): Plugin {
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => ({
   plugins: [...(mode === "hosted" ? [hostedOnly()] : []), solid()],
+
+  // Shown in the About dialog. The desktop and hosted builds both take it from package.json.
+  define: { __APP_VERSION__: JSON.stringify(JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf8")).version) },
 
   // Hosted mode (`npm run build:web`): served by app/server, which reads its web build from
   // dist-server/public. Relative asset URLs keep it working under a sub-path the ingress strips.
