@@ -150,13 +150,19 @@ jobs:
   # The hosted-mode container (app/Containerfile, docs/guide/hosted.md), pushed to GitHub
   # Container Registry only after every desktop build succeeded, and before the release is
   # published, so a published release always has its image. Pre-release tags don't move :latest.
+  #
+  # The image carries BuildKit's SBOM and provenance attestations and is signed with cosign,
+  # keyless: the signature names this workflow and the tag it ran for, and there is no signing
+  # key to keep. The signature is over the image index, which covers both platforms and the
+  # attestations. How to verify: docs/guide/hosted.md.
   image:
     name: Container image (meiliops-web)
     needs: [check, build]
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      contents: write # attach the SBOM files to the draft release
       packages: write
+      id-token: write # the short-lived identity cosign signs with
     steps:
       - uses: actions/checkout@v4
         with:
@@ -169,6 +175,7 @@ jobs:
           version="${TAG#v}"
           tags="$image:$version"
           [[ "$TAG" == *-* ]] || tags="$tags,$image:latest"
+          echo "image=$image" >> "$GITHUB_OUTPUT"
           echo "tags=$tags" >> "$GITHUB_OUTPUT"
           echo "version=$version" >> "$GITHUB_OUTPUT"
       - uses: docker/setup-qemu-action@v3
@@ -178,13 +185,17 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ github.token }}
+      - uses: sigstore/cosign-installer@v4
       - uses: docker/build-push-action@v6
+        id: build
         with:
           context: app
           file: app/Containerfile
           platforms: linux/amd64,linux/arm64
           push: true
           tags: ${{ steps.meta.outputs.tags }}
+          sbom: true
+          provenance: mode=max
           # The source label links the package to this repository on GitHub.
           labels: |
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
@@ -192,6 +203,32 @@ jobs:
             org.opencontainers.image.licenses=MIT
             org.opencontainers.image.title=MeiliOps web
             org.opencontainers.image.description=MeiliOps hosted mode: the web app and a proxy that keeps Meilisearch keys server-side
+      # Sign by digest, never by tag: a tag can be moved between the push and the signature.
+      - name: Sign the image
+        working-directory: .
+        env:
+          REF: ${{ steps.meta.outputs.image }}@${{ steps.build.outputs.digest }}
+        run: |
+          cosign sign --yes "$REF"
+          # Fail the release if the signature we just made doesn't verify.
+          cosign verify "$REF" \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+            --certificate-identity-regexp "^${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/\.github/workflows/release\.yml@" > /dev/null
+      # The same SBOMs that are attached to the image, as files people can read without tooling.
+      - name: Attach the SBOMs to the release
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REF: ${{ steps.meta.outputs.image }}@${{ steps.build.outputs.digest }}
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          for arch in amd64 arm64; do
+            file="meiliops-web_${VERSION}_${arch}.spdx.json"
+            docker buildx imagetools inspect "$REF" --format "{{ json (index .SBOM \"linux/$arch\").SPDX }}" > "$file"
+            # A missing attestation prints "null": don't publish an empty SBOM.
+            jq -e '.packages | length > 0' "$file" > /dev/null || { echo "::error::No SBOM for linux/$arch"; exit 1; }
+          done
+          gh release upload "$TAG" meiliops-web_*.spdx.json --clobber
 
   publish:
     name: Publish release
