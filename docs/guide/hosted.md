@@ -96,6 +96,25 @@ Pin a version rather than `latest`, and mirror it to your own registry if your c
 podman build -t meiliops-web -f Containerfile .
 ```
 
+### Verify the image
+
+Images released after 0.6.0 are signed with [cosign](https://docs.sigstore.dev/cosign/system_config/installation/), with no long-lived key: the signature records that the image was built by this repository's release workflow, for that version's tag. To check it (replace `<version>`):
+
+```bash
+cosign verify ghcr.io/srilals/meiliops-web:<version> \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+  --certificate-identity "https://github.com/SrilalS/MeiliOps/.github/workflows/release.yml@refs/tags/v<version>"
+```
+
+A cluster can enforce the same check at admission (Kyverno, or the Sigstore policy controller) with that issuer and identity. If you mirror the image, copy it with `cosign copy` so the signature comes along.
+
+Each image also carries a software bill of materials (SPDX) and build provenance, and the release page has the same SBOMs as files (`meiliops-web_<version>_amd64.spdx.json` and `_arm64`). To read them from the registry:
+
+```bash
+docker buildx imagetools inspect ghcr.io/srilals/meiliops-web:<version> --format '{{ json .SBOM }}'
+docker buildx imagetools inspect ghcr.io/srilals/meiliops-web:<version> --format '{{ json .Provenance }}'
+```
+
 The image is about 76 MB and holds only Node.js, the libraries it needs (from Alpine) and the server: there is no shell and no package manager in it, so `kubectl exec ... sh` does not work. To look inside a running pod, use `kubectl exec <pod> -- node -e "..."` or an ephemeral debug container (`kubectl debug`). It runs as a non-root user and works with a read-only root filesystem. `/healthz` answers without sign-in, at the root and under the public path, for probes.
 
 [`deploy/kubernetes/meiliops.yaml`](https://github.com/SrilalS/MeiliOps/blob/main/deploy/kubernetes/meiliops.yaml) is a production manifest: the Namespace (restricted Pod Security), Deployment, Service, a Gateway API `HTTPRoute` for `/meiliops`, and a NetworkPolicy. The Secret is separate, in [`meiliops-secret.example.yaml`](https://github.com/SrilalS/MeiliOps/blob/main/deploy/kubernetes/meiliops-secret.example.yaml), so re-applying the manifest never overwrites real secrets; create it from your secret store or with the `kubectl create secret` command in that file. Replace the `REPLACE_*` values, then:
