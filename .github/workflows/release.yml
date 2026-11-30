@@ -185,7 +185,8 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ github.token }}
-      - uses: sigstore/cosign-installer@v4
+      # Pinned to a commit: this action publishes no moving major tag (there is no "v4").
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
       - uses: docker/build-push-action@v6
         id: build
         with:
