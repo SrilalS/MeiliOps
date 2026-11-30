@@ -96,7 +96,7 @@ Pin a version rather than `latest`, and mirror it to your own registry if your c
 podman build -t meiliops-web -f Containerfile .
 ```
 
-The image is about 80 MB: Alpine with Node.js and no other dependencies. It runs as a non-root user and works with a read-only root filesystem. `/healthz` answers without sign-in, at the root and under the public path, for probes.
+The image is about 76 MB and holds only Node.js, the libraries it needs (from Alpine) and the server: there is no shell and no package manager in it, so `kubectl exec ... sh` does not work. To look inside a running pod, use `kubectl exec <pod> -- node -e "..."` or an ephemeral debug container (`kubectl debug`). It runs as a non-root user and works with a read-only root filesystem. `/healthz` answers without sign-in, at the root and under the public path, for probes.
 
 [`deploy/kubernetes/meiliops.yaml`](https://github.com/SrilalS/MeiliOps/blob/main/deploy/kubernetes/meiliops.yaml) is a production manifest: the Namespace (restricted Pod Security), Deployment, Service, a Gateway API `HTTPRoute` for `/meiliops`, and a NetworkPolicy. The Secret is separate, in [`meiliops-secret.example.yaml`](https://github.com/SrilalS/MeiliOps/blob/main/deploy/kubernetes/meiliops-secret.example.yaml), so re-applying the manifest never overwrites real secrets; create it from your secret store or with the `kubectl create secret` command in that file. Replace the `REPLACE_*` values, then:
 
@@ -139,6 +139,7 @@ If Meilisearch has its own NetworkPolicy, it must admit the MeiliOps pod too.
 - Admins all act with the same Meilisearch key, so scope it: with `documents.*` or the export action an admin can copy data out, including to a server of their own. Read-only users can't export.
 - After sign-in MeiliOps only redirects to its own pages, so the sign-in link can't be used to send people elsewhere.
 - Pages are served with a strict Content Security Policy and `X-Frame-Options: DENY`.
+- The web build leaves the desktop-only parts out instead of merely hiding them: there is no in-app updater (you update by deploying a new image), no local instance manager, nothing that downloads or runs programs, and no code that stores API keys. A build check (`scripts/check-hosted-bundle.mjs`, run in CI) fails if any of it reappears.
 - The audit log is one JSON line per event on the pod's stdout: sign-ins and refused sign-ins (with the reason), sign-outs, and requests with time, user, server, `kind` (`read` or `write`), method, path with query string, status and duration. Refused requests and requests that couldn't reach Meilisearch are logged too.
 
 ## Try it locally

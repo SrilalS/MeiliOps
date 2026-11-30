@@ -1,12 +1,42 @@
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
 import solid from "vite-plugin-solid";
 // @ts-expect-error type error without @types/node package
 import process from "node:process";
+// @ts-expect-error type error without @types/node package
+import { existsSync } from "node:fs";
+// @ts-expect-error type error without @types/node package
+import { fileURLToPath } from "node:url";
 const host = process.env.TAURI_DEV_HOST;
+
+/**
+ * Hosted mode leaves desktop-only code out of the web bundle, rather than shipping it and never
+ * running it:
+ * - a module `X.ts(x)` with a sibling `X.hosted.ts(x)` is replaced by that sibling
+ *   (keychain bridge, local instances, updater, connection form);
+ * - every `@tauri-apps/*` import resolves to an empty module.
+ * The build fails if a hosted sibling lacks an export the app imports, so they can't drift
+ * silently. `scripts/check-hosted-bundle.mjs` checks the result.
+ */
+function hostedOnly(): Plugin {
+  const tauriStub = fileURLToPath(new URL("./src/lib/tauri.hosted.ts", import.meta.url));
+  return {
+    name: "meiliops-hosted-only",
+    enforce: "pre",
+    async resolveId(source, importer, options) {
+      if (source.startsWith("@tauri-apps/")) return tauriStub;
+      if (!importer || !source.startsWith(".")) return null;
+      const resolved = await this.resolve(source, importer, { ...options, skipSelf: true });
+      if (!resolved || resolved.external) return null;
+      const [file, query = ""] = resolved.id.split("?");
+      const swapped = file.replace(/\.(tsx?)$/, ".hosted.$1");
+      return swapped !== file && !file.includes(".hosted.") && existsSync(swapped) ? swapped + (query ? `?${query}` : "") : null;
+    },
+  };
+}
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => ({
-  plugins: [solid()],
+  plugins: [...(mode === "hosted" ? [hostedOnly()] : []), solid()],
 
   // Hosted mode (`npm run build:web`): served by app/server, which reads its web build from
   // dist-server/public. Relative asset URLs keep it working under a sub-path the ingress strips.

@@ -1,0 +1,13 @@
+# Keeps the pinned base-image digests in app/Containerfile current. Without this, a pinned
+# digest would freeze the build stages on an ageing image.
+#
+# Only the container images are watched here. npm and Cargo updates are done by hand with the
+# release (see CLAUDE.md): Tauri's plugin versions must move together.
+version: 2
+updates:
+  - package-ecosystem: docker
+    directory: /app
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: "image"

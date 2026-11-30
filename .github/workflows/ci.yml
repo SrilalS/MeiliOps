@@ -52,6 +52,8 @@ jobs:
           cache-dependency-path: app/package-lock.json
       - run: npm ci
       - run: npm run build:web
+      # The web bundle must not contain desktop-only code (updater, instance manager, keychain, Tauri).
+      - run: node scripts/check-hosted-bundle.mjs
       # The hosted server with built-in sign-in, against the test-only OIDC provider.
       - name: Start the mock provider and MeiliOps
         env:

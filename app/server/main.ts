@@ -29,7 +29,9 @@ if (!existsSync(indexHtml)) throw new Error(`No web build at ${staticDir} (set M
 
 // CSP: allow index.html's inline scripts (theme before first paint) by hash, nothing else inline.
 const inlineScriptHashes = [...readFileSync(indexHtml, "utf8").matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map(
-  (m) => `'sha256-${createHash("sha256").update(m[1]).digest("base64")}'`,
+  // Browsers hash the script as parsed, with CRLF already turned into LF. A build made on
+  // Windows has CRLF in the file, and its hash would never match.
+  (m) => `'sha256-${createHash("sha256").update(m[1].replace(/\r\n?/g, "\n")).digest("base64")}'`,
 );
 const SECURITY_HEADERS: OutgoingHttpHeaders = {
   "content-security-policy": [
