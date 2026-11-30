@@ -99,6 +99,10 @@ spec:
             httpGet: { path: /healthz, port: http }
             periodSeconds: 20
             failureThreshold: 3
+          # Tested on v0.6.0 (docs/guide/hosted.md, "Sizing"): idles at about 15 MB, needs 36 MB
+          # for normal use and 56 MB with several large uploads at once, so 128Mi has room to
+          # spare and 64Mi is the lowest sensible limit. If your cluster requires a CPU limit,
+          # use 100m (50m at the very least): lower, and the probes time out under load.
           resources:
             requests: { cpu: 10m, memory: 32Mi }
             limits: { memory: 128Mi }

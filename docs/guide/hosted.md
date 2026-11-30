@@ -106,6 +106,17 @@ kubectl apply -f deploy/kubernetes/meiliops.yaml
 
 Run **one replica**. MeiliOps is a low-traffic admin tool, and the list of signed-out sessions is in the pod's memory: with several replicas a sign-out would reach only one. The manifest has no autoscaler and no PodDisruptionBudget (with one replica it would block node drains).
 
+### Sizing
+
+MeiliOps is small: it idles at about 15 MB and streams uploads and downloads instead of holding them in memory. The manifest's defaults are a 32Mi / 10m request and a 128Mi memory limit, with no CPU limit.
+
+| | Tested minimum | Recommended |
+|---|---|---|
+| Memory limit | 64Mi (36 MB is enough for browsing and searching, 56 MB with several large uploads at once; below that the pod is OOM-killed) | 128Mi |
+| CPU limit | 50m | 100m, or none |
+
+Measured on v0.6.0 with 10 people using it at once (page loads, polling, searches, sign-ins, three 40 MB uploads in parallel), and at 128Mi with 50 people and four 90 MB uploads. Less CPU never caused errors, only slowness: a page load takes about 0.2 s at 100m, 0.4 s at 50m and 1.6 s at 20m. Below 50m the health checks time out under load and Kubernetes takes the pod out of service, so don't set a CPU limit lower than that.
+
 Network access it needs:
 
 | Direction | To / from | Why |
