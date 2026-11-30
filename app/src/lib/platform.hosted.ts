@@ -28,6 +28,10 @@ export const copyText: typeof Desktop.copyText = async (text) => {
   await navigator.clipboard.writeText(text);
 };
 
+export const openExternal: typeof Desktop.openExternal = async (url) => {
+  window.open(url, "_blank", "noopener,noreferrer");
+};
+
 export const downloadText: typeof Desktop.downloadText = (filename, text, type = "application/json") => {
   const url = URL.createObjectURL(new Blob([text], { type }));
   const a = document.createElement("a");

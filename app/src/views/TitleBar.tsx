@@ -11,11 +11,13 @@ import { hosted, signOut } from "../lib/hosted";
 import { runningCount } from "../state/instances";
 import { ThemeMode, setThemeMode, themeMode } from "../state/theme";
 import { isTauri } from "../lib/platform";
-import { appVersion, autoCheck, checkForUpdates, openUpdateDialog, setAutoCheck, updateStatus, availableUpdate } from "../state/updater";
+import { autoCheck, checkForUpdates, openUpdateDialog, setAutoCheck, updateStatus, availableUpdate } from "../state/updater";
+import { openAbout } from "./AboutDialog";
 import {
   IconCheck,
   IconChevronDown,
   IconEllipsis,
+  IconInfo,
   IconRefresh,
   IconUpdate,
   IconMaximize,
@@ -94,9 +96,7 @@ export default function TitleBar() {
         </button>
       </Show>
       <ThemePicker />
-      <Show when={isTauri}>
-        <AppMenu />
-      </Show>
+      <AppMenu />
       <Show when={isTauri && !isMac}>
         <WindowControls />
       </Show>
@@ -293,24 +293,38 @@ function AppMenu() {
     <Popover title="MeiliOps" class="square" align="right" button={() => <IconEllipsis />}>
       {(close) => (
         <>
-          <div class="popover-title">MeiliOps {appVersion()}</div>
+          <div class="popover-title">MeiliOps {__APP_VERSION__}</div>
+          {/* Updates are a desktop feature: hosted mode is updated by deploying a new image. */}
+          <Show when={isTauri}>
+            <div
+              class="popover-item"
+              onClick={() => {
+                close();
+                if (availableUpdate()) openUpdateDialog();
+                else checkForUpdates();
+              }}
+            >
+              <IconRefresh class="popover-icon" classList={{ spin: updateStatus() === "checking" }} />
+              <span class="grow">{availableUpdate() ? `Update to ${availableUpdate()!.version}…` : updateStatus() === "checking" ? "Checking…" : "Check for updates"}</span>
+            </div>
+            <div class="popover-item" onClick={() => setAutoCheck(!autoCheck())}>
+              <span class="popover-icon" />
+              <span class="grow">Check automatically</span>
+              <Show when={autoCheck()}>
+                <IconCheck class="popover-check" />
+              </Show>
+            </div>
+            <div class="popover-divider" />
+          </Show>
           <div
             class="popover-item"
             onClick={() => {
               close();
-              if (availableUpdate()) openUpdateDialog();
-              else checkForUpdates();
+              openAbout();
             }}
           >
-            <IconRefresh class="popover-icon" classList={{ spin: updateStatus() === "checking" }} />
-            <span class="grow">{availableUpdate() ? `Update to ${availableUpdate()!.version}…` : updateStatus() === "checking" ? "Checking…" : "Check for updates"}</span>
-          </div>
-          <div class="popover-item" onClick={() => setAutoCheck(!autoCheck())}>
-            <span class="popover-icon" />
-            <span class="grow">Check automatically</span>
-            <Show when={autoCheck()}>
-              <IconCheck class="popover-check" />
-            </Show>
+            <IconInfo class="popover-icon" />
+            <span class="grow">About MeiliOps</span>
           </div>
         </>
       )}

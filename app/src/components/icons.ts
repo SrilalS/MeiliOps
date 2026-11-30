@@ -13,6 +13,7 @@ export { default as IconEllipsis } from "lucide-solid/icons/ellipsis-vertical";
 export { default as IconEye } from "lucide-solid/icons/eye";
 export { default as IconEyeOff } from "lucide-solid/icons/eye-off";
 export { default as IconFlask } from "lucide-solid/icons/flask-conical";
+export { default as IconExternalLink } from "lucide-solid/icons/external-link";
 export { default as IconInfo } from "lucide-solid/icons/info";
 export { default as IconKey } from "lucide-solid/icons/key-round";
 export { default as IconLayers } from "lucide-solid/icons/layers";

@@ -17,6 +17,7 @@
     "upload:allow-download",
     "updater:default",
     "process:allow-restart",
+    "shell:allow-open",
     {
       "identifier": "shell:allow-execute",
       "allow": [

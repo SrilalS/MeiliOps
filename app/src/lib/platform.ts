@@ -59,6 +59,18 @@ export async function copyText(text: string) {
   await navigator.clipboard.writeText(text);
 }
 
+/**
+ * Open a web page in the user's default browser. The desktop window itself never navigates
+ * away, and only the URLs matched by `plugins.shell.open` in tauri.conf.json are allowed.
+ */
+export async function openExternal(url: string) {
+  if (isTauri) {
+    const { open } = await import("@tauri-apps/plugin-shell");
+    return open(url);
+  }
+  window.open(url, "_blank", "noopener,noreferrer");
+}
+
 /** Save text as a file via a download link (works in WebView2 and browsers). */
 export function downloadText(filename: string, text: string, type = "application/json") {
   const url = URL.createObjectURL(new Blob([text], { type }));

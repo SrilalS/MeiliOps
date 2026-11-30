@@ -1206,6 +1206,52 @@ details.menu summary::-webkit-details-marker {
   border-top: 1px solid var(--border);
 }
 
+/* ---------- about ---------- */
+.about-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.about-head img {
+  width: 44px;
+  height: 44px;
+}
+.about-name {
+  font-size: 18px;
+  font-weight: 600;
+}
+.about-details {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 16px;
+  margin: 0;
+  padding: 10px 12px;
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.about-details dt {
+  color: var(--fg-2);
+}
+.about-details dd {
+  margin: 0;
+  user-select: text;
+}
+.about-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+}
+.about-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.about-links svg {
+  width: 12px;
+  height: 12px;
+}
+
 /* ---------- toasts ---------- */
 .toasts {
   position: fixed;
