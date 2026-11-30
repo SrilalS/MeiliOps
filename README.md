@@ -88,7 +88,7 @@ The hosted build contains none of the desktop-only code (updater, instance manag
 ### Hosted, for a team
 
 ```bash
-podman pull ghcr.io/srilals/meiliops-web:0.6.0
+podman pull ghcr.io/srilals/meiliops-web:0.6.1
 ```
 
 The image is published for amd64 and arm64 with every release. You give it your Meilisearch URLs and keys, and your identity provider's details, as environment variables. [`deploy/kubernetes/meiliops.yaml`](deploy/kubernetes/meiliops.yaml) is a production manifest (restricted Pod Security, NetworkPolicy, one replica by design), and the [hosting guide](https://srilals.github.io/MeiliOps/guide/hosted) covers the settings, Microsoft Entra ID setup, sizing and a local test setup.

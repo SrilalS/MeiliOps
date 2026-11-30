@@ -50,11 +50,11 @@ spec:
       containers:
         - name: meiliops
           # Published with every release (amd64 and arm64). Pin a version, and for production pin
-          # its digest too (image: ...:0.6.0@sha256:..., from `podman manifest inspect` or the
+          # its digest too (image: ...:0.6.1@sha256:..., from `podman manifest inspect` or the
           # package page), so the tag can't be moved under you. Mirror it to your own registry if
           # your cluster pulls only from there. Don't go below 0.6.0: 0.5.1 has a sign-in bypass
           # and no roles.
-          image: ghcr.io/srilals/meiliops-web:0.6.0
+          image: ghcr.io/srilals/meiliops-web:0.6.1
           ports:
             - { name: http, containerPort: 8080 }
           env:

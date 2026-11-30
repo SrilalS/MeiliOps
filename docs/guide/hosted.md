@@ -87,7 +87,7 @@ A session keeps the role it was given at sign-in. Moving someone between groups,
 Every release publishes the image for amd64 and arm64. Use 0.6.0 or newer: 0.5.1 has a sign-in bypass and no roles.
 
 ```bash
-podman pull ghcr.io/srilals/meiliops-web:0.6.0
+podman pull ghcr.io/srilals/meiliops-web:0.6.1
 ```
 
 Pin a version rather than `latest`, and mirror it to your own registry if your cluster only pulls from there. To build it yourself instead, from `app/`:
@@ -98,7 +98,7 @@ podman build -t meiliops-web -f Containerfile .
 
 ### Verify the image
 
-Images released after 0.6.0 are signed with [cosign](https://docs.sigstore.dev/cosign/system_config/installation/), with no long-lived key: the signature records that the image was built by this repository's release workflow, for that version's tag. To check it (replace `<version>`):
+From 0.6.1 on, images are signed with [cosign](https://docs.sigstore.dev/cosign/system_config/installation/), with no long-lived key: the signature records that the image was built by this repository's release workflow, for that version's tag. To check it (replace `<version>`):
 
 ```bash
 cosign verify ghcr.io/srilals/meiliops-web:<version> \
