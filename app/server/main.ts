@@ -1,8 +1,8 @@
 // MeiliOps hosted mode: serves the web build and proxies API calls to the
 // configured Meilisearch servers, adding their API keys server-side so keys
-// never reach the browser. Users sign in either here (built-in OpenID Connect,
-// MEILIOPS_AUTH_*) or in an SSO proxy in front of it, whose user headers are
-// then trusted. Every change (and, optionally, every read) is audit-logged.
+// never reach the browser. Users always sign in here (OpenID Connect,
+// MEILIOPS_AUTH_*) as an admin or a read-only user; there is no mode without
+// sign-in. Every change (and, optionally, every read) is audit-logged.
 //
 // Routes (under MEILIOPS_PUBLIC_PATH when set):
 //   GET  /healthz                     liveness/readiness (also at the root, for probes)
@@ -21,7 +21,7 @@ import { Auth, type Role, SignInError } from "./auth.js";
 import { ServerConfig, loadConfig } from "./config.js";
 
 const cfg = loadConfig(process.env);
-const auth = cfg.auth ? new Auth(cfg.auth, cfg.publicPath) : undefined;
+const auth = new Auth(cfg.auth, cfg.publicPath);
 const servers = new Map(cfg.servers.map((s) => [s.id, s]));
 const staticDir = resolve(process.env.MEILIOPS_STATIC_DIR ?? join(dirname(fileURLToPath(import.meta.url)), "public"));
 const indexHtml = join(staticDir, "index.html");
@@ -63,8 +63,8 @@ const TYPES: Record<string, string> = {
   ".txt": "text/plain; charset=utf-8",
 };
 
-// Request headers passed on to Meilisearch. Everything else (cookies, the SSO
-// proxy's headers, any Authorization the browser sends) stays here.
+// Request headers passed on to Meilisearch. Everything else (cookies, headers a
+// proxy in front added, any Authorization the browser sends) stays here.
 const FORWARD_REQUEST = new Set(["content-type", "content-length", "content-encoding", "accept", "last-event-id"]);
 const DROP_RESPONSE = new Set(["connection", "keep-alive", "transfer-encoding", "set-cookie", "access-control-allow-origin", "access-control-allow-credentials", "access-control-expose-headers"]);
 const EXPORT_BODY_LIMIT = 1 << 20;
@@ -75,20 +75,10 @@ const READ_POSTS = /(\/search|\/documents\/fetch|\/facet-search|\/similar|\/fiel
 /** Reads that return indexed data (documents, hits, task payloads), audited with MEILIOPS_AUDIT=all. */
 const DATA_READS = /(\/documents(\/.*)?|\/search|\/facet-search|\/similar|^\/multi-search|\/chat\/completions|^\/tasks\/\d+\/documents|^\/mcp)$/;
 
-/**
- * Who is making the request. With built-in sign-in, the session; otherwise the
- * headers an SSO proxy in front of MeiliOps sets (trusted only behind that proxy).
- */
+/** Who is making the request, for the audit log: the session's user. Request headers are never trusted for this. */
 const user = (req: IncomingMessage): string | undefined => {
-  if (auth) {
-    const u = auth.user(req);
-    return u && (u.name === u.id ? u.id : `${u.name} (${u.id})`);
-  }
-  for (const h of cfg.userHeaders) {
-    const v = req.headers[h];
-    if (typeof v === "string" && v) return v;
-  }
-  return undefined;
+  const u = auth.user(req);
+  return u && (u.name === u.id ? u.id : `${u.name} (${u.id})`);
 };
 
 /** A small standalone page (sign-in errors, signed out). */
@@ -289,52 +279,49 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
   }
   const path = url.pathname.slice(base.length);
 
-  if (auth) {
-    try {
-      if (path === "/auth/login") return await auth.login(res, url.searchParams.get("returnTo") ?? `${base}/`);
-      if (path === "/auth/callback") {
-        const u = await auth.callback(req, res, url.searchParams);
-        return audit({ user: u.name === u.id ? u.id : `${u.name} (${u.id})`, role: u.role, event: "sign-in" });
-      }
-    } catch (e) {
-      const known = e instanceof SignInError;
-      if (known) audit({ user: null, event: "sign-in refused", reason: e.detail ?? e.message });
-      else {
-        // fetch() reports only "fetch failed"; the cause says why (DNS, refused, TLS, timeout).
-        const cause = (e as { cause?: { code?: string; message?: string } }).cause;
-        console.error(JSON.stringify({ time: new Date().toISOString(), msg: "sign-in failed", error: (e as Error).message, cause: cause?.code ?? cause?.message }));
-      }
-      return page(res, known ? e.status : 502, "Couldn't sign you in", known ? e.message : "The sign-in provider couldn't be reached. Try again in a moment.", {
-        href: `${base}/auth/login`,
-        text: "Try again",
-      });
+  try {
+    if (path === "/auth/login") return await auth.login(res, url.searchParams.get("returnTo") ?? `${base}/`);
+    if (path === "/auth/callback") {
+      const u = await auth.callback(req, res, url.searchParams);
+      return audit({ user: u.name === u.id ? u.id : `${u.name} (${u.id})`, role: u.role, event: "sign-in" });
     }
-    if (path === "/auth/logout") {
-      if (auth.user(req)) audit({ user: user(req) ?? null, event: "sign-out" });
-      return auth.logout(req, res);
+  } catch (e) {
+    const known = e instanceof SignInError;
+    if (known) audit({ user: null, event: "sign-in refused", reason: e.detail ?? e.message });
+    else {
+      // fetch() reports only "fetch failed"; the cause says why (DNS, refused, TLS, timeout).
+      const cause = (e as { cause?: { code?: string; message?: string } }).cause;
+      console.error(JSON.stringify({ time: new Date().toISOString(), msg: "sign-in failed", error: (e as Error).message, cause: cause?.code ?? cause?.message }));
     }
-    if (path === "/auth/signed-out") return page(res, 200, "You're signed out of MeiliOps", "Your organization's sign-in may still be active in this browser.", { href: `${base}/auth/login`, text: "Sign in again" });
-
-    // Everything else needs a session.
-    if (!auth.user(req)) {
-      if (path.startsWith("/api/")) {
-        return sendJson(res, 401, { message: "Your MeiliOps session has ended. Sign in again.", code: "meiliops_login_required", type: "meiliops", link: null }, { "x-meiliops-auth": "login" });
-      }
-      res.writeHead(302, { location: `${base}/auth/login?returnTo=${encodeURIComponent(url.pathname + url.search)}`, "cache-control": "no-store" });
-      return res.end();
-    }
+    return page(res, known ? e.status : 502, "Couldn't sign you in", known ? e.message : "The sign-in provider couldn't be reached. Try again in a moment.", {
+      href: `${base}/auth/login`,
+      text: "Try again",
+    });
   }
+  if (path === "/auth/logout") {
+    if (auth.user(req)) audit({ user: user(req) ?? null, event: "sign-out" });
+    return auth.logout(req, res);
+  }
+  if (path === "/auth/signed-out") return page(res, 200, "You're signed out of MeiliOps", "Your organization's sign-in may still be active in this browser.", { href: `${base}/auth/login`, text: "Sign in again" });
 
-  // Behind an SSO proxy (built-in sign-in off) MeiliOps knows no groups: everyone is an admin.
-  const role: Role = auth?.user(req)?.role ?? "admin";
+  // Everything else needs a session. There is no way to run without sign-in.
+  const me = auth.user(req);
+  if (!me) {
+    if (path.startsWith("/api/")) {
+      return sendJson(res, 401, { message: "Your MeiliOps session has ended. Sign in again.", code: "meiliops_login_required", type: "meiliops", link: null }, { "x-meiliops-auth": "login" });
+    }
+    res.writeHead(302, { location: `${base}/auth/login?returnTo=${encodeURIComponent(url.pathname + url.search)}`, "cache-control": "no-store" });
+    return res.end();
+  }
+  const role: Role = me.role;
 
   if (path === "/api/config") {
     if (req.method !== "GET") return apiError(res, 405, "method_not_allowed", "Method not allowed");
     return sendJson(res, 200, {
       servers: cfg.servers.map(({ id, name, color }) => ({ id, name, color })),
-      user: (auth ? auth.user(req)?.name : user(req)) ?? null,
+      user: me.name,
       role,
-      signOut: !!auth,
+      signOut: true,
       keyManagement: cfg.allowKeyManagement && role === "admin",
     });
   }
@@ -378,9 +365,7 @@ server.listen(cfg.port, () => {
       servers: cfg.servers.map((s) => ({ id: s.id, name: s.name, url: s.url, key: s.key ? "set" : "none", readonlyKey: s.readonlyKey ? "set" : "none" })),
       keyManagement: cfg.allowKeyManagement,
       publicPath: cfg.publicPath || "/",
-      auth: cfg.auth
-        ? { issuer: cfg.auth.issuer, clientId: cfg.auth.clientId, callback: cfg.auth.callbackUrl.href, adminGroups: cfg.auth.adminGroups.length, readonlyGroups: cfg.auth.readonlyGroups.length, sessionHours: cfg.auth.sessionHours }
-        : "off: anyone who can reach this port is let in, and the SSO proxy's user headers are trusted",
+      auth: { issuer: cfg.auth.issuer, clientId: cfg.auth.clientId, callback: cfg.auth.callbackUrl.href, adminGroups: cfg.auth.adminGroups.length, readonlyGroups: cfg.auth.readonlyGroups.length, sessionHours: cfg.auth.sessionHours },
       audit: cfg.audit,
     }),
   );

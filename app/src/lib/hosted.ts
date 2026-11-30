@@ -1,5 +1,5 @@
-// Hosted mode: the web build served by app/server (`npm run build:web`), usually
-// behind an SSO proxy. The server owns the connections and their API keys; the
+// Hosted mode: the web build served by app/server (`npm run build:web`), which
+// signs users in itself. The server owns the connections and their API keys; the
 // browser only sees server IDs and talks to /api/servers/<id>/..., which the
 // server forwards to Meilisearch with the key added.
 export const hosted = import.meta.env.MODE === "hosted";
@@ -12,7 +12,7 @@ export interface HostedServer {
 
 export interface HostedConfig {
   servers: HostedServer[];
-  /** The signed-in user, as reported by the SSO proxy in front of MeiliOps. */
+  /** The signed-in user. */
   user: string | null;
   /** "readonly": the server refuses every change from this user. */
   role: "admin" | "readonly";

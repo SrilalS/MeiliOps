@@ -14,7 +14,7 @@ Browser ──▶ Gateway / ingress ──/meiliops──▶ MeiliOps pod ──
 - **API key management is off by default.** Meilisearch's `/keys` routes return keys in plain text, so a user who could open them could copy a key, use it without MeiliOps and keep it after losing access. Turn them on with `MEILIOPS_ALLOW_KEY_MANAGEMENT=true` only if your users may manage keys anyway.
 - **Every change is logged** with the signed-in user, and with `MEILIOPS_AUDIT=all` every search and document read too.
 
-If your cluster already puts an SSO proxy such as oauth2-proxy in front of apps, you can leave MeiliOps' own sign-in off instead: it then trusts the user headers that proxy sets (see [Behind an SSO proxy](#behind-an-sso-proxy)).
+Sign-in can't be turned off. MeiliOps does not trust user headers from a proxy in front of it; if your cluster has an SSO proxy such as oauth2-proxy, it can stay in front, but MeiliOps still signs each user in itself (silently, when they already have a session with the provider).
 
 ## Configure
 
@@ -39,7 +39,6 @@ With one server configured, MeiliOps connects to it on load. With several (for e
 
 | Variable | |
 |---|---|
-| `MEILIOPS_AUTH_ENABLED` | Required. `true` to require sign-in. `false` only [behind an SSO proxy](#behind-an-sso-proxy): MeiliOps then lets in anyone who can reach it. It won't start until you choose |
 | `MEILIOPS_AUTH_ISSUER_URL` | The provider's issuer. Entra ID: `https://login.microsoftonline.com/<tenant-id>/v2.0` |
 | `MEILIOPS_AUTH_PROVIDER_URL` | Where to read `.well-known/openid-configuration`, if not the issuer |
 | `MEILIOPS_AUTH_CLIENT_ID` | The app registration's client ID |
@@ -81,7 +80,6 @@ A session keeps the role it was given at sign-in. Moving someone between groups,
 | `MEILIOPS_PUBLIC_PATH` | Serve under this path, e.g. `/meiliops`. The route forwards it as-is (no rewrite) |
 | `MEILIOPS_AUDIT` | `writes` (default), or `all` to also log every search and document read. Monitoring polls (tasks, stats, settings) are never logged, to keep log volume down |
 | `MEILIOPS_ALLOW_KEY_MANAGEMENT` | `true` to show the API keys screen and proxy the `/keys` routes. Default off |
-| `MEILIOPS_USER_HEADERS` | With sign-in off: headers that carry the user. Default: `x-auth-request-email, x-forwarded-email, x-forwarded-user, x-ms-client-principal-name` |
 | `PORT` | Default `8080` |
 
 ## Deploy
@@ -119,10 +117,6 @@ Network access it needs:
 
 If Meilisearch has its own NetworkPolicy, it must admit the MeiliOps pod too.
 
-## Behind an SSO proxy
-
-Set `MEILIOPS_AUTH_ENABLED=false` and route your SSO-protected ingress (for example ingress-nginx with oauth2-proxy and `auth-response-headers: X-Auth-Request-Email`) to the Service. MeiliOps then takes the user from those headers for the audit log. MeiliOps itself checks nothing in this mode: anyone who can reach the pod directly gets in and can name any user in those headers. That's only safe if nothing but the proxy can reach the pod, so keep the NetworkPolicy.
-
 ## What's different from the desktop app
 
 | | Desktop | Web |
@@ -151,17 +145,19 @@ Set `MEILIOPS_AUTH_ENABLED=false` and route your SSO-protected ingress (for exam
 
 ### kind
 
-[`deploy/kubernetes/kind-test.yaml`](https://github.com/SrilalS/MeiliOps/blob/main/deploy/kubernetes/kind-test.yaml) runs Meilisearch 1.58 and 1.18 with MeiliOps pointed at both, under `/meiliops`, with sign-in off:
+[`deploy/kubernetes/kind-test.yaml`](https://github.com/SrilalS/MeiliOps/blob/main/deploy/kubernetes/kind-test.yaml) runs Meilisearch 1.58 and 1.18 with MeiliOps pointed at both, under `/meiliops`. Sign-in goes to the test-only mock provider described below, which runs in the same pod. From `app/`:
 
 ```bash
 podman build -t localhost/meiliops-web:dev -f Containerfile .
 podman save -o meiliops-web.tar localhost/meiliops-web:dev
 kind load image-archive meiliops-web.tar --name <cluster>
-kubectl apply -f deploy/kubernetes/kind-test.yaml
-kubectl -n meiliops-test port-forward svc/meiliops 8098:8080
+kubectl create namespace meiliops-test
+kubectl -n meiliops-test create configmap mock-oidc --from-file=scripts/mock-oidc.mjs
+kubectl apply -f ../deploy/kubernetes/kind-test.yaml
+kubectl -n meiliops-test port-forward deploy/meiliops 8098:8080 9099:9099
 ```
 
-Open `http://localhost:8098/meiliops/`.
+Open `http://localhost:8098/meiliops/` and pick a test user: `alice` is an admin, `rita` is read only. Keep both port numbers: they are part of the callback and issuer URLs in the manifest.
 
 ### Sign-in, with a mock provider
 
@@ -172,7 +168,7 @@ npm run build:web
 node scripts/mock-oidc.mjs &
 PORT=8090 MEILIOPS_PUBLIC_PATH=/meiliops \
 MEILIOPS_SERVER_LOCAL_URL=http://127.0.0.1:7700 MEILIOPS_SERVER_LOCAL_KEY=<key> \
-MEILIOPS_AUTH_ENABLED=true MEILIOPS_AUTH_ISSUER_URL=http://localhost:9099/tenant-1/v2.0 \
+MEILIOPS_AUTH_ISSUER_URL=http://localhost:9099/tenant-1/v2.0 \
 MEILIOPS_AUTH_CLIENT_ID=meiliops-client MEILIOPS_AUTH_CLIENT_SECRET=meiliops-secret \
 MEILIOPS_AUTH_CALLBACK_URL=http://localhost:8090/meiliops/auth/callback \
 MEILIOPS_AUTH_ADMIN_GROUPS=g-admins MEILIOPS_AUTH_READONLY_GROUPS=g-readers MEILIOPS_SESSION_SECRET=local-test-session-secret-0123456789 \

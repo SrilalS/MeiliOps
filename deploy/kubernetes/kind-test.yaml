@@ -1,6 +1,16 @@
-# Local test setup for kind: two Meilisearch servers (latest and the oldest
-# supported version) and MeiliOps pointed at both. No SSO: port-forward the
-# Service to try it. See docs/development/hosted.md.
+# Local test setup for kind: two Meilisearch servers (latest and the oldest supported
+# version) and MeiliOps pointed at both. MeiliOps always signs users in, so its pod also
+# runs the TEST-ONLY sign-in provider (app/scripts/mock-oidc.mjs) as a sidecar: the pod
+# reaches it on localhost, and so does your browser through the port-forward.
+#
+#   kubectl create namespace meiliops-test
+#   kubectl -n meiliops-test create configmap mock-oidc --from-file=app/scripts/mock-oidc.mjs
+#   kubectl apply -f deploy/kubernetes/kind-test.yaml
+#   kubectl -n meiliops-test port-forward deploy/meiliops 8098:8080 9099:9099
+#
+# Then open http://localhost:8098/meiliops/ and pick a test user (alice: admin, rita: read
+# only). The ports matter: they are in the callback and issuer URLs below.
+# Never use any of this outside a local test cluster. See docs/guide/hosted.md.
 apiVersion: v1
 kind: Namespace
 metadata:
@@ -115,11 +125,17 @@ spec:
             - { name: MEILIOPS_SERVER_OLDEST_NAME, value: "Meilisearch 1.18" }
             - name: MEILIOPS_SERVER_OLDEST_KEY
               valueFrom: { secretKeyRef: { name: meili-keys, key: oldest } }
-            # Served under /meiliops, as behind a shared Gateway. Sign-in is off here: kind has no
-            # identity provider. docs/guide/hosted.md shows how to test it with a mock provider.
+            # Served under /meiliops, as behind a shared Gateway.
             - { name: MEILIOPS_PUBLIC_PATH, value: "/meiliops" }
-            - { name: MEILIOPS_AUTH_ENABLED, value: "false" }
             - { name: MEILIOPS_AUDIT, value: "all" }
+            # Sign-in against the mock provider in this pod. Test values, not secrets.
+            - { name: MEILIOPS_AUTH_ISSUER_URL, value: "http://localhost:9099/tenant-1/v2.0" }
+            - { name: MEILIOPS_AUTH_CLIENT_ID, value: "meiliops-client" }
+            - { name: MEILIOPS_AUTH_CLIENT_SECRET, value: "meiliops-secret" }
+            - { name: MEILIOPS_AUTH_CALLBACK_URL, value: "http://localhost:8098/meiliops/auth/callback" }
+            - { name: MEILIOPS_AUTH_ADMIN_GROUPS, value: "g-admins" }
+            - { name: MEILIOPS_AUTH_READONLY_GROUPS, value: "g-readers" }
+            - { name: MEILIOPS_SESSION_SECRET, value: "kind-test-session-secret-0123456789abcdef" }
           readinessProbe:
             httpGet: { path: /healthz, port: http }
           resources:
@@ -129,6 +145,29 @@ spec:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
             capabilities: { drop: ["ALL"] }
+        # TEST ONLY: anyone can sign in as anyone. Same image, because it already has Node.js.
+        - name: mock-oidc
+          image: localhost/meiliops-web:dev
+          imagePullPolicy: Never
+          command: ["node", "/mock/mock-oidc.mjs"]
+          ports:
+            - { name: oidc, containerPort: 9099 }
+          env:
+            # The image sets PORT=8080 for MeiliOps; the provider needs its own.
+            - { name: PORT, value: "9099" }
+            - { name: REDIRECT_URI, value: "http://localhost:8098/meiliops/auth/callback" }
+          volumeMounts:
+            - { name: mock-oidc, mountPath: /mock, readOnly: true }
+          resources:
+            requests: { cpu: 10m, memory: 32Mi }
+            limits: { memory: 128Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+      volumes:
+        - name: mock-oidc
+          configMap: { name: mock-oidc }
 ---
 apiVersion: v1
 kind: Service

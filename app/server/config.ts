@@ -7,16 +7,15 @@
 //   MEILIOPS_SERVER_<ID>_NAME   optional display name (default: the ID)
 //   MEILIOPS_SERVER_<ID>_COLOR  optional dot color, e.g. #ef4444
 //   MEILIOPS_SERVERS            optional comma-separated IDs, to set the order
-//   MEILIOPS_USER_HEADERS       request headers that carry the signed-in user, set by the SSO proxy
-//                               (default: x-auth-request-email, x-forwarded-email, x-forwarded-user, x-ms-client-principal-name)
 //   MEILIOPS_ALLOW_KEY_MANAGEMENT  "true" to proxy the /keys routes (they return API keys in plain text)
 //   MEILIOPS_PUBLIC_PATH        serve under this path, e.g. /meiliops, when the ingress forwards the prefix
 //   MEILIOPS_AUDIT              "writes" (default) or "all" (also searches and document reads; not monitoring polls)
 //   PORT                        default 8080
 //   MEILIOPS_STATIC_DIR         the built web app (default: ./public next to the server)
 //
-// Built-in sign-in (OpenID Connect, e.g. Microsoft Entra ID). Same shape as Temporal UI's TEMPORAL_AUTH_*:
-//   MEILIOPS_AUTH_ENABLED         required: "true" to require sign-in, "false" only behind an SSO proxy
+// Sign-in (OpenID Connect, e.g. Microsoft Entra ID). Always on; these are required unless marked optional.
+// Same shape as Temporal UI's TEMPORAL_AUTH_*:
+//   MEILIOPS_AUTH_ENABLED         optional and only ever "true": "false" is refused at startup
 //   MEILIOPS_AUTH_ISSUER_URL      e.g. https://login.microsoftonline.com/<tenant-id>/v2.0
 //   MEILIOPS_AUTH_PROVIDER_URL    where to read .well-known/openid-configuration (default: the issuer)
 //   MEILIOPS_AUTH_CLIENT_ID       the app registration's client ID
@@ -42,14 +41,13 @@ export interface ServerConfig {
 
 export interface HostedConfig {
   servers: ServerConfig[];
-  userHeaders: string[];
   port: number;
   /** Proxy the /keys routes. Off by default: they reveal API keys in plain text. */
   allowKeyManagement: boolean;
   /** "" or a path like "/meiliops" (no trailing slash). */
   publicPath: string;
   audit: "writes" | "all";
-  auth?: AuthConfig;
+  auth: AuthConfig;
 }
 
 export interface AuthConfig {
@@ -69,16 +67,16 @@ export interface AuthConfig {
 
 const truthy = (v: string | undefined) => /^(1|true|yes)$/i.test(v ?? "");
 
-function loadAuth(env: NodeJS.ProcessEnv, publicPath: string): AuthConfig | undefined {
-  // Sign-in must be chosen, not forgotten: without it MeiliOps lets in anyone who reaches the port.
-  const enabled = env.MEILIOPS_AUTH_ENABLED?.trim() ?? "";
-  if (!/^(1|true|yes|0|false|no)$/i.test(enabled)) {
-    throw new Error('Set MEILIOPS_AUTH_ENABLED to "true" (built-in sign-in), or to "false" if an SSO proxy in front of MeiliOps signs users in and nothing else can reach it');
+function loadAuth(env: NodeJS.ProcessEnv, publicPath: string): AuthConfig {
+  // Sign-in is always on. The variable is still read so an old "false" fails loudly instead of
+  // being ignored: there used to be a mode that trusted an SSO proxy's headers.
+  const enabled = env.MEILIOPS_AUTH_ENABLED?.trim();
+  if (enabled && !truthy(enabled)) {
+    throw new Error("MEILIOPS_AUTH_ENABLED=false is no longer supported: MeiliOps always signs users in itself. Remove it and set the MEILIOPS_AUTH_* variables (docs/guide/hosted.md)");
   }
-  if (!truthy(enabled)) return undefined;
   const need = (name: string) => {
     const v = env[name]?.trim();
-    if (!v) throw new Error(`MEILIOPS_AUTH_ENABLED is on, but ${name} is not set`);
+    if (!v) throw new Error(`${name} is not set. MeiliOps needs it to sign users in (docs/guide/hosted.md)`);
     return v;
   };
   const issuer = need("MEILIOPS_AUTH_ISSUER_URL").replace(/\/+$/, "");
@@ -121,7 +119,6 @@ function loadAuth(env: NodeJS.ProcessEnv, publicPath: string): AuthConfig | unde
 }
 
 const PALETTE = ["#6366f1", "#10b981", "#f59e0b", "#ef4444", "#06b6d4", "#a855f7", "#84cc16", "#ec4899"];
-const DEFAULT_USER_HEADERS = ["x-auth-request-email", "x-forwarded-email", "x-forwarded-user", "x-ms-client-principal-name"];
 
 export function loadConfig(env: NodeJS.ProcessEnv): HostedConfig {
   const found = Object.keys(env)
@@ -158,10 +155,6 @@ export function loadConfig(env: NodeJS.ProcessEnv): HostedConfig {
     };
   });
 
-  const userHeaders = (env.MEILIOPS_USER_HEADERS ?? DEFAULT_USER_HEADERS.join(","))
-    .split(",")
-    .map((h) => h.trim().toLowerCase())
-    .filter(Boolean);
   const port = Number(env.PORT ?? 8080);
   if (!Number.isInteger(port) || port <= 0 || port > 65535) throw new Error(`PORT is not a valid port: ${env.PORT}`);
   const allowKeyManagement = truthy(env.MEILIOPS_ALLOW_KEY_MANAGEMENT);
@@ -173,5 +166,5 @@ export function loadConfig(env: NodeJS.ProcessEnv): HostedConfig {
   const audit = (env.MEILIOPS_AUDIT ?? "writes").trim().toLowerCase();
   if (audit !== "writes" && audit !== "all") throw new Error(`MEILIOPS_AUDIT must be "writes" or "all": ${env.MEILIOPS_AUDIT}`);
 
-  return { servers, userHeaders, port, allowKeyManagement, publicPath, audit, auth: loadAuth(env, publicPath) };
+  return { servers, port, allowKeyManagement, publicPath, audit, auth: loadAuth(env, publicPath) };
 }

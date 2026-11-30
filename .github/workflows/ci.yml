@@ -59,7 +59,6 @@ jobs:
           MEILIOPS_PUBLIC_PATH: /meiliops
           MEILIOPS_SERVER_LOCAL_URL: http://127.0.0.1:7700
           MEILIOPS_SERVER_LOCAL_KEY: ci-only-master-key-0123456789
-          MEILIOPS_AUTH_ENABLED: "true"
           MEILIOPS_AUTH_ISSUER_URL: http://localhost:9099/tenant-1/v2.0
           MEILIOPS_AUTH_CLIENT_ID: meiliops-client
           MEILIOPS_AUTH_CLIENT_SECRET: meiliops-secret

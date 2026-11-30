@@ -70,7 +70,6 @@ spec:
             - { name: MEILIOPS_PUBLIC_PATH, value: "/meiliops" }
 
             # --- Sign-in (Microsoft Entra ID shown) ---
-            - { name: MEILIOPS_AUTH_ENABLED, value: "true" }
             - { name: MEILIOPS_AUTH_ISSUER_URL, value: "https://login.microsoftonline.com/REPLACE_TENANT_ID/v2.0" }
             - { name: MEILIOPS_AUTH_CLIENT_ID, value: "REPLACE_CLIENT_ID" }
             - name: MEILIOPS_AUTH_CLIENT_SECRET
