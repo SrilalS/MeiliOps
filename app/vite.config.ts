@@ -14,8 +14,10 @@ const host = process.env.TAURI_DEV_HOST;
  * - a module `X.ts(x)` with a sibling `X.hosted.ts(x)` is replaced by that sibling
  *   (keychain bridge, local instances, updater, connection form);
  * - every `@tauri-apps/*` import resolves to an empty module.
- * The build fails if a hosted sibling lacks an export the app imports, so they can't drift
- * silently. `scripts/check-hosted-bundle.mjs` checks the result.
+ * The build fails if a hosted sibling lacks an export the app imports, and
+ * `src/lib/hosted.parity.ts` fails the typecheck if a pair's types drift.
+ * `scripts/check-hosted-bundle.mjs` checks the result, and `tools/hosted-export` relies on the
+ * same pairs to write a copy of the project with no desktop code in it at all.
  */
 function hostedOnly(): Plugin {
   const tauriStub = fileURLToPath(new URL("./src/lib/tauri.hosted.ts", import.meta.url));

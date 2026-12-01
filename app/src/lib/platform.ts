@@ -97,3 +97,34 @@ export async function trimMemoryWhenMinimized() {
     await invoke("webview_memory_low", { low }).catch((e) => console.warn("webview_memory_low", e));
   });
 }
+
+/**
+ * The desktop app's native HTTP client, which can send `Accept-Encoding: identity` (browsers
+ * can't). Undefined in a plain browser: callers fall back to `fetch`.
+ */
+export async function nativeFetch(): Promise<typeof fetch | undefined> {
+  if (!isTauri) return undefined;
+  return (await import("@tauri-apps/plugin-http")).fetch as typeof fetch;
+}
+
+export interface WindowControls {
+  minimize(): void;
+  toggleMaximize(): void;
+  close(): void;
+  isMaximized(): Promise<boolean>;
+  onResized(cb: () => void): Promise<() => void>;
+}
+
+/** The app's own window, for the title bar's buttons. Undefined in a browser. */
+export async function windowControls(): Promise<WindowControls | undefined> {
+  if (!isTauri) return undefined;
+  const { getCurrentWindow } = await import("@tauri-apps/api/window");
+  const win = getCurrentWindow();
+  return {
+    minimize: () => void win.minimize(),
+    toggleMaximize: () => void win.toggleMaximize(),
+    close: () => void win.close(),
+    isMaximized: () => win.isMaximized(),
+    onResized: (cb) => win.onResized(cb),
+  };
+}
