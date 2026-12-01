@@ -1,19 +1,26 @@
-// Hosted build of updater.ts (see vite.config.ts). The web app is updated by deploying a
-// new image, so there is no in-app updater in the web bundle: nothing checks GitHub, and
-// nothing can download or install anything.
-import type * as Desktop from "./updater";
+// The web (hosted) implementation of the updater state. The web app is updated by deploying a
+// new image, so there is no in-app updater: nothing checks for releases, and nothing can
+// download or install anything. Where a desktop implementation exists beside this file
+// (updater.ts), the hosted build uses this one in its place.
 
-export type UpdateStatus = Desktop.UpdateStatus;
+export type UpdateStatus = "idle" | "checking" | "none" | "available" | "downloading" | "installing" | "error";
 
-export const updateStatus: typeof Desktop.updateStatus = () => "idle";
-export const availableUpdate: typeof Desktop.availableUpdate = () => undefined;
-export const updateProgress: typeof Desktop.updateProgress = () => undefined;
-export const autoCheck: typeof Desktop.autoCheck = () => false;
-export const updateDialogOpen: typeof Desktop.updateDialogOpen = () => false;
-export const appVersion: typeof Desktop.appVersion = () => "";
-export const openUpdateDialog: typeof Desktop.openUpdateDialog = () => true;
-export const closeUpdateDialog: typeof Desktop.closeUpdateDialog = () => false;
-export const initUpdater: typeof Desktop.initUpdater = async () => {};
-export const setAutoCheck: typeof Desktop.setAutoCheck = async () => {};
-export const checkForUpdates: typeof Desktop.checkForUpdates = async () => {};
-export const installUpdate: typeof Desktop.installUpdate = async () => {};
+/** What the screens read from an available update. There never is one here. */
+interface AvailableUpdate {
+  version: string;
+  date?: string;
+  body?: string;
+}
+
+export const updateStatus = (): UpdateStatus => "idle";
+export const availableUpdate = (): AvailableUpdate | undefined => undefined;
+export const updateProgress = (): { done: number; total?: number } | undefined => undefined;
+export const autoCheck = (): boolean => false;
+export const updateDialogOpen = (): boolean => false;
+export const appVersion = (): string => "";
+export const openUpdateDialog = (): true => true;
+export const closeUpdateDialog = (): false => false;
+export async function initUpdater(): Promise<void> {}
+export async function setAutoCheck(_on: boolean): Promise<void> {}
+export async function checkForUpdates(_opts: { quiet?: boolean } = {}): Promise<void> {}
+export async function installUpdate(): Promise<void> {}

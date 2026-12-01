@@ -1,7 +1,7 @@
 import { For, Show, createSignal, onCleanup } from "solid-js";
 import { api, notify, notifyError, readOnly } from "../state/app";
 import { errorMessage } from "../api/meili";
-import { downloadText, isTauri } from "../lib/platform";
+import { downloadText, isTauri, nativeFetch } from "../lib/platform";
 import { hosted } from "../lib/hosted";
 
 const MAX_LINES = 5000;
@@ -46,15 +46,16 @@ function LogStream() {
     try {
       // Meilisearch Brotli-compresses this stream when the client accepts it, and the
       // compressor holds small log chunks back indefinitely. Browsers can't opt out of
-      // compression, so in the desktop app we use Tauri's native HTTP client with
-      // Accept-Encoding: identity. (A plain browser gets nothing until the buffer fills.)
-      const nativeFetch = isTauri ? (await import("@tauri-apps/plugin-http")).fetch : undefined;
+      // compression, so the desktop app uses its native HTTP client with
+      // Accept-Encoding: identity. (A plain browser gets nothing until the buffer fills; in
+      // hosted mode the server asks Meilisearch for an uncompressed stream.)
+      const native = await nativeFetch();
       const res = await api().req<Response>("POST", "/logs/stream", {
         body: { target: target(), mode: mode() },
         raw: true,
         signal: ctrl.signal,
-        fetch: nativeFetch as typeof fetch | undefined,
-        headers: nativeFetch ? { "Accept-Encoding": "identity" } : undefined,
+        fetch: native,
+        headers: native ? { "Accept-Encoding": "identity" } : undefined,
       });
       const reader = res.body!.getReader();
       const dec = new TextDecoder();

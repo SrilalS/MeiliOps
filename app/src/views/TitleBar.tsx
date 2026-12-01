@@ -10,7 +10,7 @@ import { activeConnection, activeId, connect, connected, connections, disconnect
 import { hosted, signOut } from "../lib/hosted";
 import { runningCount } from "../state/instances";
 import { ThemeMode, setThemeMode, themeMode } from "../state/theme";
-import { isTauri } from "../lib/platform";
+import { type WindowControls, isTauri, windowControls } from "../lib/platform";
 import { autoCheck, checkForUpdates, openUpdateDialog, setAutoCheck, updateStatus, availableUpdate } from "../state/updater";
 import { openAbout } from "./AboutDialog";
 import {
@@ -334,12 +334,12 @@ function AppMenu() {
 
 function WindowControls() {
   const [maximized, setMaximized] = createSignal(false);
-  let win: import("@tauri-apps/api/window").Window | undefined;
+  let win: WindowControls | undefined;
   let unlisten: (() => void) | undefined;
   onCleanup(() => unlisten?.());
   onMount(async () => {
-    const { getCurrentWindow } = await import("@tauri-apps/api/window");
-    win = getCurrentWindow();
+    win = await windowControls();
+    if (!win) return;
     setMaximized(await win.isMaximized());
     unlisten = await win.onResized(async () => setMaximized(await win!.isMaximized()));
   });
