@@ -2,6 +2,8 @@
 
 The **Map** tab of an index plots its documents that have a [`_geo`](https://www.meilisearch.com/docs/learn/filtering_and_sorting/geosearch) field. The tab appears when at least one document has one.
 
+![The Map tab with documents clustered by city on a world outline](/screenshots/map.png)
+
 Use it to check that your locations are where you expect, to see how they are spread, and to get a geo filter for an area without working out coordinates by hand.
 
 ## What you see
@@ -20,6 +22,8 @@ Choose **Box** or **Circle** and drag on the map. The matching filter appears un
 | Circle (drag from the centre outwards) | `_geoRadius(lat, lng, metres)` |
 
 **Copy** it for your own code, or **Show in Documents** to open the Documents tab with it applied.
+
+![A circle drawn on the map, with its _geoRadius filter and the number of matching documents under it](/screenshots/map-filter.png)
 
 ## When `_geo` isn't filterable
 

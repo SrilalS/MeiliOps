@@ -4,7 +4,7 @@ const repo = "https://github.com/SrilalS/MeiliOps";
 
 export default defineConfig({
   title: "MeiliOps",
-  description: "A fast, native desktop admin app for Meilisearch.",
+  description: "The admin console for self-hosted Meilisearch: a web app for a team with single sign-on and roles, or a small desktop app.",
   // Served from GitHub Pages at https://srilals.github.io/MeiliOps/
   base: "/MeiliOps/",
   cleanUrls: true,

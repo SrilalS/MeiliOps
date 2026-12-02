@@ -197,7 +197,9 @@ const SITE = "https://srilals.github.io/MeiliOps";
 const hosting = read("docs/guide/hosted.md")
   // Links to other pages of the documentation site, which is not part of the export.
   .replace(/\]\(\.\/([^)#]+)(#[^)]*)?\)/g, (_m, page, hash = "") => `](${SITE}/guide/${page}${hash})`)
-  .replace(/\]\(\.\.\/([^)#]+)(#[^)]*)?\)/g, (_m, page, hash = "") => `](${SITE}/${page}${hash})`);
+  .replace(/\]\(\.\.\/([^)#]+)(#[^)]*)?\)/g, (_m, page, hash = "") => `](${SITE}/${page}${hash})`)
+  // Images live in the site's public folder, which is not exported either.
+  .replace(/\]\(\/(screenshots\/[^)]+)\)/g, (_m, path) => `](${SITE}/${path})`);
 write(out("docs", "hosting.md"), hosting);
 
 const source = {
