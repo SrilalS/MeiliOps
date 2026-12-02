@@ -38,6 +38,7 @@ export default defineConfig({
             { text: "Documents", link: "/guide/documents" },
             { text: "Search playground", link: "/guide/search" },
             { text: "Schema", link: "/guide/schema" },
+            { text: "Map", link: "/guide/map" },
             { text: "Index settings", link: "/guide/settings" },
           ],
         },

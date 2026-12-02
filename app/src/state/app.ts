@@ -33,7 +33,7 @@ export interface ServerInfo {
   access?: Access;
 }
 
-export type IndexTab = "documents" | "search" | "schema" | "settings" | "overview";
+export type IndexTab = "documents" | "search" | "schema" | "map" | "settings" | "overview";
 
 export type View =
   | { kind: "welcome" }
