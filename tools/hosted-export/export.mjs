@@ -97,7 +97,8 @@ if (dirty && !worktree) console.log("Note: this repository has uncommitted chang
 
 // ---------- copy ----------
 
-const files = git(...(worktree ? ["ls-files"] : ["ls-tree", "-r", "--name-only", ref]))
+// The working tree includes files not added to git yet (but not ignored ones).
+const files = git(...(worktree ? ["ls-files", "--cached", "--others", "--exclude-standard"] : ["ls-tree", "-r", "--name-only", ref]))
   .toString()
   .split("\n")
   .filter((f) => f && INCLUDE.some((r) => r.test(f)) && !EXCLUDE.some((r) => r.test(f)));
