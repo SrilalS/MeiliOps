@@ -97,7 +97,15 @@ The image is published for amd64 and arm64 with every release. You give it your 
 
 ### Desktop
 
-Download the latest installer from **[Releases](https://github.com/SrilalS/MeiliOps/releases/latest)**:
+On Windows, install it with [winget](https://learn.microsoft.com/windows/package-manager/winget/):
+
+```powershell
+winget install SrilalS.MeiliOps
+```
+
+winget checks the download against the hash in the manifest Microsoft reviewed. It can be a release or two behind for a while after a new version; the app then offers the update itself.
+
+Or download the latest installer from **[Releases](https://github.com/SrilalS/MeiliOps/releases/latest)**:
 
 | Platform | File |
 |---|---|

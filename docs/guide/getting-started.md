@@ -4,7 +4,15 @@ MeiliOps is a desktop app for administering [Meilisearch](https://www.meilisearc
 
 ## Install
 
-Download the installer for your platform from the [latest release](https://github.com/SrilalS/MeiliOps/releases/latest).
+On Windows, the quickest way is [winget](https://learn.microsoft.com/windows/package-manager/winget/):
+
+```powershell
+winget install SrilalS.MeiliOps
+```
+
+winget checks the download against the hash in the manifest Microsoft reviewed. A new MeiliOps release takes a while to reach winget, so it may install the previous version; MeiliOps then [offers the update itself](./updates).
+
+On any platform, you can download the installer from the [latest release](https://github.com/SrilalS/MeiliOps/releases/latest).
 
 | Platform | File | Notes |
 |---|---|---|
@@ -25,7 +33,7 @@ Releases are not code-signed yet. Windows SmartScreen may say "Windows protected
 
 ![The welcome screen with saved connections](/screenshots/welcome.png)
 
-Use the **master key** or an admin API key for full access. With a more limited key, screens that need missing permissions show the server's error instead of failing silently.
+Use the **master key** or an admin API key for full access. A [read-only or search-only key](./connections#limited-keys) works too: **Test connection** says which kind it is, and MeiliOps shows only what that key can use.
 
 Don't have a server yet? MeiliOps can [download and run Meilisearch for you](./local-instances).
 
