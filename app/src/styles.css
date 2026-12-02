@@ -1587,6 +1587,50 @@ details.menu summary::-webkit-details-marker {
   gap: 6px;
   align-items: center;
 }
+/* Multi-search: the search box and index list beside the results */
+.msearch-side {
+  flex: 0 0 300px;
+  gap: 8px;
+}
+.msearch-box {
+  height: calc(var(--control-h) + 6px);
+  font-size: 14px;
+}
+.msearch-indexes {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 4px;
+}
+.msearch-index {
+  padding: 3px 4px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.msearch-index:hover {
+  background: var(--bg-2);
+}
+.msearch-hit {
+  padding: 4px 8px;
+  margin-bottom: 4px;
+}
+.msearch-hit summary {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  cursor: pointer;
+  list-style: none;
+}
+.msearch-hit summary::-webkit-details-marker {
+  display: none;
+}
+.msearch-doc {
+  margin: 6px 0 2px;
+  font-family: var(--mono);
+  font-size: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
 tr.selected {
   background: var(--accent-soft);
 }

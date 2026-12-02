@@ -26,7 +26,7 @@ export function atLeast(v: string, required: string): boolean {
 /** "1.41.0" → "1.41" */
 export const shortVersion = (v: string) => v.replace(/^(\d+\.\d+)\.0$/, "$1");
 
-/** The connected server's version, e.g. "1.58.0". */
+/** The connected server's version, e.g. "1.59.0". */
 export const serverVersion = () => server().version?.pkgVersion;
 
 /** The version the connected server needs for `op`, or undefined when it serves it (or its version is unknown). */

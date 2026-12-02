@@ -9,7 +9,7 @@ node tools/hosted-export/export.mjs <target-folder> --ref v0.6.1 --verify
 | Option | |
 |---|---|
 | `--ref <ref>` | The commit or tag to export. Default `HEAD`. Uncommitted changes are never included |
-| `--worktree` | Export the files as they are on disk instead, to try a change out |
+| `--worktree` | Export the files as they are on disk instead, to try a change out. Includes new files not yet added to git |
 | `--verify` | Afterwards, in the target: `npm ci`, typecheck, build, the bundle check and `coverage --strict` |
 
 The target is usually a clone of the other repository. The export does not run git there: review the result, then commit and push it yourself, one commit per export.

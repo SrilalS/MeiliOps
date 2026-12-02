@@ -3,6 +3,7 @@ import { createStore, produce } from "solid-js/store";
 import { EnqueuedTask, Meili, Task, errorMessage, isNetworkError } from "../api/meili";
 import { loadSetting, saveSetting, secrets } from "../lib/platform";
 import { hosted, hostedServerUrl, loadHostedConfig } from "../lib/hosted";
+import { Access, probeAccess } from "../lib/access";
 
 // ---------- types ----------
 
@@ -28,6 +29,8 @@ export interface ServerInfo {
   /** `lost`: was connected, the server stopped answering. Views stay mounted; a watchdog reconnects. */
   status: "idle" | "connecting" | "ready" | "error" | "lost";
   error?: string;
+  /** What this connection's key may do (lib/access.ts). Unset means everything. */
+  access?: Access;
 }
 
 export type IndexTab = "documents" | "search" | "schema" | "settings" | "overview";
@@ -132,9 +135,14 @@ const PALETTE = ["#6366f1", "#10b981", "#f59e0b", "#ef4444", "#06b6d4", "#a855f7
 const [hostedUser, setHostedUser] = createSignal<string | null>(null);
 const [keyManagement, setKeyManagement] = createSignal(!hosted);
 const [hostedSignOut, setHostedSignOut] = createSignal(false);
-const [readOnly, setReadOnly] = createSignal(false);
-/** Hosted mode: this user can only read; the server refuses their changes. */
-export { readOnly };
+const [hostedReadOnly, setReadOnly] = createSignal(false);
+/**
+ * Changes would be refused, so the UI hides its write controls: a hosted user with the
+ * read-only role, or a connection whose API key can't write.
+ */
+export const readOnly = () => hostedReadOnly() || (state.server().access ?? "full") !== "full";
+/** The connection's key can only search: the search screen is the whole app. */
+export const searchOnly = () => state.server().access === "search";
 /** Hosted mode: who is signed in. */
 export { hostedUser };
 /** Hosted mode: the server signs users in itself, so offer Sign out. */
@@ -293,14 +301,16 @@ export async function connect(id: string) {
   try {
     const key = conn.hasKey ? await secrets.get(id) : undefined;
     const m = new Meili(conn.url, key);
-    const version = await m.req("GET", "/version", { signal: AbortSignal.timeout(CONNECT_TIMEOUT_MS) });
+    const { version, access } = await probeAccess(m, AbortSignal.timeout(CONNECT_TIMEOUT_MS));
     if (seq !== connectSeq) return;
     watch(m, conn.name);
     const keep = viewOwner === id && isServerView(state.view());
     batch(() => {
       state.setClient(m);
-      state.setServer({ status: "ready", version });
-      if (!keep && state.view().kind !== "instances") state.setView({ kind: "overview" });
+      state.setServer({ status: "ready", version, access });
+      // A search-only key has one screen. Otherwise keep the page, or open the Overview.
+      if (access === "search") state.setView({ kind: "multi-search" });
+      else if (!keep && state.view().kind !== "instances") state.setView({ kind: "overview" });
     });
     viewOwner = id;
     await refreshIndexes();
@@ -318,7 +328,8 @@ export async function connect(id: string) {
 
 export async function refreshIndexes() {
   const m = state.client();
-  if (!m) return;
+  // A search-only key may not list indexes: the search screen keeps its own list of names.
+  if (!m || searchOnly()) return;
   try {
     const all: IndexInfo[] = [];
     for (let offset = 0; ; offset += 100) {

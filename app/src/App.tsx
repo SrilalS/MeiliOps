@@ -4,7 +4,7 @@ import Sidebar from "./views/Sidebar";
 import TitleBar from "./views/TitleBar";
 import StatusBar from "./views/StatusBar";
 import { Toasts, Empty, Spinner, ViewBoundary } from "./components/ui";
-import { View, activeConnection, activeId, connect, connected, connections, disconnect, hostedUser, loadConnections, openConnectionForm, retryNow, server, setView, view } from "./state/app";
+import { View, activeConnection, activeId, connect, connected, connections, disconnect, hostedUser, loadConnections, openConnectionForm, retryNow, searchOnly, server, setView, view } from "./state/app";
 import ConnectionForm from "./views/ConnectionForm";
 import OverviewView from "./views/OverviewView";
 import IndexView from "./views/IndexView";
@@ -119,6 +119,12 @@ export default function App() {
           </Match>
           <Match when={!connected()}>
             <Welcome />
+          </Match>
+          {/* A search-only key can't open anything else, wherever the view was left. */}
+          <Match when={searchOnly()}>
+            <ViewBoundary>
+              <MultiSearchView />
+            </ViewBoundary>
           </Match>
           <Match when={view().kind === "index" && (view() as { uid: string }).uid}>
             {(uid) => (

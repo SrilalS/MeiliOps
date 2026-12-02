@@ -1,5 +1,6 @@
 import { Show, createSignal, onMount } from "solid-js";
 import { Meili, errorMessage } from "../api/meili";
+import { describeAccess, probeAccess } from "../lib/access";
 import { activeId, closeConnectionForm, connect, connections, deleteConnection, getConnectionKey, newConnectionColor, notify, saveConnection } from "../state/app";
 import { Confirm, Spinner } from "../components/ui";
 
@@ -35,9 +36,9 @@ export default function ConnectionForm(props: { id?: string }) {
     setTest({ busy: true });
     try {
       const m = new Meili(url(), key() || undefined);
-      const health = await m.req("GET", "/health");
-      const version = await m.req("GET", "/version");
-      setTest({ ok: true, text: `${health.status} · Meilisearch ${version.pkgVersion}` });
+      await m.req("GET", "/health");
+      // The same check as connecting, so a read-only or search-only key is named as one here.
+      setTest({ ok: true, text: describeAccess(await probeAccess(m)) });
     } catch (e) {
       setTest({ ok: false, text: errorMessage(e) });
     }

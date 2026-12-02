@@ -22,6 +22,27 @@ API keys are saved in the operating system's credential store, never in a config
 
 The rest of the connection (name, URL, color) is stored in the app's settings file. See [Security](../reference/security).
 
+## Limited keys
+
+You don't need the master key. MeiliOps works with whatever the key allows, and checks that when it connects:
+
+| Key | What you get | Marked as |
+|---|---|---|
+| Master or admin key | Everything | - |
+| A key that can read but not change things | Every screen the key can read. Buttons that change something are hidden, and so are the API keys, Export and Logs screens | **Read only** in the title bar |
+| A key that can only search (the default search key, a key limited to `search`) | The [Multi-search](./search-features#multi-search) screen alone. You type the index names, because the key can't list them | **Search only** in the title bar |
+
+**Test connection** in the connection form says which of these a key is before you save it.
+
+A few things to know:
+
+- Meilisearch has no way to ask what a key may do, so MeiliOps finds out by trying: it reads the version, the key list and the index list, runs an empty search, and asks to create an index with no name. That last request can't create anything (Meilisearch refuses it either way) but it shows whether the key may write. It appears in the server's log as one `400` or `403` response per connection. It is skipped for master and admin keys.
+- "Read only" is decided by whether the key may create an index. A key that may add documents but not create indexes is treated as read only.
+- A screen the key isn't allowed to read (Tasks without `tasks.get`, for example) shows Meilisearch's error with a note that the key lacks that action. The other screens keep working.
+- If the key can't read the server's version, MeiliOps assumes a current Meilisearch and doesn't hide newer features.
+
+In [hosted mode](./hosted) this doesn't apply: the server holds the key, and your role decides whether you can change things.
+
 ## Connection states
 
 | State | What you see | What to do |

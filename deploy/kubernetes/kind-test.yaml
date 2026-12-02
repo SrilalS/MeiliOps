@@ -40,7 +40,7 @@ spec:
     spec:
       containers:
         - name: meilisearch
-          image: docker.io/getmeili/meilisearch:v1.58.0
+          image: docker.io/getmeili/meilisearch:v1.59.0
           args: ["meilisearch", "--experimental-enable-logs-route", "--experimental-enable-metrics"]
           env:
             - { name: MEILI_NO_ANALYTICS, value: "true" }
@@ -118,7 +118,7 @@ spec:
           env:
             - { name: MEILIOPS_SERVERS, value: "latest,oldest" }
             - { name: MEILIOPS_SERVER_LATEST_URL, value: "http://meili-latest:7700" }
-            - { name: MEILIOPS_SERVER_LATEST_NAME, value: "Meilisearch 1.58" }
+            - { name: MEILIOPS_SERVER_LATEST_NAME, value: "Meilisearch 1.59" }
             - name: MEILIOPS_SERVER_LATEST_KEY
               valueFrom: { secretKeyRef: { name: meili-keys, key: latest } }
             - { name: MEILIOPS_SERVER_OLDEST_URL, value: "http://meili-oldest:7700" }

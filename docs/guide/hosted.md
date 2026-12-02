@@ -176,7 +176,7 @@ If Meilisearch has its own NetworkPolicy, it must admit the MeiliOps pod too.
 
 ### kind
 
-[`deploy/kubernetes/kind-test.yaml`](https://github.com/SrilalS/MeiliOps/blob/main/deploy/kubernetes/kind-test.yaml) runs Meilisearch 1.58 and 1.18 with MeiliOps pointed at both, under `/meiliops`. Sign-in goes to the test-only mock provider described below, which runs in the same pod. From `app/`:
+[`deploy/kubernetes/kind-test.yaml`](https://github.com/SrilalS/MeiliOps/blob/main/deploy/kubernetes/kind-test.yaml) runs Meilisearch 1.59 and 1.18 with MeiliOps pointed at both, under `/meiliops`. Sign-in goes to the test-only mock provider described below, which runs in the same pod. From `app/`:
 
 ```bash
 podman build -t localhost/meiliops-web:dev -f Containerfile .
