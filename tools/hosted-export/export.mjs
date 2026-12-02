@@ -42,6 +42,7 @@ const EXCLUDE = [
   /^app\/README\.md$/, // describes desktop development
   /^app\/meiliops\.key\.pub$/, // the desktop updater's signing key
   /^app\/scripts\/measure-memory\.ps1$/, // measures the desktop app
+  /^app\/scripts\/gen-land\.mjs$/, // downloads map data to regenerate src/assets/land.json; its output is copied instead
   /^app\/src\/lib\/tauri\.hosted\.ts$/, // the build-time stand-in for the desktop API packages
   /^app\/src\/lib\/hosted\.parity\.ts$/, // compares the desktop and hosted modules
   /^app\/vite\.config\.ts$/, // replaced by templates/vite.config.ts

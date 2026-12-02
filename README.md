@@ -59,6 +59,7 @@ The hosted build contains none of the desktop-only code (updater, instance manag
 | 📄 **Documents** | Virtualized grid for large indexes, filter and sort, JSON editor, import from JSON / NDJSON / CSV, bulk delete, export |
 | 🔎 **Search playground** | Search-as-you-type with filters, sort, facets, hybrid and semantic search, ranking-score details, similar documents |
 | 🧬 **Schema** | Field types, fill rates, value ranges and top values; exact facet counts; click a value to see matching documents; one-click "make filterable" |
+| 🗺️ **Map** | Documents with `_geo` plotted on a map and clustered, with a box or circle tool that hands you the geo filter. No tile server and no third-party requests: the outline ships with the app |
 | ⚙️ **Settings** | Every index setting with changes highlighted against the server, re-index warnings, and a template tester for embedders |
 | 📋 **Tasks and batches** | Live updates, filters, cancel and delete by filter, progress bars |
 | 🔑 **API keys** | Create, edit and delete keys; generate tenant tokens locally |
