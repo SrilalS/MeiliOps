@@ -3,7 +3,7 @@
 Writes a copy of MeiliOps that contains only hosted mode into another folder, for an organisation that keeps its own repository of what it deploys and has no use for the desktop app.
 
 ```bash
-node tools/hosted-export/export.mjs <target-folder> --ref v0.6.1 --verify
+node tools/hosted-export/export.mjs <target-folder> --ref v0.7.0 --verify
 ```
 
 | Option | |
