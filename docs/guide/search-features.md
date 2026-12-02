@@ -6,6 +6,8 @@ Screens for the search features that span indexes or change how search behaves.
 
 Searches several indexes at once (`POST /multi-search`).
 
+![Multi-search with one query run across three indexes, merged into one ranked list](/screenshots/multi-search.png)
+
 **Search** is the quick way: type in the box, tick the indexes to search, and results appear as you type. Leave **One ranked list across indexes** on to merge everything into a single list ranked across indexes (federated search), with each hit labelled with its index and score. Turn it off to see the best few hits from each index, index by index. Click a hit to see the whole document. With more than 20 indexes, the first 20 are ticked to begin with; **All** and **None** change that.
 
 **Request** is for everything the box doesn't cover: filters, facets, a different query per index, or a `federationOptions.weight` to boost or dampen an index. The request is edited as JSON, starting from a working template, or from the search you just ran when you click **Edit as request**.

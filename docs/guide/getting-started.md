@@ -1,6 +1,6 @@
 # Getting started
 
-MeiliOps is a desktop app for administering [Meilisearch](https://www.meilisearch.com) servers, in the spirit of MongoDB Compass and pgAdmin. It targets the **latest stable Meilisearch release** (currently v1.59) and supports **every release from v1.18**. On an older server, screens for features it doesn't have explain which version they need.
+MeiliOps is an admin console for [Meilisearch](https://www.meilisearch.com) servers, in the spirit of MongoDB Compass and pgAdmin. This page gets you started with the **desktop app**; to run it as a web app for a team, with single sign-on and roles, see [Web hosting](./hosted). It targets the **latest stable Meilisearch release** (currently v1.59) and supports **every release from v1.18**. On an older server, screens for features it doesn't have explain which version they need.
 
 ## Install
 
@@ -43,9 +43,9 @@ Don't have a server yet? MeiliOps can [download and run Meilisearch for you](./l
 
 | Area | What's there |
 |---|---|
-| **Title bar** | The connection switcher (all saved connections, **New connection**, **Local instances**, **Disconnect**), where you are, and the theme menu |
+| **Title bar** | The connection switcher (all saved connections, **New connection**, **Local instances**, **Disconnect**), where you are, the theme menu, and the **⋮** menu (updates, **About MeiliOps**). A **Read only** or **Search only** badge appears here when the connection's key is [limited](./connections#limited-keys) |
 | **Sidebar** | Server screens (Overview, Tasks, Batches, Metrics, Logs), search features, admin screens, and the list of indexes |
-| **Index tabs** | Documents, Search, Schema, Settings and Index info for the selected index |
+| **Index tabs** | Documents, Search, Schema, Settings and Index info for the selected index, plus [Map](./map) when its documents have locations |
 | **Status bar** | The active server and version, plus **Activity**: the operations you started in this session and their progress |
 
 Most write operations in Meilisearch are asynchronous tasks. MeiliOps tracks every task you start, shows its progress in **Activity**, and tells you when it succeeds or fails.

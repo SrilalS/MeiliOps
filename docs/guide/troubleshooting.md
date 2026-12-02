@@ -18,9 +18,11 @@ xattr -dr com.apple.quarantine /Applications/MeiliOps.app
 
 **"No response from … after 8 s."** Something accepted the connection but never answered, typically a wrong host or a firewall silently dropping traffic.
 
-**`invalid_api_key` or `missing_authorization_header`.** The server has a master key and the connection's key is missing or wrong. Edit the connection and paste the master key or an admin key.
+**`invalid_api_key` or `missing_authorization_header` when connecting.** The server has a master key and the connection's key is missing or wrong. Edit the connection, paste the key again and click **Test connection**. It doesn't have to be the master key: a [read-only or search-only key](./connections#limited-keys) connects too, and the test says which kind it is.
 
-**A screen shows a permission error.** The connection's key lacks an action that screen needs. Use a key with broader actions, or the master key.
+**A screen says the key isn't allowed to do this.** Meilisearch reports a key that lacks an action as `invalid_api_key`, the same as a wrong key. The connection's key is fine; it just doesn't include the action that screen needs. The other screens keep working. To use that one, connect with a key that has the action.
+
+**The title bar says Read only or Search only.** That's what the connection's key allows. See [Limited keys](./connections#limited-keys).
 
 ## Features
 
@@ -32,4 +34,4 @@ xattr -dr com.apple.quarantine /Applications/MeiliOps.app
 
 ## Still stuck?
 
-[Open an issue](https://github.com/SrilalS/MeiliOps/issues) with your OS, the MeiliOps and Meilisearch versions, and what you see.
+[Open an issue](https://github.com/SrilalS/MeiliOps/issues) and say what you see. To include your versions, open the **⋮** menu in the title bar → **About MeiliOps** → **Copy details**, and paste the result: it holds the MeiliOps version, how it's running, the Meilisearch version and your browser engine, and no URLs, names or keys.

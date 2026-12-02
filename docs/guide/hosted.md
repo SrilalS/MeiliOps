@@ -9,7 +9,9 @@ Browser ──▶ Gateway / ingress ──/meiliops──▶ MeiliOps pod ──
                Entra ID or another provider
 ```
 
-- **MeiliOps signs users in itself**, with OpenID Connect, the same way Temporal UI does with its `TEMPORAL_AUTH_*` settings. You register an app with your identity provider and give MeiliOps its client ID and secret.
+![MeiliOps in a browser, signed in as a read-only user, with the connection menu showing the configured servers and Sign out](/screenshots/hosted.png)
+
+- **MeiliOps signs users in itself**, with OpenID Connect. You register an app with your identity provider and give MeiliOps its client ID and secret.
 - **The pod's keys stay in the pod.** It reads them from its environment (a Secret) and adds them to each request it forwards. The browser only sees server names.
 - **API key management is off by default.** Meilisearch's `/keys` routes return keys in plain text, so a user who could open them could copy a key, use it without MeiliOps and keep it after losing access. Turn them on with `MEILIOPS_ALLOW_KEY_MANAGEMENT=true` only if your users may manage keys anyway.
 - **Every change is logged** with the signed-in user, and with `MEILIOPS_AUDIT=all` every search and document read too.

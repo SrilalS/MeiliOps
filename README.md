@@ -48,7 +48,7 @@ Self-hosted Meilisearch ships a search preview, but no admin tool, and no way to
 | Audit | Every change, with the user (optionally every read) | Not applicable |
 | Updates | Deploy a new image | Signed in-app updates |
 | Only here | Roles, audit log | Local instances, any Meilisearch version side by side |
-| Footprint | 76 MB image with no shell; runs in 64 MB of RAM | 3 MB installer; about 145 MB of RAM, mostly the system WebView |
+| Footprint | 76 MB image with no shell; runs in 64 MB of RAM | 3 MB installer; about 170 MB of RAM at idle, mostly the system WebView |
 
 The hosted build contains none of the desktop-only code (updater, instance manager, keychain bridge), and CI checks that. Details: [hosting guide](https://srilals.github.io/MeiliOps/guide/hosted).
 
@@ -122,7 +122,7 @@ MeiliOps supports **Meilisearch 1.18 and newer**, with full coverage of the late
 
 ## Development
 
-The app is TypeScript end to end, including the hosted server (plain Node.js, no dependencies). The Rust shell is about 500 lines and you shouldn't need to touch it.
+The app is TypeScript end to end, including the hosted server (plain Node.js, no dependencies). The Rust shell is about 600 lines and you shouldn't need to touch it.
 
 ```bash
 cd app
@@ -134,7 +134,7 @@ npm run coverage     # which Meilisearch operations have a screen
 npm run build:web    # the hosted build (web app + server) into dist-server/
 ```
 
-Prerequisites: Node.js 20+, Rust via [rustup](https://rustup.rs), and on Windows the MSVC build tools. See the [contributing guide](https://srilals.github.io/MeiliOps/development/) and [architecture notes](https://srilals.github.io/MeiliOps/development/architecture).
+Prerequisites: Node.js 22, Rust via [rustup](https://rustup.rs), and on Windows the MSVC build tools. See the [contributing guide](https://srilals.github.io/MeiliOps/development/) and [architecture notes](https://srilals.github.io/MeiliOps/development/architecture).
 
 | Folder | What |
 |---|---|

@@ -19,7 +19,7 @@ No AI-DLC or other process frameworks: plan briefly, build, verify.
 | `app/src/api/schema.d.ts` | Generated from `app/spec/meilisearch-openapi.json` (don't edit) |
 | `app/src/api/operations.json` | Generated op catalog for the API console (`npm run gen`) |
 | `app/src/api/since.json` | Generated (`npm run gen` → `scripts/gen-since.mjs`): operations newer than the minimum supported Meilisearch (1.18) and the version that added each |
-| `app/server/` | Hosted mode server (Node, no dependencies): serves the web build, proxies `/api/servers/<id>/*` to Meilisearch adding the key from env, built-in OIDC sign-in (`auth.ts`, like Temporal UI's `TEMPORAL_AUTH_*`), `MEILIOPS_PUBLIC_PATH`, audit log. `npm run build:web` builds it with the app into `dist-server/` |
+| `app/server/` | Hosted mode server (Node, no dependencies): serves the web build, proxies `/api/servers/<id>/*` to Meilisearch adding the key from env, built-in OIDC sign-in (`auth.ts`), `MEILIOPS_PUBLIC_PATH`, audit log. `npm run build:web` builds it with the app into `dist-server/` |
 | `app/scripts/mock-oidc.mjs`, `test-hosted-auth.mjs` | Test-only OIDC provider and the end-to-end sign-in and proxy-path checks against it (CI runs them). Setup in `docs/guide/hosted.md` |
 | `app/src/lib/hosted.ts` | `hosted` flag (`vite build --mode hosted`), loads the server list from `/api/config` |
 | `app/Containerfile`, `deploy/kubernetes/` | Hosted image (~76 MB, built `FROM scratch`: Node.js and its libraries only, no shell or package manager, base images pinned by digest and bumped by `.github/dependabot.yml`) and manifests; `kind-test.yaml` runs MeiliOps with Meilisearch 1.59 and 1.18. The build stage runs on `$BUILDPLATFORM` (its output is CPU-independent), so multi-arch builds only emulate the runtime stage |
@@ -37,7 +37,7 @@ No AI-DLC or other process frameworks: plan briefly, build, verify.
 | `app/src/views/` | Screens. `views/index/settingsCatalog.ts` lists every settings sub-route |
 | `app/scripts/coverage.mjs` | API coverage report (`npm run coverage`, `--strict` for CI) |
 | `app/scripts/measure-memory.ps1` | Memory of the whole process tree |
-| `.github/workflows/ci.yml` | Push/PR: typecheck + `coverage --strict` only (no app builds) |
+| `.github/workflows/ci.yml` | Push/PR: typecheck + `coverage --strict`, then the hosted build, bundle check and sign-in tests (no desktop builds) |
 | `.github/workflows/release.yml` | Tag `v*`: checks, draft release, builds (Windows NSIS, macOS arm64 + x64 DMG, Linux deb/rpm/AppImage), then the hosted image (`ghcr.io/srilals/meiliops-web`, amd64 + arm64), then publishes |
 | `.github/scripts/updater-manifest.mjs` | Writes the updater feed `latest.json` in the release's publish job (`--test` checks the file-name mapping) |
 | `.github/workflows/rust-cache.yml` | Keeps a compiled Rust dependency cache on `main` (on `Cargo.lock` changes + weekly) so releases start warm. Builds nothing that ships |
@@ -51,6 +51,8 @@ No AI-DLC or other process frameworks: plan briefly, build, verify.
 - **`POST /logs/stream` is Brotli-compressed** when the client accepts it, and the compressor holds chunks back forever. Browsers can't opt out, so LogsView uses `@tauri-apps/plugin-http` with `Accept-Encoding: identity` (needs its `unsafe-headers` feature).
 - **`@tauri-apps/plugin-*` npm and crate versions must share major.minor**, or `tauri build` fails. `tauri-plugin-http` is pinned to `~2.7` for this reason.
 - **Capabilities are compiled in.** After editing `capabilities/*.json`, touch `build.rs` or cargo may not rebuild.
+- **Desktop memory rose in late 2026 because of WebView2, not the app, and we don't work around it.** WebView2 158 turned on the Skia Graphite backend, which costs about 35 MB at idle and 80 MB under use, in the browser process (where our in-process GPU lives): 174 MB idle and about 280 MB in use, against 145 and 200 on WebView2 153. Adding `SkiaGraphite` to `--disable-features` restores the old figures (measured: 138 MB idle), but the owner decided on 2026-12-02 **not** to disable it: it is the runtime's default, and a runtime defect is for a WebView2 update to fix. Don't add that switch, or `--disable-gpu`, without asking. Memory moving without a code change means the runtime moved: re-run the published installer of an old version before suspecting the app. `Research/08-performance-results.md` has the method and a table of flags tried (several make it worse).
+- **To compare browser flags without rebuilding,** build once with a `--config` that omits `additionalBrowserArgs`, then set `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS` per run.
 - **`additionalBrowserArgs` in `tauri.conf.json` overrides `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS`.** To debug a build over CDP, merge `--remote-debugging-port=9333` in via the `TAURI_CONFIG` env var at build time.
 - Something on this machine already listens on **7700**. The dev server uses **7711**, and local instances check ports before starting.
 - **CI caches are ref-scoped.** Tag builds can read `main`'s caches but not other tags', so `rust-cache.yml` warms them on `main` and `release.yml` only restores (`save-if: false`). Both must use the same `shared-key` (`tauri-<os>-<rust-target>`), or releases miss.

@@ -2,7 +2,7 @@
 #
 # - Each Meilisearch server is MEILIOPS_SERVER_<ID>_URL plus an optional _KEY, _NAME and _COLOR.
 # - Users sign in with your OpenID Connect provider (e.g. Microsoft Entra ID), handled by MeiliOps
-#   itself (MEILIOPS_AUTH_*), the same way Temporal UI's TEMPORAL_AUTH_* works.
+#   itself (MEILIOPS_AUTH_*).
 # - Two groups: admins, and read-only users whose changes MeiliOps refuses.
 # - Keys and the client secret come from the Secret `meiliops-secrets`, which is NOT in this
 #   file (see meiliops-secret.example.yaml), and stay in the pod: the browser never sees them.

@@ -8,8 +8,10 @@ Releases are built and published by GitHub Actions when a version tag is pushed.
    - `app/package.json`
    - `app/src-tauri/Cargo.toml`
    - `app/src-tauri/tauri.conf.json`
-2. Commit and push.
-3. Tag and push the tag:
+   `npm version <version> --no-git-tag-version` in `app/` does the first and its lockfile; `cargo check` in `app/src-tauri` updates `Cargo.lock`.
+2. Update the hosted image version where it is written out: the `podman pull` lines in `README.md` and `docs/guide/hosted.md`, and the `image:` in `deploy/kubernetes/meiliops.yaml`.
+3. Commit and push.
+4. Tag and push the tag:
 
 ```bash
 git tag -a v0.4.0 -m "MeiliOps v0.4.0"
@@ -18,6 +20,22 @@ git tag -a v0.4.0 -m "MeiliOps v0.4.0"
 ```bash
 git push origin v0.4.0
 ```
+
+## After it publishes
+
+1. **Release notes.** The draft starts with notes generated from the commits. Replace them with notes written for users: `gh release edit v<version> --notes-file <file>`. Do this after the release is published; editing a draft's notes through the API can detach it from its tag.
+2. **Check the image.** Run the `cosign verify` command from the [hosting guide](../guide/hosted#verify-the-image) for the new version.
+3. **winget.** Each release needs its own submission to [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs), from a fork of it. The fork falls far behind within days and the submission fails until it is level, so sync it first:
+
+```bash
+gh repo sync <your-account>/winget-pkgs --branch master
+```
+
+```bash
+wingetcreate update SrilalS.MeiliOps --version <version> --urls https://github.com/SrilalS/MeiliOps/releases/download/v<version>/MeiliOps_<version>_x64-setup.exe --submit
+```
+
+   `wingetcreate` writes a `manifests/` folder where you run it; delete it afterwards. Microsoft validates the submission automatically and a moderator then merges it. Until then winget serves the previous version, which updates itself.
 
 ## What the workflow does
 
@@ -60,6 +78,6 @@ To test a release build's update locally, build with the key in the environment:
 
 ## Other workflows
 
-- `ci.yml`: typecheck and `coverage --strict` on every push and pull request. No app builds.
+- `ci.yml`: on every push and pull request, typecheck and `coverage --strict`, then the hosted checks: the web build, the bundle check, and the sign-in and proxy tests against a test identity provider and a Meilisearch container. No desktop builds.
 - `rust-cache.yml`: compiles the app on `main` (without making installers) when Rust dependencies change and once a week, so release builds restore compiled dependencies instead of starting cold. GitHub only lets tag builds reuse caches from the default branch, which is why this can't happen in the release itself.
 - `docs.yml`: builds this documentation site and deploys it to GitHub Pages when `docs/` changes on `main`.

@@ -18,8 +18,8 @@ Requires the server to be started with `--experimental-enable-metrics`. If it is
 
 Streams the server's logs live (`/logs/stream`). Set the target filter (for example `debug`, `milli=trace,actix_web=off`, or one of the presets) and the mode: **human** (readable lines), **json**, or **profile** (a performance trace you can download and open in a profiler). You can also change what the server writes to its own stderr, and download what you captured. Requires `--experimental-enable-logs-route`.
 
-::: info Desktop app only
-The live log stream works in the desktop app. Browsers can't receive it: Meilisearch compresses the stream in a way that holds data back, and only the desktop app can ask for it uncompressed.
+::: info Where it works
+The live log stream works in the desktop app and in [hosted mode](./hosted). Meilisearch compresses the stream in a way that holds data back, and a web page can't ask for it uncompressed; the desktop app can, and in hosted mode the MeiliOps server asks on the browser's behalf. In hosted mode the screen is hidden from read-only users, because starting a stream changes the server's log settings.
 :::
 
 ## Export

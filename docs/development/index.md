@@ -4,7 +4,7 @@ MeiliOps is MIT licensed and contributions are welcome. The whole app is **TypeS
 
 ## Prerequisites
 
-- Node.js 20 or newer
+- Node.js 22 (what CI and the hosted image build with)
 - Rust via [rustup](https://rustup.rs) (only to build the desktop shell; you won't edit Rust)
 - Windows: the MSVC C++ build tools. WebView2 ships with Windows 11.
 - macOS: Xcode command line tools
@@ -34,7 +34,16 @@ npm run typecheck
 npm run coverage -- --strict
 ```
 
-CI runs the same two checks. `coverage --strict` fails when a stable Meilisearch operation has no screen.
+CI runs these two, and for hosted mode also builds the web app, checks that no desktop-only code is in its bundle, and runs the sign-in and proxy tests against a test identity provider. `coverage --strict` fails when a stable Meilisearch operation has no screen.
+
+If you touched the hosted server (`app/server/`) or a module that has a `.hosted` sibling, run the hosted checks too:
+
+```bash
+npm run build:web
+node scripts/check-hosted-bundle.mjs
+```
+
+The sign-in tests (`scripts/test-hosted-auth.mjs`) need a running Meilisearch, the test provider and the built server; the [hosting guide](../guide/hosted#try-it-locally) has the commands.
 
 ## Conventions
 
@@ -42,6 +51,9 @@ CI runs the same two checks. `coverage --strict` fails when a stable Meilisearch
 - **Styling** uses the design tokens at the top of `src/styles.css` (`--bg*`, `--fg*`, `--accent*`, `--control-h`). No raw colors in components; both themes must work.
 - **Icons** come from `src/components/icons.ts` (Lucide). Add new ones there; don't use Unicode glyphs as icons.
 - **Long-running async work** pins the client before its first `await` (`const m = api()`), because the user can switch servers mid-flight.
-- **Native code** is limited to three small files in `src-tauri/src`. Prefer a Tauri plugin; add Rust only when a plugin is broken or missing, and document why.
+- **Native code** is limited to five small files in `src-tauri/src` (about 600 lines in all). Prefer a Tauri plugin; add Rust only when a plugin is broken or missing, and document why.
+- **Desktop-only calls** (anything from `@tauri-apps/*`) live only in `lib/platform.ts`, `state/instances.ts` and `state/updater.ts`. Each has a `.hosted` sibling with a web version, and a screen that needs a desktop call gets it through a `platform` function. See [Architecture](./architecture#hosted-mode).
+- **Write controls** are wrapped in `<Show when={!readOnly()}>`, so they hide for a hosted read-only user and for a connection whose key can't write.
+- **No third-party requests.** The app talks to the Meilisearch servers the user added and to the hosts listed under [Security](../reference/security#network-access). The map, for one, draws itself and ships its own outline for this reason.
 
 See [Architecture](./architecture) for how the pieces fit together.

@@ -13,8 +13,7 @@
 //   PORT                        default 8080
 //   MEILIOPS_STATIC_DIR         the built web app (default: ./public next to the server)
 //
-// Sign-in (OpenID Connect, e.g. Microsoft Entra ID). Always on; these are required unless marked optional.
-// Same shape as Temporal UI's TEMPORAL_AUTH_*:
+// Sign-in (OpenID Connect, e.g. Microsoft Entra ID). Always on; these are required unless marked optional:
 //   MEILIOPS_AUTH_ENABLED         optional and only ever "true": "false" is refused at startup
 //   MEILIOPS_AUTH_ISSUER_URL      e.g. https://login.microsoftonline.com/<tenant-id>/v2.0
 //   MEILIOPS_AUTH_PROVIDER_URL    where to read .well-known/openid-configuration (default: the issuer)
