@@ -2,7 +2,7 @@
 
 MeiliOps aims to cover **100% of Meilisearch's stable API** for the latest stable release. Coverage is measured, not estimated: `npm run coverage` scans the source for every API call and compares it with the operations in Meilisearch's published OpenAPI spec.
 
-**Meilisearch 1.58.0: 147 operations. 144 have a dedicated screen (98.0%); all 147 are reachable from the API console.**
+**Meilisearch 1.59.0: 147 operations. 144 have a dedicated screen (98.0%); all 147 are reachable from the API console.**
 
 | Area (OpenAPI tag) | Operations | Where in MeiliOps |
 |---|---|---|

@@ -31,7 +31,7 @@ features:
     details: Sign in with your identity provider (OpenID Connect, tested with Microsoft Entra ID). Groups make people an admin or read-only, enforced on the server, and every change is logged with who made it.
   - icon: 🧭
     title: The whole stable API, checked
-    details: Every stable Meilisearch operation has a screen (144 of 147 in v1.58; the other 3 are Enterprise-only and reachable from the API console). CI fails the build when a new one doesn't.
+    details: Every stable Meilisearch operation has a screen (144 of 147 in v1.59; the other 3 are Enterprise-only and reachable from the API console). CI fails the build when a new one doesn't.
   - icon: 📄
     title: Documents at scale
     details: A virtualized grid that scrolls tens of thousands of documents smoothly, with filter, sort, a JSON editor and CSV / NDJSON / JSON import.
