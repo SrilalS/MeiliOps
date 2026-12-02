@@ -6,7 +6,7 @@
 
 import { For, JSX, Show, createSignal, onCleanup, onMount } from "solid-js";
 import { Dynamic } from "solid-js/web";
-import { activeConnection, activeId, connect, connected, connections, disconnect, hostedSignOut, hostedUser, openConnectionForm, readOnly, server, setView, view } from "../state/app";
+import { activeConnection, activeId, connect, connected, connections, disconnect, hostedSignOut, hostedUser, openConnectionForm, readOnly, searchOnly, server, setView, view } from "../state/app";
 import { hosted, signOut } from "../lib/hosted";
 import { runningCount } from "../state/instances";
 import { ThemeMode, setThemeMode, themeMode } from "../state/theme";
@@ -85,8 +85,17 @@ export default function TitleBar() {
       </Show>
       <span class="grow" data-tauri-drag-region />
       <Show when={readOnly()}>
-        <span class="pill hint" title="You can browse and search. The server refuses changes from your account.">
-          Read only
+        <span
+          class="pill hint"
+          title={
+            hosted
+              ? "You can browse and search. The server refuses changes from your account."
+              : searchOnly()
+                ? "This connection's API key can only search. It can't list indexes, read settings or change anything."
+                : "This connection's API key can't make changes, so the controls for them are hidden."
+          }
+        >
+          {searchOnly() ? "Search only" : "Read only"}
         </span>
       </Show>
       <Show when={availableUpdate()}>

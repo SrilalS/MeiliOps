@@ -1,6 +1,6 @@
 import { Component, For, Show, createSignal } from "solid-js";
 import { Dynamic } from "solid-js/web";
-import { activeId, connect, connected, connections, indexes, keyManagement, openConnectionForm, readOnly, refreshIndexes, setView, view, View } from "../state/app";
+import { activeId, connect, connected, connections, indexes, keyManagement, openConnectionForm, readOnly, refreshIndexes, searchOnly, setView, view, View } from "../state/app";
 import { formatNumber } from "../components/ui";
 import CreateIndexDialog from "./CreateIndexDialog";
 import { runningCount } from "../state/instances";
@@ -62,7 +62,9 @@ const NAV: { group: string; items: NavItem[] }[] = [
 
 /** Screens a read-only user can't use: Export only writes, and opening the log stream is a POST. */
 const WRITE_ONLY: View["kind"][] = ["export", "logs"];
-const shown = (n: NavItem) => (n.kind !== "keys" || keyManagement()) && !(readOnly() && (n.kind === "keys" || WRITE_ONLY.includes(n.kind)));
+const shown = (n: NavItem) =>
+  // A search-only key can use one screen.
+  searchOnly() ? n.kind === "multi-search" : (n.kind !== "keys" || keyManagement()) && !(readOnly() && (n.kind === "keys" || WRITE_ONLY.includes(n.kind)));
 
 export default function Sidebar() {
   const [filter, setFilter] = createSignal("");
@@ -118,7 +120,7 @@ export default function Sidebar() {
 
       <Show when={connected()}>
         <nav class="sidebar-section">
-          <For each={NAV}>
+          <For each={NAV.filter((g) => g.items.some(shown))}>
             {(g) => (
               <>
                 <div class="nav-group">{g.group}</div>
@@ -141,7 +143,12 @@ export default function Sidebar() {
           </For>
         </nav>
 
-        <div class="sidebar-section">
+        <Show when={searchOnly()}>
+          <div class="sidebar-section">
+            <div class="muted small pad">This connection's key can only search, so the other screens are hidden. To manage the server, edit the connection and use a key with more access.</div>
+          </div>
+        </Show>
+        <div class="sidebar-section" style={{ display: searchOnly() ? "none" : undefined }}>
           <div class="sidebar-title">
             <span>
               Indexes <span class="count">{indexes().length}</span>

@@ -3,6 +3,7 @@ import { Portal } from "solid-js/web";
 import { dismissToast, notifyError, online, setView, toasts } from "../state/app";
 import { MeiliError, errorMessage, isNetworkError } from "../api/meili";
 import { IconX } from "./icons";
+import { hosted } from "../lib/hosted";
 
 export function Modal(props: ParentProps<{ title: string; onClose: () => void; actions?: JSX.Element; wide?: boolean }>) {
   const onKey = (e: KeyboardEvent) => e.key === "Escape" && props.onClose();
@@ -101,6 +102,10 @@ export function ApiError(props: { error: unknown; onRetry?: () => void }) {
   return (
     <div class="api-error">
       <div class="err">{errorMessage(props.error)}</div>
+      {/* Meilisearch says "invalid" for a valid key that lacks the action. We are connected, so it is that. */}
+      <Show when={code() === "invalid_api_key" && !hosted}>
+        <div class="muted small">This connection's API key isn't allowed to do this. Other screens still work; to use this one, edit the connection and use a key with that action.</div>
+      </Show>
       <div class="row">
         <Show when={code() === "feature_not_enabled" && !launchFlag()}>
           <button class="primary" onClick={() => setView({ kind: "experimental" })}>

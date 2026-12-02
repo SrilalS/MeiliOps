@@ -9,7 +9,10 @@ export default function StatusBar() {
       <span class="dot" style={{ background: activeConnection()?.color }} />
       <span>{activeConnection()?.name}</span>
       <span class="muted">{activeConnection()?.url}</span>
-      <span class="muted">Meilisearch {server().version?.pkgVersion}</span>
+      {/* A limited key may not be allowed to read the version. */}
+      <Show when={server().version}>
+        <span class="muted">Meilisearch {server().version!.pkgVersion}</span>
+      </Show>
       <Show when={server().status === "lost"}>
         <span class="pill status-enqueued">reconnecting</span>
       </Show>
