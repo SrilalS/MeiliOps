@@ -271,7 +271,7 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
   // Probes hit the pod directly, without the public path.
   if (url.pathname === "/healthz" || url.pathname === `${base}/healthz`) return sendJson(res, 200, { status: "ok" });
 
-  // Served under a path the ingress forwards as-is (no rewrite), like Temporal UI's /temporal.
+  // Served under a path the ingress forwards as-is (no rewrite).
   if (base) {
     if (url.pathname === base) {
       res.writeHead(308, { location: `${base}/${url.search}` });
