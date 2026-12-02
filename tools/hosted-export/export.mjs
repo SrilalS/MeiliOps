@@ -27,8 +27,11 @@ const target = resolve(targetArg);
 const worktree = flag("--worktree");
 const ref = option("--ref") ?? "HEAD";
 
-/** Top-level paths in the target that this export writes, and removes first. */
-const OWNED = ["app", "deploy", "docs", "LICENSE", "README.md", "SOURCE.json", ".gitignore"];
+/**
+ * Paths in the target that this export writes, and removes first. Kept narrow on purpose: the
+ * target keeps its own files beside them (other pages under docs/, other folders under deploy/).
+ */
+const OWNED = ["app", "deploy/kubernetes", "docs/hosting.md", "LICENSE", "README.md", "SOURCE.json", ".gitignore"];
 
 /** What is copied from this repository... */
 const INCLUDE = [/^app\//, /^deploy\/kubernetes\//, /^LICENSE$/, /^docs\/guide\/hosted\.md$/];
@@ -82,7 +85,13 @@ function edit(path, find, replace) {
 
 if (!existsSync(target) || !statSync(target).isDirectory()) fail(`export: ${target} is not a folder. Create it (or clone the target repository) first.`);
 if (!relative(repo, target).startsWith("..")) fail("export: the target must be outside this repository.");
-const commit = git("rev-parse", worktree ? "HEAD" : ref).toString().trim();
+let commit;
+try {
+  commit = execFileSync("git", ["rev-parse", "--verify", "--quiet", `${worktree ? "HEAD" : ref}^{commit}`], { cwd: repo, stdio: ["ignore", "pipe", "ignore"] }).toString().trim();
+} catch {
+  const tags = git("tag", "--list", "v*", "--sort=-v:refname").toString().split("\n").filter(Boolean).slice(0, 5);
+  fail(`export: "${ref}" is not a commit or tag in this repository.${tags.length ? ` Latest tags: ${tags.join(", ")}.` : ""} Nothing was changed.`);
+}
 const dirty = git("status", "--porcelain").toString().trim() !== "";
 if (dirty && !worktree) console.log("Note: this repository has uncommitted changes. They are NOT in the export (use --worktree to include them).");
 

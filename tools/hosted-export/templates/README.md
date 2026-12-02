@@ -7,7 +7,7 @@ This repository holds the hosted version only. It contains no desktop applicatio
 > [!IMPORTANT]
 > **This copy is generated.** It is version {{version}} (commit `{{commit}}`) of [MeiliOps](https://github.com/SrilalS/MeiliOps), exported with that project's `tools/hosted-export`. The exact source is recorded in [`SOURCE.json`](SOURCE.json).
 >
-> `app/`, `deploy/`, `docs/`, `LICENSE`, `README.md`, `SOURCE.json` and `.gitignore` are replaced by every export, so changes made to them here are lost. Make changes upstream and export again. Anything else in this repository (pipelines, environment-specific manifests) is yours and is never touched.
+> `app/`, `deploy/kubernetes/`, `docs/hosting.md`, `LICENSE`, `README.md`, `SOURCE.json` and `.gitignore` are replaced by every export, so changes made to them here are lost. Make changes upstream and export again. Anything else in this repository (pipelines, other documents, environment-specific manifests) is yours and is never touched.
 
 ## What is here
 

@@ -18,7 +18,7 @@ The target is usually a clone of the other repository. The export does not run g
 
 **This repository is the only place the code is written.** The export goes one way. A fix needed in the other copy is made here and exported again; a change made by hand in an exported path is overwritten by the next export.
 
-The export owns these paths in the target and replaces them on every run: `app/`, `deploy/`, `docs/`, `LICENSE`, `README.md`, `SOURCE.json`, `.gitignore`. Everything else there (pipelines, environment overlays) is left alone, so that is where organisation-specific files go. `SOURCE.json` records the version and commit an export came from.
+The export owns these paths in the target and replaces them on every run: `app/`, `deploy/kubernetes/`, `docs/hosting.md`, `LICENSE`, `README.md`, `SOURCE.json`, `.gitignore`. Everything else there is left alone, so that is where organisation-specific files go: pipelines, other pages under `docs/`, other folders under `deploy/`, contributor rules. `SOURCE.json` records the version and commit an export came from.
 
 ## What it does
 
