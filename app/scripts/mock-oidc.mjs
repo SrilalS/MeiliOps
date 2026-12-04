@@ -3,6 +3,8 @@
 // pick a test user), token (auth code + PKCE + client secret), JWKS. Some test users get
 // deliberately broken ID tokens. Never expose it: anyone can sign in as anyone.
 //   node scripts/mock-oidc.mjs   (PORT, ISSUER, CLIENT_ID, CLIENT_SECRET, REDIRECT_URI)
+// SHOW_USERS=alice,rita limits the list on the sign-in page (the demo in deploy/compose
+// leaves the broken-token users out). The others still work by URL.
 import { createHash, generateKeyPairSync, randomBytes, sign } from "node:crypto";
 import { createServer } from "node:http";
 
@@ -29,6 +31,7 @@ const USERS = {
   badnonce: { desc: "nonce mismatch" },
   wrongiss: { desc: "token from another issuer" },
 };
+const SHOWN = process.env.SHOW_USERS?.split(",").map((s) => s.trim()).filter((s) => s in USERS) ?? Object.keys(USERS);
 const codes = new Map();
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
 
@@ -75,8 +78,8 @@ createServer(async (req, res) => {
     if (!user) {
       res.writeHead(200, { "content-type": "text/html" });
       return res.end(
-        `<h1>Mock sign-in</h1><ul>` +
-          Object.entries(USERS)
+        `<h1>Mock sign-in</h1><p>A test sign-in provider: pick who to sign in as. Never use it for real.</p><ul>` +
+          SHOWN.map((k) => [k, USERS[k]])
             .map(([k, v]) => { const u = new URL(url); u.searchParams.set("test_user", k); return `<li><a id="${k}" href="${u.pathname + u.search}">${k}</a>: ${v.desc}</li>`; })
             .join("") +
           `</ul>`,

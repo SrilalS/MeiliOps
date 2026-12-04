@@ -9,7 +9,7 @@ Releases are built and published by GitHub Actions when a version tag is pushed.
    - `app/src-tauri/Cargo.toml`
    - `app/src-tauri/tauri.conf.json`
    `npm version <version> --no-git-tag-version` in `app/` does the first and its lockfile; `cargo check` in `app/src-tauri` updates `Cargo.lock`.
-2. Update the hosted image version where it is written out: the `podman pull` lines in `README.md` and `docs/guide/hosted.md`, and the `image:` in `deploy/kubernetes/meiliops.yaml`.
+2. Update the hosted image version where it is written out: the `podman pull` lines in `README.md` and `docs/guide/hosted.md`, the `image:` in `deploy/kubernetes/meiliops.yaml`, and the three `image:` lines in `deploy/compose/compose.yaml`.
 3. Commit and push.
 4. Tag and push the tag:
 

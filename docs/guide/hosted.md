@@ -176,6 +176,25 @@ If Meilisearch has its own NetworkPolicy, it must admit the MeiliOps pod too.
 
 ## Try it locally
 
+### A demo with Docker or Podman Compose
+
+The quickest way to see hosted mode. [`deploy/compose/compose.yaml`](https://github.com/SrilalS/MeiliOps/blob/main/deploy/compose/compose.yaml) starts Meilisearch 1.59 with sample data (products, and stores with locations for the Map tab), MeiliOps from the published image, and the test-only sign-in provider described below:
+
+```bash
+git clone --depth 1 https://github.com/SrilalS/MeiliOps
+docker compose -f MeiliOps/deploy/compose/compose.yaml up
+```
+
+`podman compose` works the same way. Open `http://localhost:8098/` and pick a test user: `alice` is an admin, `rita` is read only, and `bob` is in no allowed group, so he is refused. Sign out from the connection menu to switch. Every request is written to the audit log, which you can follow with `docker compose -f MeiliOps/deploy/compose/compose.yaml logs -f meiliops`.
+
+To remove it all, run the same command with `down -v` in place of `up`.
+
+::: warning Not for real use
+The sign-in provider lets anyone sign in as anyone, and the keys are written out in the file. Both ports are bound to your machine only. To deploy MeiliOps, follow the rest of this page.
+:::
+
+Ports 8098 and 9099 are part of the sign-in URLs in the file. To use others, change them in every place they appear.
+
 ### kind
 
 [`deploy/kubernetes/kind-test.yaml`](https://github.com/SrilalS/MeiliOps/blob/main/deploy/kubernetes/kind-test.yaml) runs Meilisearch 1.59 and 1.18 with MeiliOps pointed at both, under `/meiliops`. Sign-in goes to the test-only mock provider described below, which runs in the same pod. From `app/`:

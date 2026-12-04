@@ -26,7 +26,16 @@
   <a href="https://srilals.github.io/MeiliOps/development/">Contributing</a>
 </p>
 
-![MeiliOps showing the documents grid with a JSON editor](docs/public/screenshots/documents.png)
+![MeiliOps in a browser: signing in as an admin, browsing and searching documents, zooming the map, searching every index at once, then signing in again as a read-only user](docs/public/screenshots/demo.gif)
+
+**Try it in a minute**, with Docker or Podman. This starts Meilisearch with sample data, MeiliOps, and a test sign-in page:
+
+```bash
+git clone --depth 1 https://github.com/SrilalS/MeiliOps
+docker compose -f MeiliOps/deploy/compose/compose.yaml up
+```
+
+Open <http://localhost:8098/> and sign in as `alice` (admin) or `rita` (read only). It is a demo, not a deployment: [what it runs](https://srilals.github.io/MeiliOps/guide/hosted#try-it-locally).
 
 ## Why MeiliOps
 

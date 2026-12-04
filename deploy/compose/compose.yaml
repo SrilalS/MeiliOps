@@ -1,0 +1,75 @@
+# A demo of hosted MeiliOps on your own machine: Meilisearch with sample data, MeiliOps, and
+# a TEST-ONLY sign-in provider that lets you pick who to sign in as.
+#
+#   git clone --depth 1 https://github.com/SrilalS/MeiliOps
+#   docker compose -f MeiliOps/deploy/compose/compose.yaml up        (or: podman compose ...)
+#
+# Then open http://localhost:8098/ and sign in as alice (admin) or rita (read only).
+# To remove it all: the same command with `down -v` in place of `up`.
+#
+# This is for looking, not for deploying. The sign-in provider lets anyone be anyone, and the
+# keys below are written out in this file. For real use see docs/guide/hosted.md and
+# deploy/kubernetes/meiliops.yaml. Both ports are bound to this machine only, and both are
+# part of the sign-in URLs below: change them in every place or sign-in fails.
+name: meiliops-demo
+
+services:
+  meilisearch:
+    image: docker.io/getmeili/meilisearch:v1.59.0
+    # The two flags turn on the routes behind MeiliOps' Logs and Metrics screens.
+    command: ["meilisearch", "--experimental-enable-logs-route", "--experimental-enable-metrics"]
+    environment:
+      MEILI_NO_ANALYTICS: "true"
+      MEILI_MASTER_KEY: demo-master-key-0123456789abcdef
+
+  meiliops:
+    image: ghcr.io/srilals/meiliops-web:0.7.0
+    ports:
+      - "127.0.0.1:8098:8080"
+      - "127.0.0.1:9099:9099" # the sign-in provider, which shares this container's network
+    environment:
+      MEILIOPS_SERVER_DEMO_URL: http://meilisearch:7700
+      MEILIOPS_SERVER_DEMO_NAME: Demo
+      MEILIOPS_SERVER_DEMO_KEY: demo-master-key-0123456789abcdef
+      # Every request, reads included, goes to the audit log: `docker compose logs meiliops`.
+      MEILIOPS_AUDIT: all
+      MEILIOPS_AUTH_ISSUER_URL: http://localhost:9099/tenant-1/v2.0
+      MEILIOPS_AUTH_CLIENT_ID: meiliops-client
+      MEILIOPS_AUTH_CLIENT_SECRET: meiliops-secret
+      MEILIOPS_AUTH_CALLBACK_URL: http://localhost:8098/auth/callback
+      MEILIOPS_AUTH_ADMIN_GROUPS: g-admins
+      MEILIOPS_AUTH_READONLY_GROUPS: g-readers
+      MEILIOPS_SESSION_SECRET: demo-session-secret-0123456789abcdef
+    read_only: true
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+
+  # TEST ONLY. It runs in MeiliOps' network so that "localhost:9099" is the same place for
+  # MeiliOps (which checks the sign-in) and for your browser (which shows the page). It uses
+  # the MeiliOps image only because that image has Node.js.
+  sign-in:
+    image: ghcr.io/srilals/meiliops-web:0.7.0
+    network_mode: "service:meiliops"
+    command: ["node", "/demo/mock-oidc.mjs"]
+    environment:
+      PORT: "9099"
+      REDIRECT_URI: http://localhost:8098/auth/callback
+      SHOW_USERS: alice,rita,bob
+    volumes:
+      - ../../app/scripts/mock-oidc.mjs:/demo/mock-oidc.mjs:ro
+    read_only: true
+    cap_drop: ["ALL"]
+
+  # Loads the sample data once, then exits.
+  seed:
+    image: ghcr.io/srilals/meiliops-web:0.7.0
+    command: ["node", "/demo/seed.mjs"]
+    environment:
+      MEILI_URL: http://meilisearch:7700
+      MEILI_KEY: demo-master-key-0123456789abcdef
+    volumes:
+      - ./seed.mjs:/demo/seed.mjs:ro
+    depends_on: [meilisearch]
+    restart: "no"
+    read_only: true
+    cap_drop: ["ALL"]
