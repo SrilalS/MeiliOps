@@ -1,3 +1,8 @@
+---
+title: "Manage Meilisearch API keys and tenant tokens"
+description: "Create, edit and delete Meilisearch API keys with the actions and indexes you choose, and generate tenant tokens locally without sending the key anywhere."
+---
+
 # API keys
 
 The **API keys** screen manages the keys of the connected server. You need the master key (or a key with the `keys.*` actions) to use it.

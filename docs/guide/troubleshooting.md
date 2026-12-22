@@ -1,3 +1,8 @@
+---
+title: "Troubleshooting MeiliOps"
+description: "Fixes for common problems: SmartScreen and Gatekeeper warnings, connection errors, invalid_api_key with limited keys, and what to include in a bug report."
+---
+
 # Troubleshooting
 
 ## Installing

@@ -1,3 +1,8 @@
+---
+title: "View Meilisearch geo data on a map"
+description: "Plot the documents of a Meilisearch index by their _geo field, clustered, and draw a box or circle to get the _geoBoundingBox or _geoRadius filter. No tile server and no third-party requests."
+---
+
 # Map
 
 The **Map** tab of an index plots its documents that have a [`_geo`](https://www.meilisearch.com/docs/learn/filtering_and_sorting/geosearch) field. The tab appears when at least one document has one.

@@ -1,3 +1,8 @@
+---
+title: "Browse, edit, import and export Meilisearch documents"
+description: "A grid for large Meilisearch indexes with filter and sort, a JSON editor, import from JSON, NDJSON and CSV, bulk delete and export."
+---
+
 # Documents
 
 The **Documents** tab of an index is a spreadsheet-style view of its documents.

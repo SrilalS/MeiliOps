@@ -1,3 +1,8 @@
+---
+title: "Run Meilisearch locally, several versions side by side"
+description: "Start and stop local Meilisearch instances from MeiliOps, natively or in Docker or Podman, each with its own version, port, key and launch flags."
+---
+
 # Local instances
 
 MeiliOps can install and run Meilisearch on your computer, which is handy for development and testing. Open it from the title bar connection switcher → **Local instances**.

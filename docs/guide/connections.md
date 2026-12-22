@@ -1,3 +1,8 @@
+---
+title: "Connect to a Meilisearch server"
+description: "Add and switch between Meilisearch servers in MeiliOps, where API keys are stored (the OS keychain), and how it behaves with a read-only or search-only key."
+---
+
 # Connections
 
 A connection is a saved server: a name, a URL, a color and (optionally) an API key.

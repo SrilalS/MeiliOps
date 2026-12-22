@@ -1,3 +1,8 @@
+---
+title: "Self-hosted Meilisearch admin console with SSO, roles and an audit log"
+description: "Run MeiliOps as a web app next to your Meilisearch servers on Kubernetes: OpenID Connect sign-in (Microsoft Entra ID), admin and read-only roles, an audit log, and API keys that never reach the browser."
+---
+
 # Web hosting (Kubernetes)
 
 MeiliOps can also run as a web app in a container, next to your Meilisearch servers. Your team opens it in a browser, signs in with your organization's account (for example Microsoft Entra ID), and the Meilisearch API keys stay in the cluster.

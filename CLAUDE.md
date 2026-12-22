@@ -43,7 +43,7 @@ No AI-DLC or other process frameworks: plan briefly, build, verify.
 | `.github/scripts/updater-manifest.mjs` | Writes the updater feed `latest.json` in the release's publish job (`--test` checks the file-name mapping) |
 | `.github/workflows/rust-cache.yml` | Keeps a compiled Rust dependency cache on `main` (on `Cargo.lock` changes + weekly) so releases start warm. Builds nothing that ships |
 | `.github/workflows/docs.yml` | Builds `docs/` (VitePress) and deploys it to GitHub Pages on changes to `main` |
-| `docs/` | User and developer documentation site. Screenshots in `docs/public/screenshots/`. Keep it in sync when features change |
+| `docs/` | User and developer documentation site. Screenshots in `docs/public/screenshots/`. Keep it in sync when features change. Every page starts with `title` and `description` frontmatter written for what people search for (the sidebar keeps its own short labels in `.vitepress/config.mts`, which also emits the sitemap, canonical and link-preview tags): a new page needs both. `docs/notes/` holds engineering write-ups; anything they quote from the code (line counts, limits, numbers) must be re-checked when that code changes |
 | `README.md` | Project front page (features, install, screenshots) |
 
 ## ⚠️ Gotchas (learned the hard way)

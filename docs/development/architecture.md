@@ -1,3 +1,8 @@
+---
+title: "Architecture of MeiliOps"
+description: "How MeiliOps is put together: a SolidJS app in a Tauri 2 shell, a typed client generated from Meilisearch's OpenAPI spec, and the hosted server."
+---
+
 # Architecture
 
 ```
