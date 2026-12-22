@@ -40,6 +40,8 @@ export interface paths {
          * @description The `/batches/stream` route returns information about [asynchronous operations](https://docs.meilisearch.com/learn/advanced/asynchronous_operations.html) (indexing, document updates, settings changes, and so on).
          *
          *     Batches are sent throught an SSE stream any time their progress or status changes, i.e., enqueued, processing, succeeded, failed.
+         *
+         *     This route requires the `tasksStreamingRoute` experimental feature. See [how to enable experimental features](https://www.meilisearch.com/docs/capabilities/platform/management/experimental_features).
          */
         get: operations["get_batches_stream"];
         put?: never;
@@ -83,7 +85,7 @@ export interface paths {
          * List chat workspaces
          * @description List all chat workspaces registered on the instance, with pagination.
          *
-         *     This route is only available when the `chatCompletions` [experimental feature](https://www.meilisearch.com/docs/resources/help/experimental_features_overview) is enabled.
+         *     This route requires the `chatCompletions` experimental feature. See [how to enable experimental features](https://www.meilisearch.com/docs/capabilities/platform/management/experimental_features).
          */
         get: operations["list_workspaces"];
         put?: never;
@@ -105,7 +107,7 @@ export interface paths {
          * Get a chat workspace
          * @description Get the details of a chat workspace by its unique identifier.
          *
-         *     This route is only available when the `chatCompletions` [experimental feature](https://www.meilisearch.com/docs/resources/help/experimental_features_overview) is enabled.
+         *     This route requires the `chatCompletions` experimental feature. See [how to enable experimental features](https://www.meilisearch.com/docs/capabilities/platform/management/experimental_features).
          */
         get: operations["get_chat"];
         put?: never;
@@ -114,7 +116,7 @@ export interface paths {
          * Delete a chat workspace
          * @description Delete a chat workspace and its settings by its unique identifier.
          *
-         *     This route is only available when the `chatCompletions` [experimental feature](https://www.meilisearch.com/docs/resources/help/experimental_features_overview) is enabled.
+         *     This route requires the `chatCompletions` experimental feature. See [how to enable experimental features](https://www.meilisearch.com/docs/capabilities/platform/management/experimental_features).
          */
         delete: operations["delete_chat"];
         options?: never;
@@ -133,11 +135,9 @@ export interface paths {
         put?: never;
         /**
          * Request a chat completion
-         * @description Answer a conversational question with the OpenAI-compatible chat completions API,
-         *     using the documents of the authorized indexes as context.
-         *     Only streamed responses (`stream: true`) are supported.
+         * @description Answer a conversational question with the OpenAI-compatible chat completions API, using the documents of the authorized indexes as context. Only streamed responses (`stream: true`) are supported.
          *
-         *     This route is only available when the `chatCompletions` [experimental feature](https://www.meilisearch.com/docs/resources/help/experimental_features_overview) is enabled.
+         *     This route requires the `chatCompletions` experimental feature. See [how to enable experimental features](https://www.meilisearch.com/docs/capabilities/platform/management/experimental_features).
          */
         post: operations["chat"];
         delete?: never;
@@ -155,10 +155,9 @@ export interface paths {
         };
         /**
          * Get settings of a chat workspace
-         * @description Get the settings of a chat workspace, such as the LLM source, the base prompts,
-         *     and the search parameters. The API key is never returned.
+         * @description Get the settings of a chat workspace, such as the LLM source, the base prompts, and the search parameters. The API key is never returned.
          *
-         *     This route is only available when the `chatCompletions` [experimental feature](https://www.meilisearch.com/docs/resources/help/experimental_features_overview) is enabled.
+         *     This route requires the `chatCompletions` experimental feature. See [how to enable experimental features](https://www.meilisearch.com/docs/capabilities/platform/management/experimental_features).
          */
         get: operations["get_settings"];
         put?: never;
@@ -167,18 +166,18 @@ export interface paths {
          * Reset the settings of a chat workspace
          * @description Reset all the settings of a chat workspace to their default value.
          *
-         *     This route is only available when the `chatCompletions` [experimental feature](https://www.meilisearch.com/docs/resources/help/experimental_features_overview) is enabled.
+         *     This route requires the `chatCompletions` experimental feature. See [how to enable experimental features](https://www.meilisearch.com/docs/capabilities/platform/management/experimental_features).
          */
         delete: operations["reset_settings"];
         options?: never;
         head?: never;
         /**
          * Update settings of a chat workspace
-         * @description Partially update the settings of a chat workspace, such as the LLM source, the base prompts,
-         *     and the search parameters. Fields set to `null` are reset to their default value,
-         *     and missing fields are left unchanged.
+         * @description Partially update the settings of a chat workspace, such as the LLM source, the base prompts, and the search parameters. Fields set to `null` are reset to their default value, and missing fields are left unchanged.
          *
-         *     This route is only available when the `chatCompletions` [experimental feature](https://www.meilisearch.com/docs/resources/help/experimental_features_overview) is enabled.
+         *     This route requires the `chatCompletions` experimental feature. See [how to enable experimental features](https://www.meilisearch.com/docs/capabilities/platform/management/experimental_features).
+         *
+         *     Retrying with the same body gives the same result.
          */
         patch: operations["patch_settings"];
         trace?: never;
@@ -195,6 +194,8 @@ export interface paths {
         /**
          * Create dump
          * @description Trigger a dump creation process. When complete, a dump file is written to the [dump directory](https://www.meilisearch.com/docs/learn/self_hosted/configure_meilisearch_at_launch#dump-directory). The directory is created if it does not exist.
+         *
+         *     Every request enqueues a new dump creation, so a retry writes a second dump file.
          */
         post: operations["create_dump"];
         delete?: never;
@@ -215,11 +216,15 @@ export interface paths {
         /**
          * List search rules
          * @description Return all search rules configured on the instance.
+         *
+         *     This route requires the `dynamicSearchRules` experimental feature. See [how to enable experimental features](https://www.meilisearch.com/docs/capabilities/platform/management/experimental_features).
          */
         post: operations["list_rules"];
         /**
          * Delete all search rules.
          * @description This will delete **all** the currently defined search rules.
+         *
+         *     This route requires the `dynamicSearchRules` experimental feature. See [how to enable experimental features](https://www.meilisearch.com/docs/capabilities/platform/management/experimental_features).
          */
         delete: operations["clear_rules"];
         options?: never;
@@ -237,6 +242,8 @@ export interface paths {
         /**
          * Get a search rule
          * @description Retrieve a single search rule by its unique identifier.
+         *
+         *     This route requires the `dynamicSearchRules` experimental feature. See [how to enable experimental features](https://www.meilisearch.com/docs/capabilities/platform/management/experimental_features).
          */
         get: operations["get_rule"];
         put?: never;
@@ -244,6 +251,8 @@ export interface paths {
         /**
          * Delete a search rule
          * @description Delete a search rule by its unique identifier.
+         *
+         *     This route requires the `dynamicSearchRules` experimental feature. See [how to enable experimental features](https://www.meilisearch.com/docs/capabilities/platform/management/experimental_features).
          */
         delete: operations["delete_rule"];
         options?: never;
@@ -251,6 +260,10 @@ export interface paths {
         /**
          * Create or update a search rule
          * @description Partially update a search rule by replacing the provided fields. If the rule doesn't exist, it will be created.
+         *
+         *     This route requires the `dynamicSearchRules` experimental feature. See [how to enable experimental features](https://www.meilisearch.com/docs/capabilities/platform/management/experimental_features).
+         *
+         *     Retrying with the same body enqueues another task that gives the same result.
          */
         patch: operations["update_or_create_rule"];
         trace?: never;
@@ -265,6 +278,8 @@ export interface paths {
         /**
          * View the target state of a dynamic search rule
          * @description Retrieve a single search rule by its unique identifier, as it will be after all pending tasks have been processed.
+         *
+         *     This route requires the `dynamicSearchRules` experimental feature. See [how to enable experimental features](https://www.meilisearch.com/docs/capabilities/platform/management/experimental_features).
          */
         get: operations["get_target_rule"];
         put?: never;
@@ -295,6 +310,8 @@ export interface paths {
         /**
          * Configure experimental features
          * @description Enable or disable experimental features at runtime.
+         *
+         *     Retrying with the same body gives the same result.
          */
         patch: operations["patch_features"];
         trace?: never;
@@ -311,6 +328,8 @@ export interface paths {
         /**
          * Export to a remote Meilisearch
          * @description Trigger an export that sends documents and settings from this instance to a remote Meilisearch server. Configure the remote URL and optional API key in the request body.
+         *
+         *     Every request enqueues a new export, so a retry sends the documents and settings again.
          */
         post: operations["export"];
         delete?: never;
@@ -328,11 +347,7 @@ export interface paths {
         };
         /**
          * Get health
-         * @description The health check endpoint enables you to periodically test the health of your Meilisearch instance. Returns a simple status indicating that the server is available.
-         *
-         *     The engine will return `available` status with a `200` status code when the instance is healthy.
-         *     It will return `mustRestart` status with a `500` status code if the instance requires a restart.
-         *     This restart is required after a compaction of the task queue for example.
+         * @description The health check endpoint enables you to periodically test the health of your Meilisearch instance.
          */
         get: operations["get_health"];
         put?: never;
@@ -361,6 +376,8 @@ export interface paths {
          * @description Create a new index with an optional [primary key](https://www.meilisearch.com/docs/learn/getting_started/primary_key).
          *
          *     If no primary key is provided, Meilisearch will [infer one](https://www.meilisearch.com/docs/learn/getting_started/primary_key#meilisearch-guesses-your-primary-key) from the first batch of documents.
+         *
+         *     Retrying is safe: if the index already exists, the task of the second request fails with `index_already_exists`.
          */
         post: operations["create_index"];
         delete?: never;
@@ -395,6 +412,10 @@ export interface paths {
          * @description Update the [primary key](https://www.meilisearch.com/docs/learn/getting_started/primary_key) or uid of an index.
          *
          *     Returns an error if the index does not exist or if it already contains documents ([primary key](https://www.meilisearch.com/docs/learn/getting_started/primary_key) cannot be changed in that case).
+         *
+         *     Returns an error if the API Key doesn't have access to the new provided uid.
+         *
+         *     Retrying with the same primary key gives the same result. After a rename, the task of a second request fails because the index no longer exists under its previous uid.
          */
         patch: operations["update_index"];
         trace?: never;
@@ -413,6 +434,8 @@ export interface paths {
          * @description Trigger a compaction process on the specified index.
          *
          *     Compaction reorganizes the index database to reclaim space and improve read performance.
+         *
+         *     Retrying enqueues another compaction of the index, with the same result.
          */
         post: operations["compact"];
         delete?: never;
@@ -441,14 +464,9 @@ export interface paths {
          * Add or update documents
          * @description Add a list of documents or update them if they already exist.
          *
-         *     If you send an already existing document (same id) the old document will
-         *     be only partially updated according to the fields of the new document.
-         *     Thus, any fields not present in the new document are kept and remained
-         *     unchanged.
+         *     If you send an already existing document (same id) the old document will be only partially updated according to the fields of the new document. Thus, any fields not present in the new document are kept and remained unchanged.
          *
-         *     **Important:** Partial updates apply only to top-level fields. Updating an object attribute
-         *     replaces the entire object, removing any subfields not present in the update. Dot notation
-         *     in an update request creates a new flat attribute rather than updating an existing nested field.
+         *     **Important:** Partial updates apply only to top-level fields. Updating an object attribute replaces the entire object, removing any subfields not present in the update. Dot notation in an update request creates a new flat attribute rather than updating an existing nested field.
          *
          *     If the provided index does not exist, it will be created.
          *
@@ -457,15 +475,15 @@ export interface paths {
          *     **Note:** Use the reserved `_geo` object to add geo coordinates: `{"lat": 48.8566, "lng": 2.3522}`.
          *
          *     To completely overwrite a document, see [add or replace documents route](/docs/reference/api/documents/add-or-replace-documents).
+         *
+         *     Retrying with the same payload enqueues another task that leaves the documents in the same state. To check whether a first request was enqueued, set `customMetadata` and look for it in the tasks returned by `GET /tasks`.
          */
         put: operations["update_documents"];
         /**
          * Add or replace documents
          * @description Add a list of documents or replace them if they already exist.
          *
-         *     If you send an already existing document (same id) the whole existing document will be
-         *     overwritten by the new document. Fields previously in the document not present in the new
-         *     document are removed.
+         *     If you send an already existing document (same id) the whole existing document will be overwritten by the new document. Fields previously in the document not present in the new document are removed.
          *
          *     If the provided index does not exist, it will be created.
          *
@@ -474,6 +492,8 @@ export interface paths {
          *     **Note:** Use the reserved `_geo` object to add geo coordinates: `{"lat": 48.8566, "lng": 2.3522}`.
          *
          *     For a partial update see [add or update documents route](/docs/reference/api/documents/add-or-update-documents).
+         *
+         *     Retrying with the same payload enqueues another task that leaves the documents in the same state. To check whether a first request was enqueued, set `customMetadata` and look for it in the tasks returned by `GET /tasks`.
          */
         post: operations["replace_documents"];
         /**
@@ -498,6 +518,8 @@ export interface paths {
         /**
          * Delete documents by filter
          * @description Delete all documents in the index that match the given filter expression.
+         *
+         *     Retrying with the same body enqueues another task that gives the same result.
          */
         post: operations["delete_documents_by_filter"];
         delete?: never;
@@ -518,6 +540,8 @@ export interface paths {
         /**
          * Delete documents by batch
          * @description Delete multiple documents in one request by providing an array of [primary key](https://www.meilisearch.com/docs/learn/getting_started/primary_key) values.
+         *
+         *     Retrying with the same body enqueues another task that gives the same result.
          */
         post: operations["delete_documents_batch"];
         delete?: never;
@@ -539,7 +563,9 @@ export interface paths {
          * Edit documents by function
          * @description Use a [RHAI function](https://rhai.rs/book/engine/hello-world.html) to edit one or more documents directly in Meilisearch. The function receives each document and returns the modified document.
          *
-         *     This feature is experimental and must be enabled through the experimental route.
+         *     This route requires the `editDocumentsByFunction` experimental feature. See [how to enable experimental features](https://www.meilisearch.com/docs/capabilities/platform/management/experimental_features).
+         *
+         *     Do not retry blindly: a second request applies the function again to the documents it edited. After an uncertain result, check the task with `GET /tasks` first.
          */
         post: operations["edit_documents_by_function"];
         delete?: never;
@@ -559,10 +585,7 @@ export interface paths {
         put?: never;
         /**
          * List documents with POST
-         * @description Retrieve a set of documents with optional filtering, sorting, and pagination. Use the request
-         *     body to specify filters, sort order, and which fields to return.
-         *
-         *     **Note:** Sending an empty payload (`{}`) returns all documents in the index.
+         * @description Retrieve a set of documents with optional filtering, sorting, and pagination. Use the request body to specify filters, sort order, and which fields to return.
          *
          *     **Note:** Documents are not returned following the order of their primary keys.
          */
@@ -608,17 +631,14 @@ export interface paths {
         put?: never;
         /**
          * Search for facet values
-         * @description Search for facet values matching a query within a given facet attribute. Use this to build
-         *     autocomplete or dropdown UIs for facet filters.
+         * @description Search for facet values matching a query within a given facet attribute. Use this to build autocomplete or dropdown UIs for facet filters.
          *
-         *     **Prerequisite:** The `facetName` attribute must be in the index's `filterableAttributes` list.
-         *     Facet search will not work without this configuration.
+         *     **Prerequisite:** The `facetName` attribute must be in the index's `filterableAttributes` list. Facet search will not work without this configuration.
          *
-         *     **Note:** Facet search only considers the first word of `facetQuery`. Searching for `Jane`
-         *     returns `Jane Austen`, but searching for `Austen` does not.
+         *     **Notes:**
          *
-         *     **Note:** Numeric facet values are not searchable. Convert numbers to strings if you need
-         *     to search them as facets.
+         *     - Facet search only considers the first word of `facetQuery`. Searching for `Jane` returns `Jane Austen`, but searching for `Austen` does not.
+         *     - Numeric facet values are not searchable. Convert numbers to strings if you need to search them as facets.
          */
         post: operations["search"];
         delete?: never;
@@ -660,9 +680,10 @@ export interface paths {
          *
          *     > Equivalent to the [search with POST route](/docs/reference/api/search/search-with-post) in the Meilisearch API.
          *
-         *     **Note:** By default this endpoint returns at most 1000 results. Configure `pagination.maxTotalHits` in index settings to change this limit.
+         *     **Notes:**
          *
-         *     **Note:** The GET route only accepts string filter expressions. Use the POST route if you need array-of-array filter syntax.
+         *     - By default this endpoint returns at most 1000 results. Configure `pagination.maxTotalHits` in index settings to change this limit.
+         *     - The GET route only accepts string filter expressions. Use the POST route if you need array-of-array filter syntax.
          */
         get: operations["search_with_url_query"];
         put?: never;
@@ -1412,23 +1433,17 @@ export interface paths {
         };
         /**
          * List API keys
-         * @description Return all API keys configured on the instance. Results are paginated and can be filtered by offset and limit. The key value itself is never returned after creation.
+         * @description Return all API keys configured on the instance. Results are paginated and can be filtered by offset and limit.
          *
-         *     **Note:** Expired keys are included in the response but deleted keys are not.
-         *     Keys are returned in descending order of creation date.
+         *     **Note:** Expired keys are included in the response but deleted keys are not. Keys are returned in descending order of creation date.
          */
         get: operations["list_api_keys"];
         put?: never;
         /**
          * Create API key
-         * @description Create a new API key with the specified name, description, actions, and index scopes. The key value is returned only once at creation time; store it securely.
+         * @description Create a new API key with the specified name, description, actions, and index scopes.
          *
-         *     **Required fields:** `actions`, `indexes`, `expiresAt`.
-         *     **Optional fields:** `name`, `description`, `uid`.
-         *
-         *     Set `expiresAt` to `null` to create a key that never expires.
-         *     Use `"*"` in the `actions` array to grant all permissions (not recommended for production).
-         *     Use `["*"]` in the `indexes` array to grant access to all indexes.
+         *     Without `uid`, Meilisearch generates one, so retrying after an uncertain result creates a second key. Set `uid` to make retries safe: a second request with the same `uid` fails with `api_key_already_exists`.
          */
         post: operations["create_api_key"];
         delete?: never;
@@ -1464,8 +1479,9 @@ export interface paths {
          *
          *     Updates are partial: only the fields you send are changed, and any fields not present in the payload remain unchanged.
          *
-         *     **Note:** Only `name` and `description` can be updated. The fields `actions`, `indexes`,
-         *     `expiresAt`, and `uid` cannot be modified after key creation.
+         *     **Note:** Only `name` and `description` can be updated. The fields `actions`, `indexes`, `expiresAt`, and `uid` cannot be modified after key creation.
+         *
+         *     Retrying with the same body gives the same result.
          */
         patch: operations["patch_api_key"];
         trace?: never;
@@ -1482,6 +1498,10 @@ export interface paths {
         /**
          * Update target of the console logs
          * @description Configure at runtime the level of the console logs written to stderr (e.g. debug, info, warn, error).
+         *
+         *     This route requires the `logsRoute` experimental feature. See [how to enable experimental features](https://www.meilisearch.com/docs/capabilities/platform/management/experimental_features).
+         *
+         *     Retrying with the same body gives the same result.
          */
         post: operations["update_stderr_target"];
         delete?: never;
@@ -1504,11 +1524,15 @@ export interface paths {
          * @description Stream logs over HTTP. The format of the logs depends on the configuration specified in the payload. The logs are sent as multi-part, and the stream never stops, so ensure your client can handle a long-lived connection. To stop receiving logs, call the `DELETE /logs/stream` route.
          *
          *     Only one client can listen at a time. An error is returned if you call this route while it is already in use by another client.
+         *
+         *     This route requires the `logsRoute` experimental feature. See [how to enable experimental features](https://www.meilisearch.com/docs/capabilities/platform/management/experimental_features).
          */
         post: operations["get_logs"];
         /**
          * Stop retrieving logs
          * @description Call this route to make the engine stop sending logs to the client that opened the `POST /logs/stream` connection.
+         *
+         *     This route requires the `logsRoute` experimental feature. See [how to enable experimental features](https://www.meilisearch.com/docs/capabilities/platform/management/experimental_features).
          */
         delete: operations["cancel_logs"];
         options?: never;
@@ -1527,8 +1551,9 @@ export interface paths {
         put?: never;
         /**
          * Model context protocol (MCP)
-         * @description The `/mcp` route exposes an [MCP server](https://www.meilisearch.com/docs/getting_started/integrations/mcp) for
-         *     LLM applications to search Meilisearch.
+         * @description The `/mcp` route exposes an [MCP server](https://www.meilisearch.com/docs/getting_started/integrations/mcp) for LLM applications to search Meilisearch.
+         *
+         *     This route requires the `mcpRoute` experimental feature. See [how to enable experimental features](https://www.meilisearch.com/docs/capabilities/platform/management/experimental_features).
          */
         post: operations["mcp"];
         delete?: never;
@@ -1546,7 +1571,7 @@ export interface paths {
         };
         /**
          * Get Prometheus metrics
-         * @description Return metrics for the engine in Prometheus format. This is an [experimental feature](https://www.meilisearch.com/docs/learn/experimental/overview) and must be enabled before use.
+         * @description Return metrics for the engine in Prometheus format. This route requires the `metrics` experimental feature. See [how to enable experimental features](https://www.meilisearch.com/docs/capabilities/platform/management/experimental_features).
          */
         get: operations["get_metrics"];
         put?: never;
@@ -1568,12 +1593,11 @@ export interface paths {
         put?: never;
         /**
          * Perform a multi-search
-         * @description Run multiple search queries in a single API request.
+         * @description Run multiple search queries in a single API request, and optionally combine their results into a unified response.
          *
-         *     Each query can target a different index, so you can search across several indexes at once and get one combined response.
+         *     Each query can target a different index. Use this for cross-index search scenarios or to reduce network round-trips.
          *
-         *     **Warning:** If Meilisearch encounters an error processing any query in the request, it immediately
-         *     stops and returns an error message for the first error encountered. Partial results are not returned.
+         *     **Warning:** If Meilisearch encounters an error processing any query in the request, it immediately stops and returns an error message for the first error encountered. Partial results are not returned.
          */
         post: operations["multi_search_with_post"];
         delete?: never;
@@ -1592,6 +1616,8 @@ export interface paths {
         /**
          * Get network topology
          * @description Return the list of Meilisearch instances currently known to this node (self and remotes).
+         *
+         *     This route requires the `network` experimental feature. See [how to enable experimental features](https://www.meilisearch.com/docs/capabilities/platform/management/experimental_features).
          */
         get: operations["get_network"];
         put?: never;
@@ -1602,6 +1628,10 @@ export interface paths {
         /**
          * Configure network topology
          * @description Add or remove remote nodes from the network. Changes apply to the current instance’s view of the cluster.
+         *
+         *     This route requires the `network` experimental feature. See [how to enable experimental features](https://www.meilisearch.com/docs/capabilities/platform/management/experimental_features).
+         *
+         *     Without a leader, retrying with the same body gives the same result. With a leader, the request enqueues a network topology change, and a second request fails with `unprocessed_network_task` while that task is enqueued or processing.
          */
         patch: operations["patch_network"];
         trace?: never;
@@ -1620,6 +1650,10 @@ export interface paths {
          * @description Send messages to control the progress of a network topology change task.
          *
          *     The route is mostly used internally when sending a PATCH to the network, but is accessible for manual control as well.
+         *
+         *     This route requires the `network` experimental feature. See [how to enable experimental features](https://www.meilisearch.com/docs/capabilities/platform/management/experimental_features).
+         *
+         *     Sending the same message again does not change the network task further.
          */
         post: operations["post_network_change"];
         delete?: never;
@@ -1639,14 +1673,9 @@ export interface paths {
         put?: never;
         /**
          * Render template
-         * @description Render a template, either fetched from the settings of an index (embedder document template,
-         *     chat document template, indexing or search fragment) or provided inline, by injecting the
-         *     given input (a document from an index, an inline document, or a search query).
+         * @description Render a template, either fetched from the settings of an index (embedder document template, chat document template, indexing or search fragment) or provided inline, by injecting the given input (a document from an index, an inline document, or a search query).
          *
-         *     Returns the template and the rendered result, allowing to preview how Meilisearch renders
-         *     templates without indexing any document.
-         *
-         *     This route is only available when the `renderRoute` [experimental feature](https://www.meilisearch.com/docs/resources/help/experimental_features_overview) is enabled.
+         *     Returns the template and the rendered result, allowing to preview how Meilisearch renders templates without indexing any document.
          */
         post: operations["render_post"];
         delete?: never;
@@ -1667,6 +1696,8 @@ export interface paths {
         /**
          * Create snapshot
          * @description Trigger a snapshot creation process. When complete, a snapshot file is written to the snapshot directory. The directory is created if it does not exist.
+         *
+         *     Retrying is safe: the snapshot file always has the same name, so a new snapshot replaces the previous one. The same applies to snapshots sent to S3.
          */
         post: operations["create_snapshot"];
         delete?: never;
@@ -1709,8 +1740,10 @@ export interface paths {
          * @description Swap the documents, primary key, settings, and task history of two or more indexes.
          *
          *     Indexes are swapped in pairs; a single request can include multiple pairs.
-         *     The operation is atomic: either all swaps succeed or none do. In the task history, every mention of one index uid is replaced by the other and vice versa.
-         *     Enqueued tasks are left unmodified.
+         *
+         *     The operation is atomic: either all swaps succeed or none do. In the task history, every mention of one index uid is replaced by the other and vice versa. Enqueued tasks are left unmodified.
+         *
+         *     Do not retry blindly: a second request swaps the indexes back. After an uncertain result, check the task with `GET /tasks` first. With `rename: true`, the task of a second request fails because the first index no longer exists.
          */
         post: operations["swap_indexes"];
         delete?: never;
@@ -1730,7 +1763,7 @@ export interface paths {
          * List tasks
          * @description The `/tasks` route returns information about [asynchronous operations](https://docs.meilisearch.com/learn/advanced/asynchronous_operations.html) (indexing, document updates, settings changes, and so on).
          *
-         *     Tasks are returned in descending order of uid by default, so the most recently created or updated tasks appear first. Results are paginated and can be filtered using query parameters such as `indexUids`, `statuses`, `types`, and date ranges.
+         *     Tasks are returned in descending order of uid by default, so the most recently created or updated tasks appear first.
          */
         get: operations["get_tasks"];
         put?: never;
@@ -1739,12 +1772,11 @@ export interface paths {
          * Delete tasks
          * @description Permanently delete [tasks](https://docs.meilisearch.com/learn/advanced/asynchronous_operations.html) matching the given filters. You must provide at least one filter (e.g. `uids`, `indexUids`, `statuses`) to specify which tasks to delete.
          *
-         *     **Note:** Only finished tasks (`succeeded`, `failed`, or `canceled`) can be deleted.
-         *     You cannot delete `enqueued` or `processing` tasks.
+         *     **Notes:**
          *
-         *     **Note:** Task deletion is atomic — either all matched tasks are deleted or none are.
-         *
-         *     **Note:** Each filter parameter accepts `*` to match all values (e.g., `statuses=*`).
+         *     - Only finished tasks (`succeeded`, `failed`, or `canceled`) can be deleted. You cannot delete `enqueued` or `processing` tasks.
+         *     - Task deletion is atomic: either all matched tasks are deleted or none are.
+         *     - Each filter parameter accepts `*` to match all values (e.g., `statuses=*`).
          */
         delete: operations["delete_tasks"];
         options?: never;
@@ -1765,12 +1797,14 @@ export interface paths {
          * Cancel tasks
          * @description Cancel enqueued and/or processing [tasks](https://www.meilisearch.com/docs/learn/async/asynchronous_operations). You must provide at least one filter (e.g. `uids`, `indexUids`, `statuses`) to specify which tasks to cancel.
          *
-         *     **Note:** Task cancellation is atomic — either all matched tasks are canceled or none are.
+         *     **Notes:**
          *
-         *     **Note:** Each filter parameter accepts `*` to match all values (e.g., `statuses=*`).
+         *     - Task cancellation is atomic: either all matched tasks are canceled or none are.
+         *     - Each filter parameter accepts `*` to match all values (e.g., `statuses=*`).
          *
-         *     **Tip:** You can cancel `taskCancelation` type tasks as long as they are `enqueued` or `processing`,
-         *     because cancellation tasks are processed in reverse order of enqueueing.
+         *     **Tip:** You can cancel `taskCancelation` type tasks as long as they are `enqueued` or `processing`, because cancellation tasks are processed in reverse order of enqueueing.
+         *
+         *     Retrying enqueues another cancellation task, and its filters are evaluated again: it can also cancel tasks enqueued since the first request. To cancel exactly the same tasks, filter by `uids`.
          */
         post: operations["cancel_tasks"];
         delete?: never;
@@ -1790,9 +1824,11 @@ export interface paths {
         put?: never;
         /**
          * Compact task queue
-         * @description Trigger a compaction process on the task queue database and return its size before and
-         *     after compaction. A successful compaction requires restarting the instance before it can
-         *     safely resume normal writes.
+         * @description Trigger a compaction process on the task queue database and return its size before and after compaction. A successful compaction requires restarting the instance before it can safely resume normal writes.
+         *
+         *     This route requires the `taskQueueCompactionRoute` experimental feature. See [how to enable experimental features](https://www.meilisearch.com/docs/capabilities/platform/management/experimental_features).
+         *
+         *     Do not retry: after a successful compaction, the task queue stays locked until the instance restarts, so a second request does not complete. `GET /health` answers `mustRestart` in that state.
          */
         post: operations["compact_task_queue"];
         delete?: never;
@@ -1813,6 +1849,8 @@ export interface paths {
          * @description The `/tasks/stream` route returns information about [asynchronous operations](https://docs.meilisearch.com/learn/advanced/asynchronous_operations.html) (indexing, document updates, settings changes, and so on).
          *
          *     Tasks are sent throught an SSE stream any time their status changes, i.e., enqueued, processing, succeeded, failed.
+         *
+         *     This route requires the `tasksStreamingRoute` experimental feature. See [how to enable experimental features](https://www.meilisearch.com/docs/capabilities/platform/management/experimental_features).
          */
         get: operations["get_tasks_stream"];
         put?: never;
@@ -1852,8 +1890,9 @@ export interface paths {
         };
         /**
          * Get task's document payload
-         * @description Retrieve the document payload that was sent with this [task](https://www.meilisearch.com/docs/learn/async/asynchronous_operations).
-         *     Only available for document-related tasks that are enqueued or processing.
+         * @description Retrieve the document payload that was sent with this [task](https://www.meilisearch.com/docs/learn/async/asynchronous_operations). Only available for document-related tasks that are enqueued or processing.
+         *
+         *     This route requires the `getTaskDocumentsRoute` experimental feature. See [how to enable experimental features](https://www.meilisearch.com/docs/capabilities/platform/management/experimental_features).
          */
         get: operations["get_task_documents_file"];
         put?: never;
@@ -1900,6 +1939,8 @@ export interface paths {
         /**
          * Create webhook
          * @description Register a new webhook to receive task completion notifications. You can optionally set custom headers (e.g. for authentication) and configure the callback URL.
+         *
+         *     Do not retry blindly: every request creates a webhook with a new `uuid`, so a second request registers the callback URL twice. After an uncertain result, list webhooks with `GET /webhooks`.
          */
         post: operations["post_webhook"];
         delete?: never;
@@ -1932,6 +1973,8 @@ export interface paths {
         /**
          * Update webhook
          * @description Update the URL or headers of an existing webhook identified by its UUID.
+         *
+         *     Retrying with the same body gives the same result.
          */
         patch: operations["patch_webhook"];
         trace?: never;
@@ -1942,7 +1985,6 @@ export interface components {
     schemas: {
         /** @enum {string} */
         Action: "*" | "search" | "documents.*" | "documents.add" | "documents.get" | "documents.delete" | "indexes.*" | "indexes.create" | "indexes.get" | "indexes.update" | "indexes.delete" | "indexes.swap" | "tasks.*" | "tasks.cancel" | "tasks.delete" | "tasks.get" | "settings.*" | "settings.get" | "settings.update" | "stats.*" | "stats.get" | "metrics.*" | "metrics.get" | "dumps.*" | "dumps.create" | "snapshots.*" | "snapshots.create" | "version" | "keys.create" | "keys.get" | "keys.update" | "keys.delete" | "experimental.get" | "experimental.update" | "export" | "network.get" | "network.update" | "chatCompletions" | "chats.*" | "chats.get" | "chats.delete" | "chatsSettings.*" | "chatsSettings.get" | "chatsSettings.update" | "*.get" | "webhooks.get" | "webhooks.update" | "webhooks.delete" | "webhooks.create" | "webhooks.*" | "indexes.compact" | "fields.post" | "tasks.compact" | "dynamicSearchRules.get" | "dynamicSearchRules.create" | "dynamicSearchRules.update" | "dynamicSearchRules.delete" | "dynamicSearchRules.*";
-        /** @description Response containing a paginated list of batches */
         AllBatches: {
             /** @description Array of batch objects */
             results: components["schemas"]["BatchView"][];
@@ -1967,7 +2009,6 @@ export interface components {
              */
             next?: number | null;
         };
-        /** @description Response containing a paginated list of tasks */
         AllTasks: {
             /** @description Array of task objects matching the query */
             results: components["schemas"]["TaskView"][];
@@ -1993,7 +2034,9 @@ export interface components {
             next?: number | null;
         };
         /**
-         * @description A collection of patterns used to match attribute names. Patterns can include wildcards (`*`) for flexible matching. For example, `title` matches exactly, `overview_*` matches any attribute starting with `overview_`, and `*_date` matches any attribute ending with `_date`.
+         * @description A collection of patterns used to match attribute names. Patterns can include wildcards (`*`) for flexible matching.
+         *
+         *     For example, `title` matches exactly, `overview_*` matches any attribute starting with `overview_`, and `*_date` matches any attribute ending with `_date`.
          * @example ["*", "title", "description_*", "*_date", "*content*"]
          */
         AttributePatterns: string[];
@@ -2029,113 +2072,74 @@ export interface components {
         /**
          * @description Provides comprehensive statistics about a batch's execution.
          *
-         *     Includes task counts, status breakdowns, and AI embedder usage. This
-         *     information is useful for monitoring system performance and understanding
-         *     batch composition.
+         *     Includes task counts, status breakdowns, and AI embedder usage. This information is useful for monitoring system performance and understanding batch composition.
          */
         BatchStatsView: components["schemas"]["BatchStats"] & {
-            /**
-             * @description Statistics about AI embedder API requests made during batch processing.
-             *     Includes total requests, successful/failed counts, and response times.
-             *     Only present when the batch involved vector embedding operations.
-             */
+            /** @description Statistics about AI embedder API requests made during batch processing. Includes total requests, successful/failed counts, and response times. Only present when the batch involved vector embedding operations. */
             embedderRequests?: components["schemas"]["EmbedderStatsView"];
         };
-        /** @description Represents a batch of tasks that were processed together. */
         BatchView: {
-            /**
-             * @description The unique sequential identifier assigned to this batch. Batch UIDs
-             *     are assigned in order of creation and can be used to retrieve specific
-             *     batch information or correlate tasks that were processed together.
-             */
+            /** @description The unique sequential identifier assigned to this batch. Batch UIDs are assigned in order of creation and can be used to retrieve specific batch information or correlate tasks that were processed together. */
             uid: components["schemas"]["u32"];
             progress?: null | components["schemas"]["ProgressView"];
             /**
-             * @description Aggregated details from all tasks in this batch. For example, if the
-             *     batch contains multiple document addition tasks, this will show the
-             *     total number of documents received and indexed across all tasks.
+             * @description Aggregated details from all tasks in this batch.
+             *
+             *     For example, if the batch contains multiple document addition tasks, this will show the total number of documents received and indexed across all tasks.
              */
             details: Record<string, never>;
-            /**
-             * @description Statistical information about the batch, including the number of tasks
-             *     by status, the types of tasks included, and the indexes affected.
-             *     Useful for understanding the composition and outcome of the batch.
-             */
+            /** @description Statistical information about the batch, including the number of tasks by status, the types of tasks included, and the indexes affected. Useful for understanding the composition and outcome of the batch. */
             stats: components["schemas"]["BatchStatsView"];
-            /**
-             * @description The total time spent processing this batch, formatted as an ISO-8601
-             *     duration (e.g., `PT2.5S` for 2.5 seconds). This is `null` for batches
-             *     that haven't finished processing yet.
-             */
+            /** @description The total time spent processing this batch, formatted as an ISO-8601 duration (e.g., `PT2.5S` for 2.5 seconds). This is `null` for batches that haven't finished processing yet. */
             duration?: string | null;
             /**
              * Format: date-time
-             * @description The timestamp when Meilisearch began processing this batch, formatted
-             *     as an RFC 3339 date-time string. All batches have a start time as it's
-             *     set when processing begins.
+             * @description The timestamp when Meilisearch began processing this batch, formatted as an RFC 3339 date-time string. All batches have a start time as it's set when processing begins.
              */
             startedAt?: string;
             /**
              * Format: date-time
-             * @description The timestamp when this batch finished processing, formatted as an
-             *     RFC 3339 date-time string. This is `null` for batches that are still
-             *     being processed.
+             * @description The timestamp when this batch finished processing, formatted as an RFC 3339 date-time string. This is `null` for batches that are still being processed.
              */
             finishedAt?: string | null;
-            /**
-             * @description Explains why the batch was finalized and stopped accepting more tasks.
-             *     Common reasons include reaching the maximum batch size, encountering
-             *     incompatible tasks, or processing being explicitly triggered.
-             */
+            /** @description Explains why the batch was finalized and stopped accepting more tasks. Common reasons include reaching the maximum batch size, encountering incompatible tasks, or processing being explicitly triggered. */
             batchStrategy?: string;
         };
-        /**
-         * @description Request body for browsing and retrieving documents from an index. Use
-         *     this to fetch documents with optional filtering, sorting, and pagination.
-         *     This is useful for displaying document lists, exporting data, or
-         *     inspecting index contents.
-         */
+        /** @description Request body for browsing and retrieving documents from an index. Use this to fetch documents with optional filtering, sorting, and pagination. This is useful for displaying document lists, exporting data, or inspecting index contents. */
         BrowseQuery: {
             /**
-             * @description Number of documents to skip in the response. Use together with `limit`
-             *     for pagination through large document sets. For example, to get
-             *     documents 151-170, set `offset=150` and `limit=20`. Defaults to `0`.
+             * @description Number of documents to skip in the response. Use together with `limit` for pagination through large document sets.
+             *
+             *     For example, to get documents 151-170, set `offset=150` and `limit=20`.
              * @default 0
              * @example 150
              */
             offset: number;
             /**
-             * @description Maximum number of documents to return in a single response. Use
-             *     together with `offset` for pagination. Higher values return more
-             *     results but may increase response time and memory usage. Defaults to
-             *     `20`.
+             * @description Maximum number of documents to return in a single response. Use together with `offset` for pagination. Higher values return more results but may increase response time and memory usage.
              * @default 20
              * @example 1
              */
             limit: number;
             /**
-             * @description Array of document attributes to include in the response. If not
-             *     specified, all attributes listed in the `displayedAttributes` setting
-             *     are returned. Use this to reduce response size by only requesting the
-             *     fields you need. Example: `["title", "description", "price"]`.
+             * @description Array of document attributes to include in the response. If not specified, all attributes listed in the `displayedAttributes` setting are returned. Use this to reduce response size by only requesting the fields you need.
+             *
+             *     Example: `["title", "description", "price"]`.
              * @example [
              *       "title, description"
              *     ]
              */
             fields?: string[] | null;
             /**
-             * @description When `true`, includes the vector embeddings in the response for
-             *     documents that have them. This is useful when you need to inspect or
-             *     export vector data. Note that this can significantly increase response
-             *     size. Defaults to `false`.
+             * @description When `true`, includes the vector embeddings in the response for documents that have them. This is useful when you need to inspect or export vector data.
+             *
+             *     Note that this can significantly increase response size.
+             * @default false
              * @example true
              */
-            retrieveVectors?: boolean;
+            retrieveVectors: boolean;
             /**
-             * @description Array of specific document IDs to retrieve. Only documents with
-             *     matching [primary key](https://www.meilisearch.com/docs/learn/getting_started/primary_key) values will be returned. If not specified, all
-             *     documents matching other criteria are returned. This is useful for
-             *     fetching specific known documents.
+             * @description Array of specific document IDs to retrieve. Only documents with matching [primary key](https://www.meilisearch.com/docs/learn/getting_started/primary_key) values will be returned. If not specified, all documents matching other criteria are returned. This is useful for fetching specific known documents.
              * @example [
              *       "cody",
              *       "finn",
@@ -2145,18 +2149,19 @@ export interface components {
              */
             ids?: string[] | null;
             /**
-             * @description Filter expression to select which documents to return. Attributes must be added to the
-             *     `filterableAttributes` index setting before they can be used in filters. Accepts a string
-             *     or an array of arrays of strings for AND/OR combinations.
+             * @description Filter expression to select which documents to return. Attributes must be added to the `filterableAttributes` index setting before they can be used in filters. Accepts a string or an array of arrays of strings for AND/OR combinations.
+             *
              *     Example string: `"genres = action AND rating > 4"`.
+             *
              *     Example array: `[["genres = action", "genres = comedy"], "rating > 4"]` (inner array = OR, outer = AND).
+             *
+             *     Some filters require an experimental feature: `CONTAINS` requires `containsFilter`, filters on a foreign index require `foreignKeys`, `_shard` requires `network`, and `_vectors` requires `multimodal`. See [how to enable experimental features](https://www.meilisearch.com/docs/capabilities/platform/management/experimental_features).
              */
             filter?: unknown;
             /**
-             * @description Array of attributes to sort the documents by. Each entry should be in
-             *     the format `attribute:direction` where direction is either `asc`
-             *     (ascending) or `desc` (descending). Example: `["price:asc",
-             *     "rating:desc"]` sorts by price ascending, then by rating descending.
+             * @description Array of attributes to sort the documents by. Each entry should be in the format `attribute:direction` where direction is either `asc` (ascending) or `desc` (descending).
+             *
+             *     Example: `["price:asc", "rating:desc"]` sorts by price ascending, then by rating descending.
              * @example [
              *       "title:asc",
              *       "rating:desc"
@@ -2164,7 +2169,9 @@ export interface components {
              */
             sort?: string[] | null;
             /**
-             * @description When `true`, runs the query on the whole network (all shards covered exactly once).
+             * @description Requires the `network` experimental feature. See [how to enable experimental features](https://www.meilisearch.com/docs/capabilities/platform/management/experimental_features).
+             *
+             *     When `true`, runs the query on the whole network (all shards covered exactly once).
              *
              *     When `false`, the query runs locally.
              *
@@ -2172,12 +2179,6 @@ export interface components {
              *
              *     - If the instance has sharding enabled (has a leader), defaults to `true`.
              *     - Otherwise defaults to `false`.
-             *
-             *     It also requires the `network` [experimental feature](http://localhost:3000/reference/api/experimental-features/configure-experimental-features).
-             *
-             *     Values: `true` = use the whole network; `false` = local, default = see above.
-             *
-             *     When using the network, the index must exist with compatible settings on all remotes.
              */
             useNetwork?: boolean | null;
         };
@@ -2251,8 +2252,7 @@ export interface components {
          *
          *     Most models are capable of generating text, which is the default: `["text"]`
          *
-         *     The `gpt-4o-audio-preview` model can also be used to [generate
-         *     audio](https://platform.openai.com/docs/guides/audio). To request that this model generate both text and audio responses, you can use: `["text", "audio"]`
+         *     The `gpt-4o-audio-preview` model can also be used to [generate audio](https://platform.openai.com/docs/guides/audio). To request that this model generate both text and audio responses, you can use: `["text", "audio"]`
          * @enum {string}
          */
         ChatCompletionModalities: "text" | "audio";
@@ -2445,11 +2445,7 @@ export interface components {
             function: components["schemas"]["FunctionObject"];
         };
         /**
-         * @description Controls which (if any) tool is called by the model.
-         *     `none` means the model will not call any tool and instead generates a message.
-         *     `auto` means the model can pick between generating a message or calling one or more tools.
-         *     `required` means the model must call one or more tools.
-         *     Specifying a particular tool via `{"type": "function", "function": {"name": "my_function"}}` forces the model to call that tool.
+         * @description Controls which (if any) tool is called by the model. `none` means the model will not call any tool and instead generates a message. `auto` means the model can pick between generating a message or calling one or more tools. `required` means the model must call one or more tools. Specifying a particular tool via `{"type": "function", "function": {"name": "my_function"}}` forces the model to call that tool.
          *
          *     `none` is the default when no tools are present. `auto` is the default if tools are present.present.
          */
@@ -2597,11 +2593,7 @@ export interface components {
             reasoning_tokens?: number | null;
             /**
              * Format: u-int32
-             * @description When using Predicted Outputs, the number of tokens in the
-             *     prediction that did not appear in the completion. However, like
-             *     reasoning tokens, these tokens are still counted in the total
-             *     completion tokens for purposes of billing, output, and context
-             *     window limits.
+             * @description When using Predicted Outputs, the number of tokens in the prediction that did not appear in the completion. However, like reasoning tokens, these tokens are still counted in the total completion tokens for purposes of billing, output, and context window limits.
              */
             rejected_prediction_tokens?: number | null;
         };
@@ -2659,7 +2651,7 @@ export interface components {
         CreateApiKey: {
             /**
              * @description A description for the key. `null` if empty.
-             * @example null
+             * @example Use it to search from the frontend
              */
             description?: string | null;
             /**
@@ -2673,27 +2665,16 @@ export interface components {
              */
             uid?: string | null;
             /**
-             * @description A list of actions permitted for the key. `["*"]` for all actions. The
-             *     `*` character can be used as a wildcard when located at the last
-             *     position. e.g. `documents.*` to authorize access on all documents
-             *     endpoints.
+             * @description A list of actions permitted for the key. `["*"]` for all actions, which is not recommended for production. The `*` character can be used as a wildcard when located at the last position. e.g. `documents.*` to authorize access on all documents endpoints.
              *
-             *     Valid actions include: `search`, `documents.add`,
-             *     `documents.get`, `documents.delete`, `indexes.create`, `indexes.get`,
-             *     `indexes.update`, `indexes.delete`, `indexes.swap`, `tasks.get`,
-             *     `tasks.cancel`, `tasks.delete`, `settings.get`, `settings.update`,
-             *     `stats.get`, `dumps.create`, `snapshots.create`, `version`, `keys.get`,
-             *     `keys.create`, `keys.update`, `keys.delete`. Use `*` to grant all actions.
+             *     Valid actions include: `search`, `documents.add`, `documents.get`, `documents.delete`, `indexes.create`, `indexes.get`, `indexes.update`, `indexes.delete`, `indexes.swap`, `tasks.get`, `tasks.cancel`, `tasks.delete`, `settings.get`, `settings.update`, `stats.get`, `dumps.create`, `snapshots.create`, `version`, `keys.get`, `keys.create`, `keys.update`, `keys.delete`. Use `*` to grant all actions.
              * @example [
              *       "documents.add"
              *     ]
              */
             actions: components["schemas"]["Action"][];
             /**
-             * @description A list of accessible indexes permitted for the key. `["*"]` for all
-             *     indexes. The `*` character can be used as a wildcard when located at
-             *     the last position. e.g. `products_*` to allow access to all indexes
-             *     whose names start with `products_`.
+             * @description A list of accessible indexes permitted for the key. `["*"]` for all indexes. The `*` character can be used as a wildcard when located at the last position. e.g. `products_*` to allow access to all indexes whose names start with `products_`.
              * @example [
              *       "products"
              *     ]
@@ -2701,9 +2682,7 @@ export interface components {
             indexes: string[];
             /**
              * Format: date-time
-             * @description Represent the expiration date and time as RFC 3339 format. `null`
-             *     equals to no expiration time. Set to `null` to create a key that never
-             *     expires. Once a key is past its expiry date, using it returns an error.
+             * @description Represent the expiration date and time as RFC 3339 format. `null` equals to no expiration time. Set to `null` to create a key that never expires. Once a key is past its expiry date, using it returns an error.
              */
             expiresAt: string | null;
         };
@@ -2711,10 +2690,7 @@ export interface components {
         CreateChatCompletionRequest: {
             /** @description A list of messages comprising the conversation so far. Depending on the [model](https://platform.openai.com/docs/models) you use, different message types (modalities) are supported, like [text](https://platform.openai.com/docs/guides/text-generation), [images](https://platform.openai.com/docs/guides/vision), and [audio](https://platform.openai.com/docs/guides/audio). */
             messages: components["schemas"]["ChatCompletionRequestMessage"][];
-            /**
-             * @description ID of the model to use.
-             *     See the [model endpoint compatibility](https://platform.openai.com/docs/models#model-endpoint-compatibility) table for details on which models work with the Chat API.
-             */
+            /** @description ID of the model to use. See the [model endpoint compatibility](https://platform.openai.com/docs/models#model-endpoint-compatibility) table for details on which models work with the Chat API. */
             model: string;
             /**
              * @description Whether or not to store the output of this chat completion request
@@ -2733,10 +2709,7 @@ export interface components {
             /**
              * @description Modify the likelihood of specified tokens appearing in the completion.
              *
-             *     Accepts a json object that maps tokens (specified by their token ID in the tokenizer) to an associated bias value from -100 to 100.
-             *     Mathematically, the bias is added to the logits generated by the model prior to sampling.
-             *     The exact effect will vary per model, but values between -1 and 1 should decrease or increase likelihood of selection;
-             *     values like -100 or 100 should result in a ban or exclusive selection of the relevant token.
+             *     Accepts a json object that maps tokens (specified by their token ID in the tokenizer) to an associated bias value from -100 to 100. Mathematically, the bias is added to the logits generated by the model prior to sampling. The exact effect will vary per model, but values between -1 and 1 should decrease or increase likelihood of selection; values like -100 or 100 should result in a ban or exclusive selection of the relevant token.
              */
             logit_bias?: {
                 [key: string]: unknown;
@@ -2753,9 +2726,7 @@ export interface components {
              * @deprecated
              * @description The maximum number of [tokens](https://platform.openai.com/tokenizer) that can be generated in the chat completion.
              *
-             *     This value can be used to control [costs](https://openai.com/api/pricing/) for text generated via API.
-             *     This value is now deprecated in favor of `max_completion_tokens`, and is
-             *     not compatible with [o1 series models](https://platform.openai.com/docs/guides/reasoning).
+             *     This value can be used to control [costs](https://openai.com/api/pricing/) for text generated via API. This value is now deprecated in favor of `max_completion_tokens`, and is not compatible with [o1 series models](https://platform.openai.com/docs/guides/reasoning).
              */
             max_tokens?: number | null;
             /**
@@ -2780,42 +2751,29 @@ export interface components {
             response_format?: null | components["schemas"]["ResponseFormat"];
             /**
              * Format: int64
-             * @description This feature is in Beta.
-             *     If specified, our system will make a best effort to sample deterministically, such that repeated requests
-             *     with the same `seed` and parameters should return the same result.
-             *     Determinism is not guaranteed, and you should refer to the `system_fingerprint` response parameter to monitor changes in the backend.
+             * @description This feature is in Beta. If specified, our system will make a best effort to sample deterministically, such that repeated requests with the same `seed` and parameters should return the same result. Determinism is not guaranteed, and you should refer to the `system_fingerprint` response parameter to monitor changes in the backend.
              */
             seed?: number | null;
             service_tier?: null | components["schemas"]["ServiceTier"];
             stop?: null | components["schemas"]["Stop"];
-            /**
-             * @description If set, partial message deltas will be sent, like in ChatGPT.
-             *     Tokens will be sent as data-only [server-sent events](https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events#Event_stream_format)
-             *     as they become available, with the stream terminated by a `data: [DONE]` message. [Example Python code](https://cookbook.openai.com/examples/how_to_stream_completions).
-             */
+            /** @description If set, partial message deltas will be sent, like in ChatGPT. Tokens will be sent as data-only [server-sent events](https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events#Event_stream_format) as they become available, with the stream terminated by a `data: [DONE]` message. [Example Python code](https://cookbook.openai.com/examples/how_to_stream_completions). */
             stream?: boolean | null;
             stream_options?: null | components["schemas"]["ChatCompletionStreamOptions"];
             /**
              * Format: float
-             * @description What sampling temperature to use, between 0 and 2. Higher values like 0.8 will make the output more random,
-             *     while lower values like 0.2 will make it more focused and deterministic.
+             * @description What sampling temperature to use, between 0 and 2. Higher values like 0.8 will make the output more random, while lower values like 0.2 will make it more focused and deterministic.
              *
              *     We generally recommend altering this or `top_p` but not both.
              */
             temperature?: number | null;
             /**
              * Format: float
-             * @description An alternative to sampling with temperature, called nucleus sampling,
-             *     where the model considers the results of the tokens with top_p probability mass.
-             *     So 0.1 means only the tokens comprising the top 10% probability mass are considered.
+             * @description An alternative to sampling with temperature, called nucleus sampling, where the model considers the results of the tokens with top_p probability mass. So 0.1 means only the tokens comprising the top 10% probability mass are considered.
              *
              *      We generally recommend altering this or `temperature` but not both.
              */
             top_p?: number | null;
-            /**
-             * @description A list of tools the model may call. Currently, only functions are supported as a tool.
-             *     Use this to provide a list of functions the model may generate JSON inputs for. A max of 128 functions are supported.
-             */
+            /** @description A list of tools the model may call. Currently, only functions are supported as a tool. Use this to provide a list of functions the model may generate JSON inputs for. A max of 128 functions are supported. */
             tools?: components["schemas"]["ChatCompletionTool"][] | null;
             tool_choice?: null | components["schemas"]["ChatCompletionToolChoiceOption"];
             /** @description Whether to enable [parallel function calling](https://platform.openai.com/docs/guides/function-calling/parallel-function-calling) during tool use. */
@@ -2874,174 +2832,88 @@ export interface components {
         /**
          * @description Contains type-specific details about a task's execution.
          *
-         *     The fields present depend on the task type. For example, document addition
-         *     tasks will have `receivedDocuments` and `indexedDocuments`, while settings
-         *     update tasks will have the applied settings.
+         *     The fields present depend on the task type.
+         *
+         *     For example, document addition tasks will have `receivedDocuments` and `indexedDocuments`, while settings update tasks will have the applied settings.
          */
         DetailsView: (null | components["schemas"]["Settings_Unchecked"]) & {
             /**
              * Format: u-int64
-             * @description The number of documents that were sent in the request payload for a
-             *     `documentAdditionOrUpdate` task. This count is determined before any
-             *     processing occurs.
+             * @description The number of documents that were sent in the request payload for a `documentAdditionOrUpdate` task. This count is determined before any processing occurs.
              */
             receivedDocuments?: number | null;
             /**
              * Format: u-int64
-             * @description The number of documents that were successfully indexed after
-             *     processing a `documentAdditionOrUpdate` task. This may differ from
-             *     `receivedDocuments` if some documents were invalid or duplicates.
-             *     The inner `null` indicates the task is still processing.
+             * @description The number of documents that were successfully indexed after processing a `documentAdditionOrUpdate` task. This may differ from `receivedDocuments` if some documents were invalid or duplicates. The inner `null` indicates the task is still processing.
              */
             indexedDocuments?: number | null;
             /**
              * Format: u-int64
-             * @description The number of documents that were modified by an `documentEdition`
-             *     task using a RHAI function. The inner `null` indicates the task is
-             *     still processing.
+             * @description The number of documents that were modified by an `documentEdition` task using a RHAI function. The inner `null` indicates the task is still processing.
              */
             editedDocuments?: number | null;
-            /**
-             * @description The primary key attribute set for the index. For `indexCreation`
-             *     tasks, this is the primary key that was specified. For `indexUpdate`
-             *     tasks, this shows the new primary key if it was changed. The inner
-             *     `null` means no primary key was specified and Meilisearch will infer
-             *     it from documents.
-             */
+            /** @description The primary key attribute set for the index. For `indexCreation` tasks, this is the primary key that was specified. For `indexUpdate` tasks, this shows the new primary key if it was changed. The inner `null` means no primary key was specified and Meilisearch will infer it from documents. */
             primaryKey?: string | null;
-            /**
-             * @description The number of document IDs that were provided in a `documentDeletion`
-             *     request. This is the count before processing - the actual number
-             *     deleted may be lower if some IDs didn't exist.
-             */
+            /** @description The number of document IDs that were provided in a `documentDeletion` request. This is the count before processing - the actual number deleted may be lower if some IDs didn't exist. */
             providedIds?: number | null;
             /**
              * Format: u-int64
-             * @description The number of documents that were actually removed from the index for
-             *     `documentDeletion`, `documentDeletionByFilter`, or `indexDeletion`
-             *     tasks. The inner `null` indicates the task is still processing.
+             * @description The number of documents that were actually removed from the index for `documentDeletion`, `documentDeletionByFilter`, or `indexDeletion` tasks. The inner `null` indicates the task is still processing.
              */
             deletedDocuments?: number | null;
             /**
              * Format: u-int64
-             * @description The number of tasks that matched the filter criteria for a
-             *     `taskCancelation` or `taskDeletion` request. This is determined when
-             *     the request is received, before any cancellation or deletion occurs.
+             * @description The number of tasks that matched the filter criteria for a `taskCancelation` or `taskDeletion` request. This is determined when the request is received, before any cancellation or deletion occurs.
              */
             matchedTasks?: number | null;
             /**
              * Format: u-int64
-             * @description The number of tasks that were successfully canceled by a
-             *     `taskCancelation` task. This may be less than `matchedTasks` if some
-             *     tasks completed before they could be canceled. The inner `null`
-             *     indicates the task is still processing.
+             * @description The number of tasks that were successfully canceled by a `taskCancelation` task. This may be less than `matchedTasks` if some tasks completed before they could be canceled. The inner `null` indicates the task is still processing.
              */
             canceledTasks?: number | null;
             /**
              * Format: u-int64
-             * @description The number of tasks that were successfully deleted by a `taskDeletion`
-             *     task. The inner `null` indicates the task is still processing.
+             * @description The number of tasks that were successfully deleted by a `taskDeletion` task. The inner `null` indicates the task is still processing.
              */
             deletedTasks?: number | null;
-            /**
-             * @description The original filter query string that was used to select tasks for a
-             *     `taskCancelation` or `taskDeletion` operation. Useful for
-             *     understanding which tasks were targeted.
-             */
+            /** @description The original filter query string that was used to select tasks for a `taskCancelation` or `taskDeletion` operation. Useful for understanding which tasks were targeted. */
             originalFilter?: string | null;
-            /**
-             * @description The unique identifier assigned to the dump file created by a
-             *     `dumpCreation` task. Use this UID to locate the dump file in the
-             *     dumps directory. The inner `null` indicates the task is still
-             *     processing or failed before generating a UID.
-             */
+            /** @description The unique identifier assigned to the dump file created by a `dumpCreation` task. Use this UID to locate the dump file in the dumps directory. The inner `null` indicates the task is still processing or failed before generating a UID. */
             dumpUid?: string | null;
-            /**
-             * @description The context object that was provided to the RHAI function for a
-             *     `documentEdition` task. This object contains data that the function
-             *     can access during document processing.
-             */
+            /** @description The context object that was provided to the RHAI function for a `documentEdition` task. This object contains data that the function can access during document processing. */
             context?: Record<string, never> | null;
-            /**
-             * @description The RHAI function code that was executed for a `documentEdition`
-             *     task. This function is applied to each document matching the filter.
-             */
+            /** @description The RHAI function code that was executed for a `documentEdition` task. This function is applied to each document matching the filter. */
             function?: string | null;
-            /**
-             * @description The list of index swap operations that were performed by an
-             *     `indexSwap` task. Each swap specifies two indexes that exchanged
-             *     their contents.
-             */
+            /** @description The list of index swap operations that were performed by an `indexSwap` task. Each swap specifies two indexes that exchanged their contents. */
             swaps?: components["schemas"]["IndexSwap"][] | null;
-            /**
-             * @description The Meilisearch version before a database upgrade was performed.
-             *     Formatted as `vX.Y.Z`.
-             */
+            /** @description The Meilisearch version before a database upgrade was performed. Formatted as `vX.Y.Z`. */
             upgradeFrom?: string | null;
-            /**
-             * @description The Meilisearch version after a database upgrade was completed.
-             *     Formatted as `vX.Y.Z`.
-             */
+            /** @description The Meilisearch version after a database upgrade was completed. Formatted as `vX.Y.Z`. */
             upgradeTo?: string | null;
-            /**
-             * @description The destination URL where data is being exported for an `export`
-             *     task. This is the endpoint that receives the exported index data.
-             */
+            /** @description The destination URL where data is being exported for an `export` task. This is the endpoint that receives the exported index data. */
             url?: string | null;
-            /**
-             * @description The API key used for authentication when exporting data to a remote
-             *     Meilisearch instance. This value is partially masked for security.
-             */
+            /** @description The API key used for authentication when exporting data to a remote Meilisearch instance. This value is partially masked for security. */
             apiKey?: string | null;
-            /**
-             * @description The maximum payload size configured for an `export` task, formatted
-             *     as a human-readable string (e.g., `100 MB`). This limits the size of
-             *     each batch of documents sent during export.
-             */
+            /** @description The maximum payload size configured for an `export` task, formatted as a human-readable string (e.g., `100 MB`). This limits the size of each batch of documents sent during export. */
             payloadSize?: string | null;
-            /**
-             * @description A map of index patterns to their export settings for an `export`
-             *     task. The keys are index patterns (which may include wildcards) and
-             *     the values contain the specific export configuration for matching
-             *     indexes.
-             */
+            /** @description A map of index patterns to their export settings for an `export` task. The keys are index patterns (which may include wildcards) and the values contain the specific export configuration for matching indexes. */
             indexes?: {
                 [key: string]: components["schemas"]["DetailsExportIndexSettings"];
             } | null;
-            /**
-             * @description The original unique identifier of the index before an `indexRename`
-             *     operation. This is the name the index had before it was renamed.
-             */
+            /** @description The original unique identifier of the index before an `indexRename` operation. This is the name the index had before it was renamed. */
             oldIndexUid?: string | null;
-            /**
-             * @description The new unique identifier assigned to the index after an `indexRename`
-             *     operation. This is the name the index has after being renamed.
-             */
+            /** @description The new unique identifier assigned to the index after an `indexRename` operation. This is the name the index has after being renamed. */
             newIndexUid?: string | null;
-            /**
-             * @description The size of the index before an `indexCompaction` task was performed,
-             *     formatted as a human-readable string (e.g., `1.5 GB`). Compare with
-             *     `postCompactionSize` to see how much space was reclaimed.
-             */
+            /** @description The size of the index before an `indexCompaction` task was performed, formatted as a human-readable string (e.g., `1.5 GB`). Compare with `postCompactionSize` to see how much space was reclaimed. */
             preCompactionSize?: string | null;
-            /**
-             * @description The size of the index after an `indexCompaction` task completed,
-             *     formatted as a human-readable string (e.g., `1.2 GB`). This should
-             *     be smaller than or equal to `preCompactionSize`.
-             */
+            /** @description The size of the index after an `indexCompaction` task completed, formatted as a human-readable string (e.g., `1.2 GB`). This should be smaller than or equal to `preCompactionSize`. */
             postCompactionSize?: string | null;
             /**
              * Format: u-int64
-             * @description The number of documents that were redistributed during a
-             *     `networkTopologyChange` task in a distributed deployment. This
-             *     occurs when the cluster configuration changes.
+             * @description The number of documents that were redistributed during a `networkTopologyChange` task in a distributed deployment. This occurs when the cluster configuration changes.
              */
             movedDocuments?: number | null;
-            /**
-             * @description A human-readable message providing additional information about the
-             *     task, such as status updates or explanatory text about what occurred
-             *     during processing.
-             */
+            /** @description A human-readable message providing additional information about the task, such as status updates or explanatory text about what occurred during processing. */
             message?: string | null;
             rule?: null | components["schemas"]["DynamicSearchRuleUpdateRequest"];
             /**
@@ -3053,8 +2925,7 @@ export interface components {
         /**
          * @description Describes the mean and sigma of distribution of embedding similarity in the embedding space.
          *
-         *     The intended use is to make the similarity score more comparable to the regular ranking score.
-         *     This allows to correct effects where results are too "packed" around a certain value.
+         *     The intended use is to make the similarity score more comparable to the regular ranking score. This allows to correct effects where results are too "packed" around a certain value.
          */
         DistributionShift: {
             /**
@@ -3074,31 +2945,20 @@ export interface components {
         };
         /** @description Request body for deleting documents by filter */
         DocumentDeletionByFilter: {
-            /**
-             * @description Filter expression to match documents for deletion. Attributes must be in
-             *     `filterableAttributes` before they can be used. Accepts a string or an array of arrays.
-             *     Sending an empty filter will return a `bad_request` error.
-             */
+            /** @description Filter expression to match documents for deletion. Attributes must be in `filterableAttributes` before they can be used. Accepts a string or an array of arrays. Sending an empty filter will return a `bad_request` error. */
             filter: unknown;
         };
         /** @description Request body for editing documents using a RHAI function */
         DocumentEditionByFunction: {
-            /**
-             * @description Filter expression to select which documents to edit. If omitted, all documents in the
-             *     index will be processed. Attributes must be in `filterableAttributes` to be used.
-             */
+            /** @description Filter expression to select which documents to edit. If omitted, all documents in the index will be processed. Attributes must be in `filterableAttributes` to be used. */
             filter?: unknown;
             /**
-             * @description Arbitrary data to pass into the function scope. By default the function only has access
-             *     to the current document being edited via the `doc` variable.
+             * @description Arbitrary data to pass into the function scope.
+             *
+             *     By default the function only has access to the current document being edited via the `doc` variable.
              */
             context?: unknown;
-            /**
-             * @description A [RHAI](https://rhai.rs) function string to apply to each document. The function has
-             *     access to a `doc` variable representing the current document. Modify `doc` fields to
-             *     update the document. Return `null` or `()` to delete the document.
-             *     To enable this feature: `PATCH /experimental-features/ {"editDocumentsByFunction": true}`.
-             */
+            /** @description A [RHAI](https://rhai.rs) function string to apply to each document. The function has access to a `doc` variable representing the current document. Modify `doc` fields to update the document. Return `null` or `()` to delete the document. To enable this feature: `PATCH /experimental-features/ {"editDocumentsByFunction": true}`. */
             function: string;
         };
         DynamicSearchRule: {
@@ -3113,9 +2973,7 @@ export interface components {
             lastUpdatedAt?: string | null;
             /**
              * Format: u-int64
-             * @description Precedence of the dynamic search rule. Lower numeric values take precedence over higher
-             *     ones. If omitted, the rule is treated as having the lowest precedence. This precedence is
-             *     used to resolve conflicts between matching rules:
+             * @description Precedence of the dynamic search rule. Lower numeric values take precedence over higher ones. If omitted, the rule is treated as having the lowest precedence. This precedence is used to resolve conflicts between matching rules:
              *     - If the same document is selected by multiple rules, the smallest `priority` number wins
              *     - If different documents are pinned to the same position, they are ordered by ascending `priority`
              */
@@ -3148,9 +3006,7 @@ export interface components {
             description?: string | null;
             /**
              * Format: u-int64
-             * @description Precedence of the dynamic search rule. Lower numeric values take precedence over higher
-             *     ones. If omitted, the rule is treated as having the lowest precedence. This precedence is
-             *     used to resolve conflicts between matching rules:
+             * @description Precedence of the dynamic search rule. Lower numeric values take precedence over higher ones. If omitted, the rule is treated as having the lowest precedence. This precedence is used to resolve conflicts between matching rules:
              *     - If the same document is selected by multiple rules, the smallest `priority` number wins
              *     - If different documents are pinned to the same position, they are ordered by ascending `priority`
              */
@@ -3283,9 +3139,7 @@ export interface components {
              *     - Mandatory for `rest`. Optional for `openAi` and `ollama`.
              *     - 🌱 When modified for `openAi``, embeddings are never regenerated
              *     - 🏗️ When modified for `ollama` and `rest`, embeddings are always regenerated
-             *     - If targetting URL resolving to a non-global IP (such as `localhost`), make sure that
-             *       `--experimental-allowed-ip-networks` allows it. For details on how use this parameter,
-             *       refer to [this documentation](https://www.meilisearch.com/docs/learn/self_hosted/configure_meilisearch_at_launch#allow-requests-to-private-networks).
+             *     - If targetting URL resolving to a non-global IP (such as `localhost`), make sure that `--experimental-allowed-ip-networks` allows it. For details on how use this parameter, refer to [this documentation](https://www.meilisearch.com/docs/learn/self_hosted/configure_meilisearch_at_launch#allow-requests-to-private-networks).
              * @example http://localhost:11434/api/embeddings
              */
             url?: string | null;
@@ -3298,6 +3152,8 @@ export interface components {
              *
              *     - 🏗️ When a fragment is deleted by passing `null` to its name, the corresponding embeddings are removed from documents.
              *     - 🏗️ When a fragment is modified, the corresponding embeddings are regenerated if their rendered version changes.
+             *
+             *     Requires the `multimodal` experimental feature. See [how to enable experimental features](https://www.meilisearch.com/docs/capabilities/platform/management/experimental_features).
              * @default {}
              */
             indexingFragments: {
@@ -3311,6 +3167,8 @@ export interface components {
              *     See also [Image search with multimodal embeddings](https://www.meilisearch.com/docs/learn/ai_powered_search/image_search_with_multimodal_embeddings)
              *
              *     - 🌱 Changing the value of this parameter never regenerates embeddings
+             *
+             *     Requires the `multimodal` experimental feature. See [how to enable experimental features](https://www.meilisearch.com/docs/capabilities/platform/management/experimental_features).
              * @default {}
              */
             searchFragments: {
@@ -3356,7 +3214,7 @@ export interface components {
              * @description URL of the destination Meilisearch instance
              * @example https://ms-1234.heaven.meilisearch.com
              */
-            url?: string;
+            url: string;
             /**
              * @description API key for authenticating with the destination instance
              * @example 1234abcd
@@ -3388,13 +3246,18 @@ export interface components {
             filter?: string | null;
             /**
              * @description Whether to override settings on the destination index
+             * @default false
              * @example true
              */
-            overrideSettings?: boolean | null;
+            overrideSettings: boolean | null;
         };
         /** @description Request body for searching facet values */
         FacetSearchQuery: {
-            /** @description Query string to search for matching facet values. If not specified, Meilisearch returns all facet values for the `facetName`, limited to 100 results. Note: only the first word is used for matching. */
+            /**
+             * @description Query string to search for matching facet values. If not specified, Meilisearch returns all facet values for the `facetName`, limited to 100 results.
+             *
+             *     Note: only the first word is used for matching.
+             */
             facetQuery?: string | null;
             /** @description Name of the facet attribute to search. Must be present in the index's `filterableAttributes` list. */
             facetName: string;
@@ -3402,19 +3265,26 @@ export interface components {
             q?: string | null;
             /** @description Custom query vector for semantic search */
             vector?: number[] | null;
-            /** @description Multimodal content for AI-powered search */
+            /**
+             * @description Multimodal content for AI-powered search
+             *
+             *     Requires the `multimodal` experimental feature. See [how to enable experimental features](https://www.meilisearch.com/docs/capabilities/platform/management/experimental_features).
+             */
             media?: unknown;
             hybrid?: null | components["schemas"]["HybridQuery"];
-            /** @description Filter expression to restrict which documents are considered when computing facet values. Attributes must be in `filterableAttributes` before they can be used in filters. */
+            /**
+             * @description Filter expression to restrict which documents are considered when computing facet values. Attributes must be in `filterableAttributes` before they can be used in filters.
+             *
+             *     Some filters require an experimental feature: `CONTAINS` requires `containsFilter`, filters on a foreign index require `foreignKeys`, `_shard` requires `network`, and `_vectors` requires `multimodal`. See [how to enable experimental features](https://www.meilisearch.com/docs/capabilities/platform/management/experimental_features).
+             */
             filter?: unknown;
-            matchingStrategy?: components["schemas"]["MatchingStrategy"];
+            /** @default last */
+            matchingStrategy: components["schemas"]["MatchingStrategy"];
             /** @description Restrict search to specified attributes */
             attributesToSearchOn?: string[] | null;
             /**
              * Format: double
-             * @description Minimum ranking score threshold (0.0 to 1.0) that documents must
-             *     achieve to be considered when computing facet counts. Documents with
-             *     scores below this threshold are excluded from facet value counts.
+             * @description Minimum ranking score threshold (0.0 to 1.0) that documents must achieve to be considered when computing facet counts. Documents with scores below this threshold are excluded from facet value counts.
              */
             rankingScoreThreshold?: number | null;
             /** @description Languages to use for query processing */
@@ -3422,7 +3292,9 @@ export interface components {
             /** @description Return exhaustive facet count instead of an estimate */
             exhaustiveFacetCount?: boolean | null;
             /**
-             * @description When `true`, runs the query on the whole network (all shards covered exactly once).
+             * @description Requires the `network` experimental feature. See [how to enable experimental features](https://www.meilisearch.com/docs/capabilities/platform/management/experimental_features).
+             *
+             *     When `true`, runs the query on the whole network (all shards covered exactly once).
              *
              *     When `false`, the query runs locally.
              *
@@ -3430,21 +3302,11 @@ export interface components {
              *
              *     - If the instance has sharding enabled (has a leader), defaults to `true`.
              *     - Otherwise defaults to `false`.
-             *
-             *     It also requires the `network` [experimental feature](http://localhost:3000/reference/api/experimental-features/configure-experimental-features).
-             *
-             *     Values: `true` = use the whole network; `false` = local, default = see above.
-             *
-             *     When using the network, the index must exist with compatible settings on all remotes.
              */
             useNetwork?: boolean | null;
         };
-        /** @description Result of a facet search operation. */
         FacetSearchResult: {
-            /**
-             * @description Array of matching facet values with their document counts, sorted lexicographically
-             *     in ascending order (or by count if `sortFacetValuesBy` is set to `"count"`).
-             */
+            /** @description Array of matching facet values with their document counts, sorted lexicographically in ascending order (or by count if `sortFacetValuesBy` is set to `"count"`). */
             facetHits: components["schemas"]["FacetValueHitSchema"][];
             /** @description The original `facetQuery` from the request. `null` if no query was provided. */
             facetQuery?: string | null;
@@ -3508,25 +3370,16 @@ export interface components {
         FederatedFacets: {
             [key: string]: components["schemas"]["ComputedFacets"];
         };
-        /**
-         * @description Request body for federated multi-search across multiple indexes. This
-         *     allows you to execute multiple search queries in a single request and
-         *     optionally combine their results into a unified response. Use this for
-         *     cross-index search scenarios or to reduce network round-trips.
-         */
+        /** @description Request body for federated multi-search across multiple indexes. */
         FederatedSearch: {
             /**
-             * @description An array of search queries to execute. Each query can target a
-             *     different index and have its own parameters. When `federation` is
-             *     `null`, results are returned separately for each query. When
-             *     `federation` is set, results are merged.
+             * @description An array of search queries to execute. Each query can target a different index and have its own parameters. When `federation` is `null`, results are returned separately for each query. When `federation` is set, results are merged.
              *
              *     Each query object must include `indexUid` to specify which index to search.
              */
             queries: components["schemas"]["SearchQueryWithIndex"][];
             federation?: null | components["schemas"]["Federation"];
         };
-        /** @description Response from a federated multi-search query */
         FederatedSearchResult: components["schemas"]["HitsInfo"] & {
             /** @description Combined search results from all queries */
             hits: components["schemas"]["SearchHit"][];
@@ -3564,14 +3417,23 @@ export interface components {
         };
         /** @description Configuration for federated multi-search */
         Federation: {
-            /** @description Maximum number of results to return across all queries */
-            limit?: number;
-            /** @description Number of results to skip */
-            offset?: number;
+            /**
+             * @description Maximum number of results to return across all queries
+             * @default 20
+             */
+            limit: number;
+            /**
+             * @description Number of results to skip
+             * @default 0
+             */
+            offset: number;
             page?: number | null;
             hitsPerPage?: number | null;
-            /** @description Facets to retrieve per index */
-            facetsByIndex?: {
+            /**
+             * @description Facets to retrieve per index
+             * @default {}
+             */
+            facetsByIndex: {
                 [key: string]: components["schemas"]["AttributePatterns"];
             };
             mergeFacets?: null | components["schemas"]["MergeFacets"];
@@ -3583,8 +3445,11 @@ export interface components {
              *     3. This requires that the passed field can be set as distinct in all the participating indexes.
              */
             distinct?: string | null;
-            /** @description Whether to include performance details in the response */
-            showPerformanceDetails?: boolean;
+            /**
+             * @description Whether to include performance details in the response
+             * @default false
+             */
+            showPerformanceDetails: boolean;
             personalize?: null | components["schemas"]["Personalize"];
         };
         /** @description Options for federated multi-search queries */
@@ -3595,12 +3460,21 @@ export interface components {
              *
              *     Values less than 1.0 make hits from this query less likely to appear in final results; values greater than 1.0 make them more likely.
              *
-             *     Must be a positive number. Default: `1.0`.
+             *     Must be a positive number.
+             * @default 1
              */
-            weight?: number;
-            /** @description Remote server to send this query to */
+            weight: number;
+            /**
+             * @description Remote server to send this query to
+             *
+             *     Requires the `network` experimental feature. See [how to enable experimental features](https://www.meilisearch.com/docs/capabilities/platform/management/experimental_features).
+             */
             remote?: string | null;
-            /** @description Position of this query in the list of queries */
+            /**
+             * @description Position of this query in the list of queries
+             *
+             *     Requires the `network` experimental feature. See [how to enable experimental features](https://www.meilisearch.com/docs/capabilities/platform/management/experimental_features).
+             */
             queryPosition?: number | null;
         };
         Field: {
@@ -3640,7 +3514,8 @@ export interface components {
             enabled: boolean;
         };
         FilterCondition: {
-            values?: {
+            /** @default {} */
+            values: {
                 [key: string]: unknown;
             };
         };
@@ -3666,69 +3541,48 @@ export interface components {
                 fieldCountInCondition: number;
             };
         };
-        /**
-         * @description Controls which filter operators are allowed for an attribute. This
-         *     provides fine-grained control over filtering capabilities.
-         */
+        /** @description Controls which filter operators are allowed for an attribute. This provides fine-grained control over filtering capabilities. */
         FilterFeatures: {
             /**
-             * @description When `true`, enables equality operators: `=`, `!=`, and `IN`. These
-             *     allow filtering for exact matches or membership in a set of values.
-             *     Also enables `IS EMPTY`, `IS NULL`, and `EXISTS` operators. Defaults
-             *     to `true`.
+             * @description When `true`, enables equality operators: `=`, `!=`, and `IN`. These allow filtering for exact matches or membership in a set of values. Also enables `IS EMPTY`, `IS NULL`, and `EXISTS` operators.
+             * @default true
              */
-            equality?: boolean;
+            equality: boolean;
             /**
-             * @description When `true`, enables comparison operators: `<`, `>`, `<=`, `>=`, and
-             *     `TO` (range). These allow filtering based on numeric or string
-             *     comparisons. Defaults to `false`.
+             * @description When `true`, enables comparison operators: `<`, `>`, `<=`, `>=`, and `TO` (range). These allow filtering based on numeric or string comparisons.
+             * @default false
              */
-            comparison?: boolean;
+            comparison: boolean;
         };
-        /**
-         * @description Controls which filtering and faceting operations are enabled for matching
-         *     attributes. This allows restricting certain operations on specific fields
-         *     for security or performance reasons.
-         */
+        /** @description Controls which filtering and faceting operations are enabled for matching attributes. This allows restricting certain operations on specific fields for security or performance reasons. */
         FilterableAttributesFeatures: {
             /**
-             * @description When `true`, allows searching within facet values for matching
-             *     attributes. This enables the facet search feature which lets users
-             *     search for specific facet values. Defaults to `false`.
+             * @description When `true`, allows searching within facet values for matching attributes. This enables the facet search feature which lets users search for specific facet values.
+             * @default false
              */
-            facetSearch?: boolean;
+            facetSearch: boolean;
             /**
              * @description Controls which filter operators are allowed for matching attributes.
+             *
              *     See `FilterFeatures` for available options.
              */
             filter?: components["schemas"]["FilterFeatures"];
         };
-        /**
-         * @description Defines a set of attribute patterns with specific filtering and faceting
-         *     features. This allows fine-grained control over which operations are
-         *     allowed on matched attributes.
-         */
+        /** @description Defines a set of attribute patterns with specific filtering and faceting features. This allows fine-grained control over which operations are allowed on matched attributes. */
         FilterableAttributesPatterns: {
             /**
-             * @description Patterns to match attribute names. Use `*` as a wildcard to match any
-             *     characters. For example, `["price_*", "stock"]` matches `price_usd`,
-             *     `price_eur`, and `stock`.
+             * @description Patterns to match attribute names. Use `*` as a wildcard to match any characters.
+             *
+             *     For example, `["price_*", "stock"]` matches `price_usd`, `price_eur`, and `stock`.
              */
             attributePatterns: string[];
-            /**
-             * @description The filtering and faceting features enabled for attributes matching
-             *     these patterns. If not specified, defaults to equality filtering
-             *     enabled.
-             */
+            /** @description The filtering and faceting features enabled for attributes matching these patterns. If not specified, defaults to equality filtering enabled. */
             features?: components["schemas"]["FilterableAttributesFeatures"];
         };
         /**
          * @description A rule declaring which attributes can be used for filtering and faceting.
          *
-         *     A rule takes one of two forms. The object form lists attribute patterns
-         *     together with the filtering and faceting features they enable. The string
-         *     form names a single attribute and is a shorthand for an object matching that
-         *     attribute with the default features.
+         *     A rule takes one of two forms. The object form lists attribute patterns together with the filtering and faceting features they enable. The string form names a single attribute and is a shorthand for an object matching that attribute with the default features.
          */
         FilterableAttributesRule: components["schemas"]["FilterableAttributesPatterns"] | string;
         /**
@@ -3770,8 +3624,7 @@ export interface components {
         /** @description Request body for streaming logs */
         GetLogs: {
             /**
-             * @description Log targets to filter. Format: code_part=log_level (e.g.,
-             *     milli=trace,actix_web=off)
+             * @description Log targets to filter. Format: code_part=log_level (e.g., milli=trace,actix_web=off)
              * @default info
              * @example milli=trace,index_scheduler,actix_web=off
              */
@@ -3779,10 +3632,10 @@ export interface components {
             /** @default Human */
             mode: components["schemas"]["LogMode"];
             /**
-             * @description Enable memory profiling (only useful with profile mode, significantly
-             *     slows down the engine)
+             * @description Enable memory profiling (only useful with profile mode, significantly slows down the engine)
+             * @default false
              */
-            profileMemory?: boolean;
+            profileMemory: boolean;
         };
         HealthResponse: {
             /** @description The status of the instance. */
@@ -3817,11 +3670,14 @@ export interface components {
             /**
              * Format: float
              * @description Balance between keyword (0.0) and semantic (1.0) search.
+             *
+             *     When `q` is empty and this value is greater than 0, Meilisearch performs a pure semantic search.
+             * @default 0.5
              * @example 0.5
              */
-            semanticRatio?: number;
+            semanticRatio: number;
             /**
-             * @description Name of the embedder from the index embedders setting (`embedder` in JSON). Used to vectorize the query.
+             * @description Name of the embedder used for hybrid search. Must match an embedder configured in the index settings.
              * @example default
              */
             embedder: string;
@@ -3859,7 +3715,6 @@ export interface components {
              */
             primaryKey?: string | null;
         };
-        /** @description Stats of an `Index`, as known to the `stats` route. */
         IndexStats: {
             /**
              * Format: u-int64
@@ -3894,10 +3749,7 @@ export interface components {
              * @description Number of embedded documents in the index
              */
             numberOfEmbeddedDocuments?: number | null;
-            /**
-             * @description Association of every field name with the number of times it occurs in
-             *     the documents.
-             */
+            /** @description Association of every field name with the number of times it occurs in the documents. */
             fieldDistribution: {
                 [key: string]: number;
             };
@@ -3917,7 +3769,6 @@ export interface components {
         };
         /** @example movies */
         IndexUid: string;
-        /** @description An index containing searchable documents */
         IndexView: {
             /** @description Unique identifier for the index. Once created, it cannot be changed */
             uid: string;
@@ -3938,9 +3789,12 @@ export interface components {
             uid: components["schemas"]["IndexUid"];
             /** Format: u-int64 */
             precedence?: number | null;
-            active?: boolean;
-            conditions?: components["schemas"]["Conditions"];
-            actions?: components["schemas"]["RuleActions"];
+            /** @default true */
+            active: boolean;
+            /** @default {} */
+            conditions: components["schemas"]["Conditions"];
+            /** @default {} */
+            actions: components["schemas"]["RuleActions"];
         };
         /** @description Input audio data for an audio content part. */
         InputAudio: {
@@ -3954,69 +3808,35 @@ export interface components {
          * @enum {string}
          */
         InputAudioFormat: "wav" | "mp3";
-        /**
-         * @description Represents an API key used for authenticating requests to Meilisearch.
-         *     Each key has specific permissions defined by its actions and can be scoped
-         *     to particular indexes. Keys provide fine-grained access control for your
-         *     Meilisearch instance.
-         */
         KeyView: {
-            /**
-             * @description A human-readable name for the API key. Use this to identify the purpose
-             *     of each key, such as "Frontend Search Key" or "Admin Key for CI/CD".
-             *     This is optional and can be `null`.
-             */
+            /** @description A human-readable name for the API key. Use this to identify the purpose of each key, such as "Frontend Search Key" or "Admin Key for CI/CD". This is optional and can be `null`. */
             name?: string | null;
-            /**
-             * @description A longer description explaining the purpose or usage of this API key.
-             *     Useful for documenting why the key was created and how it should be
-             *     used. This is optional and can be `null`.
-             */
+            /** @description A longer description explaining the purpose or usage of this API key. Useful for documenting why the key was created and how it should be used. This is optional and can be `null`. */
             description?: string | null;
-            /**
-             * @description The actual API key string to use in the `Authorization: Bearer <key>`
-             *     header when making requests to Meilisearch. Keep this value secret and
-             *     never expose it in client-side code.
-             */
+            /** @description The actual API key string to use in the `Authorization: Bearer <key>` header when making requests to Meilisearch. Keep this value secret and never expose it in client-side code. */
             key: string;
             /**
              * Format: uuid
-             * @description The unique identifier (UUID) for this API key. Use this to update or
-             *     delete the key. The UID remains constant even if the key's name or
-             *     description changes.
+             * @description The unique identifier (UUID) for this API key. Use this to update or delete the key. The UID remains constant even if the key's name or description changes.
              */
             uid: string;
-            /**
-             * @description The list of actions (permissions) this key is allowed to perform.
-             *     Examples include `documents.add`, `search`, `indexes.create`,
-             *     `settings.update`, etc. Use `*` to grant all permissions.
-             */
+            /** @description The list of actions (permissions) this key is allowed to perform. Use `*` to grant all permissions. */
             actions: components["schemas"]["Action"][];
-            /**
-             * @description The list of index UIDs this key can access. Use `*` to grant access to
-             *     all indexes, including future ones. Patterns are also supported, e.g.,
-             *     `movies_*` matches any index starting with "movies_".
-             */
+            /** @description The list of index UIDs this key can access. Use `*` to grant access to all indexes, including future ones. Patterns are also supported, e.g., `movies_*` matches any index starting with "movies_". */
             indexes: string[];
             /**
              * Format: date-time
-             * @description The expiration date and time of the key in RFC 3339 format. After this
-             *     time, the key will no longer be valid for authentication. Set to `null`
-             *     for keys that never expire.
+             * @description The expiration date and time of the key in RFC 3339 format. After this time, the key will no longer be valid for authentication. Set to `null` for keys that never expire.
              */
             expiresAt?: string | null;
             /**
              * Format: date-time
-             * @description The date and time when this API key was created, formatted as an
-             *     RFC 3339 date-time string. This is automatically set by Meilisearch
-             *     and cannot be modified.
+             * @description The date and time when this API key was created, formatted as an RFC 3339 date-time string. This is automatically set by Meilisearch and cannot be modified.
              */
             readonly createdAt: string;
             /**
              * Format: date-time
-             * @description The date and time when this API key was last modified, formatted as an
-             *     RFC 3339 date-time string. This is automatically updated by Meilisearch
-             *     when the key's name or description changes.
+             * @description The date and time when this API key was last modified, formatted as an RFC 3339 date-time string. This is automatically updated by Meilisearch when the key's name or description changes.
              */
             readonly updatedAt: string;
         };
@@ -4027,10 +3847,16 @@ export interface components {
          */
         Kind: "documentAdditionOrUpdate" | "documentEdition" | "documentDeletion" | "settingsUpdate" | "indexCreation" | "indexDeletion" | "indexUpdate" | "indexSwap" | "taskCancelation" | "taskDeletion" | "dumpCreation" | "snapshotCreation" | "export" | "upgradeDatabase" | "indexCompaction" | "networkTopologyChange" | "dsrUpdate" | "dsrClear";
         ListFields: {
-            /** @description Number of fields to skip. Defaults to 0. */
-            offset?: number;
-            /** @description Maximum number of fields to return. Defaults to 20. */
-            limit?: number;
+            /**
+             * @description Number of fields to skip.
+             * @default 0
+             */
+            offset: number;
+            /**
+             * @description Maximum number of fields to return.
+             * @default 20
+             */
+            limit: number;
             filter?: null | components["schemas"]["ListFieldsFilter"];
         };
         /** @description Filter fields by attribute name patterns or by capability (displayed, searchable, sortable, etc.). All criteria are ANDed. */
@@ -4050,19 +3876,25 @@ export interface components {
             filterable?: boolean | null;
         };
         ListRules: {
-            /** @description Number of rules to skip. Defaults to 0. */
-            offset?: number;
-            /** @description Maximum number of rules to return. Default to 20. */
-            limit?: number;
+            /**
+             * @description Number of rules to skip.
+             * @default 0
+             */
+            offset: number;
+            /**
+             * @description Maximum number of rules to return.
+             * @default 20
+             */
+            limit: number;
             filter?: null | components["schemas"]["ListRulesFilter"];
             /**
              * @description Show the target state of the dynamic search rules.
              *
-             *     - Enabling this boolean adds additional information about the future state of the
-             *     dynamic search rules in the response, such as whether there are pending dynamic search rules tasks or not.
+             *     - Enabling this boolean adds additional information about the future state of the dynamic search rules in the response, such as whether there are pending dynamic search rules tasks or not.
              *     - Enabling this boolean requires the Enterprise Edition.
+             * @default false
              */
-            showTarget?: boolean;
+            showTarget: boolean;
         };
         ListRulesFilter: {
             /** @description Only include rules whose names match these patterns (e.g. `["black-friday", "promo*"]`). */
@@ -4072,26 +3904,21 @@ export interface components {
         };
         /** @enum {string} */
         Locale: "af" | "ak" | "am" | "ar" | "az" | "be" | "bn" | "bg" | "ca" | "cs" | "da" | "de" | "cy" | "el" | "en" | "eo" | "et" | "fi" | "fr" | "gu" | "he" | "hi" | "hr" | "hu" | "hy" | "id" | "it" | "jv" | "ja" | "kn" | "ka" | "km" | "ko" | "la" | "lv" | "lt" | "ml" | "mr" | "mk" | "my" | "ne" | "nl" | "nb" | "or" | "pa" | "fa" | "pl" | "pt" | "ro" | "ru" | "si" | "sk" | "sl" | "sn" | "es" | "sr" | "sv" | "ta" | "te" | "tl" | "th" | "tk" | "tr" | "uk" | "ur" | "uz" | "vi" | "yi" | "zh" | "zu" | "afr" | "aka" | "amh" | "ara" | "aze" | "bel" | "ben" | "bul" | "cat" | "ces" | "dan" | "deu" | "cym" | "ell" | "eng" | "epo" | "est" | "fin" | "fra" | "guj" | "heb" | "hin" | "hrv" | "hun" | "hye" | "ind" | "ita" | "jav" | "jpn" | "kan" | "kat" | "khm" | "kor" | "lat" | "lav" | "lit" | "mal" | "mar" | "mkd" | "mya" | "nep" | "nld" | "nob" | "ori" | "pan" | "pes" | "pol" | "por" | "ron" | "rus" | "sin" | "slk" | "slv" | "sna" | "spa" | "srp" | "swe" | "tam" | "tel" | "tgl" | "tha" | "tuk" | "tur" | "ukr" | "urd" | "uzb" | "vie" | "yid" | "zho" | "zul" | "cmn";
-        /**
-         * @description Defines a rule for associating specific locales (languages) with
-         *     attributes. This allows Meilisearch to use language-specific tokenization
-         *     and processing for matched attributes, improving search quality for
-         *     multilingual content.
-         */
+        /** @description Defines a rule for associating specific locales (languages) with attributes. This allows Meilisearch to use language-specific tokenization and processing for matched attributes, improving search quality for multilingual content. */
         LocalizedAttributesRuleView: {
             /**
-             * @description Patterns to match attribute names. Use `*` as a wildcard to match any
-             *     characters. For example, `["title_*", "description"]` matches
-             *     `title_en`, `title_fr`, and `description`.
+             * @description Patterns to match attribute names. Use `*` as a wildcard to match any characters.
+             *
+             *     For example, `["title_*", "description"]` matches `title_en`, `title_fr`, and `description`.
              * @example [
              *       "*_ja"
              *     ]
              */
             attributePatterns: string[];
             /**
-             * @description The list of locales (languages) to apply to matching attributes. When
-             *     these attributes are indexed, Meilisearch will use language-specific
-             *     tokenization rules. Examples: `["en", "fr"]` or `["jpn", "zho"]`.
+             * @description The list of locales (languages) to apply to matching attributes. When these attributes are indexed, Meilisearch will use language-specific tokenization rules.
+             *
+             *     Examples: `["en", "fr"]` or `["jpn", "zho"]`.
              */
             locales: components["schemas"]["Locale"][];
         };
@@ -4100,27 +3927,13 @@ export interface components {
          * @enum {string}
          */
         LogMode: "human" | "json" | "profile";
-        /**
-         * @description Represents the position of a matching term in a document field. Used to
-         *     indicate where query terms were found within attribute values, enabling
-         *     features like highlighting and match position display.
-         */
+        /** @description Represents the position of a matching term in a document field. Used to indicate where query terms were found within attribute values, enabling features like highlighting and match position display. */
         MatchBounds: {
-            /**
-             * @description The byte offset where the match begins within the attribute value.
-             *     This is a zero-indexed position from the start of the string.
-             */
+            /** @description The byte offset where the match begins within the attribute value. This is a zero-indexed position from the start of the string. */
             start: number;
-            /**
-             * @description The length in bytes of the matched text. Combined with `start`, this
-             *     defines the exact substring that matched the query term.
-             */
+            /** @description The length in bytes of the matched text. Combined with `start`, this defines the exact substring that matched the query term. */
             length: number;
-            /**
-             * @description Byte indices of individual matched characters when the match spans
-             *     multiple positions (e.g., for prefix matches). This is `null` for
-             *     simple contiguous matches.
-             */
+            /** @description Byte indices of individual matched characters when the match spans multiple positions (e.g., for prefix matches). This is `null` for simple contiguous matches. */
             indices?: number[] | null;
         };
         /**
@@ -4220,18 +4033,9 @@ export interface components {
             /** @description JSON Schema defining expected parameters. */
             inputSchema: unknown;
         };
-        /**
-         * @description Options for merging facets from multiple indexes in federated search.
-         *     When multiple indexes are queried, this controls how their facet values
-         *     are combined into a single facet distribution.
-         */
+        /** @description Options for merging facets from multiple indexes in federated search. When multiple indexes are queried, this controls how their facet values are combined into a single facet distribution. */
         MergeFacets: {
-            /**
-             * @description The maximum number of facet values to return for each facet after
-             *     merging. Values from all indexes are combined and sorted before
-             *     truncation. If not specified, uses the default limit from the index
-             *     settings.
-             */
+            /** @description The maximum number of facet values to return for each facet after merging. Values from all indexes are combined and sorted before truncation. If not specified, uses the default limit from the index settings. */
             maxValuesPerFacet?: number | null;
         };
         Message: {
@@ -4245,8 +4049,7 @@ export interface components {
             /**
              * @description Whether the import was successful.
              *
-             *     Documents from shards that no longer belong to remotes are only deleted if all remotes are successful
-             *     importing their documents.
+             *     Documents from shards that no longer belong to remotes are only deleted if all remotes are successful importing their documents.
              */
             successful: boolean;
             /** @enum {string} */
@@ -4267,14 +4070,18 @@ export interface components {
         MinWordSizeTyposSetting: {
             /**
              * Format: u-int8
-             * @description Minimum word length to accept one typo. Shorter words must match exactly. For example, if set to 5, "apple" can have one typo but "app" cannot.
+             * @description Minimum word length to accept one typo. Shorter words must match exactly.
+             *
+             *     For example, if set to 5, "apple" can have one typo but "app" cannot.
              * @default 5
              * @example 5
              */
             oneTypo: number | null;
             /**
              * Format: u-int8
-             * @description Minimum word length to accept two typos. Must be greater than or equal to `oneTypo`. For example, if set to 9, "computing" can have two typos.
+             * @description Minimum word length to accept two typos. Must be greater than or equal to `oneTypo`.
+             *
+             *     For example, if set to 9, "computing" can have two typos.
              * @default 9
              * @example 9
              */
@@ -4370,27 +4177,18 @@ export interface components {
             /** @description Message to send to control the network topology change task. */
             message: components["schemas"]["Message"];
         };
-        /**
-         * @description Information about the origin of a task in a distributed Meilisearch
-         *     deployment. This tracks where a task was originally created before being
-         *     replicated to other nodes.
-         */
+        /** @description Information about the origin of a task in a distributed Meilisearch deployment. This tracks where a task was originally created before being replicated to other nodes. */
         Origin: {
-            /**
-             * @description The name of the remote Meilisearch instance where this task originated.
-             *     This corresponds to a remote defined in the network configuration.
-             */
+            /** @description The name of the remote Meilisearch instance where this task originated. This corresponds to a remote defined in the network configuration. */
             remoteName: string;
             /**
              * Format: u-int32
-             * @description The unique task identifier on the originating remote. This allows
-             *     tracking the same task across different nodes in the network.
+             * @description The unique task identifier on the originating remote. This allows tracking the same task across different nodes in the network.
              */
             taskUid: number;
             /**
              * Format: uuid
-             * @description The version of the network topology when this task was created. Used to
-             *     ensure consistent task routing during network topology changes.
+             * @description The version of the network topology when this task was created. Used to ensure consistent task routing during network topology changes.
              */
             networkVersion?: string;
         };
@@ -4452,62 +4250,34 @@ export interface components {
         PaginationView_KeyView: {
             /** @description Items for the current page. */
             results: {
-                /**
-                 * @description A human-readable name for the API key. Use this to identify the purpose
-                 *     of each key, such as "Frontend Search Key" or "Admin Key for CI/CD".
-                 *     This is optional and can be `null`.
-                 */
+                /** @description A human-readable name for the API key. Use this to identify the purpose of each key, such as "Frontend Search Key" or "Admin Key for CI/CD". This is optional and can be `null`. */
                 name?: string | null;
-                /**
-                 * @description A longer description explaining the purpose or usage of this API key.
-                 *     Useful for documenting why the key was created and how it should be
-                 *     used. This is optional and can be `null`.
-                 */
+                /** @description A longer description explaining the purpose or usage of this API key. Useful for documenting why the key was created and how it should be used. This is optional and can be `null`. */
                 description?: string | null;
-                /**
-                 * @description The actual API key string to use in the `Authorization: Bearer <key>`
-                 *     header when making requests to Meilisearch. Keep this value secret and
-                 *     never expose it in client-side code.
-                 */
+                /** @description The actual API key string to use in the `Authorization: Bearer <key>` header when making requests to Meilisearch. Keep this value secret and never expose it in client-side code. */
                 key: string;
                 /**
                  * Format: uuid
-                 * @description The unique identifier (UUID) for this API key. Use this to update or
-                 *     delete the key. The UID remains constant even if the key's name or
-                 *     description changes.
+                 * @description The unique identifier (UUID) for this API key. Use this to update or delete the key. The UID remains constant even if the key's name or description changes.
                  */
                 uid: string;
-                /**
-                 * @description The list of actions (permissions) this key is allowed to perform.
-                 *     Examples include `documents.add`, `search`, `indexes.create`,
-                 *     `settings.update`, etc. Use `*` to grant all permissions.
-                 */
+                /** @description The list of actions (permissions) this key is allowed to perform. Use `*` to grant all permissions. */
                 actions: components["schemas"]["Action"][];
-                /**
-                 * @description The list of index UIDs this key can access. Use `*` to grant access to
-                 *     all indexes, including future ones. Patterns are also supported, e.g.,
-                 *     `movies_*` matches any index starting with "movies_".
-                 */
+                /** @description The list of index UIDs this key can access. Use `*` to grant access to all indexes, including future ones. Patterns are also supported, e.g., `movies_*` matches any index starting with "movies_". */
                 indexes: string[];
                 /**
                  * Format: date-time
-                 * @description The expiration date and time of the key in RFC 3339 format. After this
-                 *     time, the key will no longer be valid for authentication. Set to `null`
-                 *     for keys that never expire.
+                 * @description The expiration date and time of the key in RFC 3339 format. After this time, the key will no longer be valid for authentication. Set to `null` for keys that never expire.
                  */
                 expiresAt?: string | null;
                 /**
                  * Format: date-time
-                 * @description The date and time when this API key was created, formatted as an
-                 *     RFC 3339 date-time string. This is automatically set by Meilisearch
-                 *     and cannot be modified.
+                 * @description The date and time when this API key was created, formatted as an RFC 3339 date-time string. This is automatically set by Meilisearch and cannot be modified.
                  */
                 readonly createdAt: string;
                 /**
                  * Format: date-time
-                 * @description The date and time when this API key was last modified, formatted as an
-                 *     RFC 3339 date-time string. This is automatically updated by Meilisearch
-                 *     when the key's name or description changes.
+                 * @description The date and time when this API key was last modified, formatted as an RFC 3339 date-time string. This is automatically updated by Meilisearch when the key's name or description changes.
                  */
                 readonly updatedAt: string;
             }[];
@@ -4543,22 +4313,15 @@ export interface components {
              */
             arguments?: unknown;
         };
-        /**
-         * @description Request body for updating an existing API key. Only the name and
-         *     description can be modified - other properties like actions, indexes,
-         *     and expiration are immutable after creation.
-         */
+        /** @description Request body for updating an existing API key. Only the name and description can be modified - other properties like actions, indexes, and expiration are immutable after creation. */
         PatchApiKey: {
             /**
-             * @description A new description for the API key. Pass `null` to remove the existing
-             *     description. Useful for documenting the purpose or usage of the key.
+             * @description A new description for the API key. Pass `null` to remove the existing description. Useful for documenting the purpose or usage of the key.
              * @example This key is used to update documents in the products index
              */
             description?: string | null;
             /**
-             * @description A new human-readable name for the API key. Pass `null` to remove the
-             *     existing name. Use this to identify keys by purpose, such as
-             *     "Production Search Key" or "CI/CD Indexing Key".
+             * @description A new human-readable name for the API key. Pass `null` to remove the existing name. Use this to identify keys by purpose, such as "Production Search Key" or "CI/CD Indexing Key".
              * @example Indexing Products API key
              */
             name?: string | null;
@@ -4581,15 +4344,13 @@ export interface components {
             /**
              * @description Index name.
              *
-             *     For the action to select any document, when this parameter is provided,
-             *     the index of the query must match the provided parameter.
+             *     For the action to select any document, when this parameter is provided, the index of the query must match the provided parameter.
              */
             indexUid?: string | null;
             /**
              * @description Document ID of the document to select.
              *
-             *     Only the document whose [primary key](https://www.meilisearch.com/docs/learn/getting_started/primary_key) value
-             *     matches the specified id will be selected by the action.
+             *     Only the document whose [primary key](https://www.meilisearch.com/docs/learn/getting_started/primary_key) value matches the specified id will be selected by the action.
              *
              *     If there is no such document in the index of the query, then no documents will be selected and no pinning will occur.
              */
@@ -4602,10 +4363,7 @@ export interface components {
         };
         /** @description Static predicted output content, such as the content of a text file that is being regenerated. */
         PredictionContent: {
-            /**
-             * @description The type of the predicted content you want to provide. This type is
-             *     currently always `content`.
-             */
+            /** @description The type of the predicted content you want to provide. This type is currently always `content`. */
             content: components["schemas"]["PredictionContentContent"];
             /** @enum {string} */
             type: "content";
@@ -4614,49 +4372,28 @@ export interface components {
         PredictionContentContent: string | components["schemas"]["ChatCompletionRequestMessageContentPartText"][];
         /** @enum {string} */
         PrefixSearchSettings: "indexingTime" | "disabled";
-        /**
-         * @description Information about a single processing step within a batch or task. Each
-         *     step has a name, current progress, and total items to process.
-         */
+        /** @description Information about a single processing step within a batch or task. Each step has a name, current progress, and total items to process. */
         ProgressStepView: {
-            /**
-             * @description A human-readable name describing what this processing step is doing.
-             *     Examples include "indexing documents", "computing embeddings",
-             *     "building word cache", etc.
-             */
+            /** @description A human-readable name describing what this processing step is doing. Examples include "indexing documents", "computing embeddings", "building word cache", etc. */
             currentStep: string;
             /**
              * Format: u-int32
-             * @description The number of items that have been processed so far in this step.
-             *     Compare with `total` to calculate the percentage complete for this
-             *     specific step.
+             * @description The number of items that have been processed so far in this step. Compare with `total` to calculate the percentage complete for this specific step.
              */
             finished: number;
             /**
              * Format: u-int32
-             * @description The total number of items to process in this step. When `finished`
-             *     equals `total`, this step is complete and processing moves to the
-             *     next step.
+             * @description The total number of items to process in this step. When `finished` equals `total`, this step is complete and processing moves to the next step.
              */
             total: number;
         };
-        /**
-         * @description Real-time progress information for a batch or task that is currently
-         *     being processed. Use this to display progress bars or status updates to
-         *     users.
-         */
+        /** @description Real-time progress information for a batch or task that is currently being processed. Use this to display progress bars or status updates to users. */
         ProgressView: {
-            /**
-             * @description A hierarchical list of processing steps currently being executed.
-             *     Steps are listed from outermost to innermost, with each step
-             *     representing a more granular operation within its parent step.
-             */
+            /** @description A hierarchical list of processing steps currently being executed. Steps are listed from outermost to innermost, with each step representing a more granular operation within its parent step. */
             steps: components["schemas"]["ProgressStepView"][];
             /**
              * Format: float
-             * @description The overall completion percentage of the operation (0.0 to 100.0).
-             *     This is calculated by combining the progress of all nested steps,
-             *     weighted by their relative importance.
+             * @description The overall completion percentage of the operation (0.0 to 100.0). This is calculated by combining the progress of all nested steps, weighted by their relative importance.
              */
             percentage: number;
         };
@@ -4683,10 +4420,7 @@ export interface components {
              *     - That this rule can only be active when the search query is non-empty (contains at least one word)
              */
             isEmpty?: boolean | null;
-            /**
-             * @description If present and non-null, specifies that the rule can only be active if all the specified words are
-             *     present in the search query.
-             */
+            /** @description If present and non-null, specifies that the rule can only be active if all the specified words are present in the search query. */
             words?: string | null;
         };
         /**
@@ -4705,9 +4439,7 @@ export interface components {
         /**
          * @description A single ranking rule.
          *
-         *     Accepts one of the built-in rules (`words`, `typo`, `proximity`,
-         *     `attribute`, `attributeRank`, `wordPosition`, `sort`, `exactness`) or a sort
-         *     rule of the form `attribute:asc` or `attribute:desc`.
+         *     Accepts one of the built-in rules (`words`, `typo`, `proximity`, `attribute`, `attributeRank`, `wordPosition`, `sort`, `exactness`) or a sort rule of the form `attribute:asc` or `attribute:desc`.
          */
         RankingRuleView: ("words" | "typo" | "proximity" | "attribute" | "attributeRank" | "wordPosition" | "sort" | "exactness") | {
             /** @description Sorted by the increasing value of the field specified. */
@@ -4728,9 +4460,7 @@ export interface components {
             /**
              * @description URL of the remote instance
              *
-             *     - If the URL of the remote instance is resolving to a non-global IP, make sure that
-             *       `--experimental-allowed-ip-networks` allows it. For details on how use this parameter,
-             *       refer to [this documentation](https://www.meilisearch.com/docs/learn/self_hosted/configure_meilisearch_at_launch#allow-requests-to-private-networks).
+             *     - If the URL of the remote instance is resolving to a non-global IP, make sure that `--experimental-allowed-ip-networks` allows it. For details on how use this parameter, refer to [this documentation](https://www.meilisearch.com/docs/learn/self_hosted/configure_meilisearch_at_launch#allow-requests-to-private-networks).
              * @example http://localhost:7700
              */
             url?: string | null;
@@ -4745,16 +4475,11 @@ export interface components {
              */
             writeApiKey?: string | null;
         };
-        /**
-         * @description Represents a task that was replicated to a remote Meilisearch instance.
-         *     Contains either the remote task UID on success, or an error if
-         *     replication failed.
-         */
+        /** @description Represents a task that was replicated to a remote Meilisearch instance. Contains either the remote task UID on success, or an error if replication failed. */
         RemoteTask: {
             /**
              * Format: u-int32
-             * @description The unique task identifier assigned by the remote Meilisearch instance.
-             *     Present when the task was successfully replicated to the remote.
+             * @description The unique task identifier assigned by the remote Meilisearch instance. Present when the task was successfully replicated to the remote.
              */
             taskUid?: number | null;
             error?: null | components["schemas"]["ResponseError"];
@@ -4867,10 +4592,16 @@ export interface components {
         Role: "system" | "user" | "assistant" | "tool" | "function";
         /** @description List of actions to apply when this rule is active for the query. */
         RuleActions: {
-            /** @description Pins a selected document. */
-            pin?: components["schemas"]["PinAction"][];
-            /** @description Applies a multiplicative factor to the score of selected documents. */
-            scale?: components["schemas"]["ScaleAction"][];
+            /**
+             * @description Pins a selected document.
+             * @default []
+             */
+            pin: components["schemas"]["PinAction"][];
+            /**
+             * @description Applies a multiplicative factor to the score of selected documents.
+             * @default []
+             */
+            scale: components["schemas"]["ScaleAction"][];
         };
         /** @description Experimental features that can be toggled at runtime */
         RuntimeTogglableFeatures: {
@@ -4900,47 +4631,37 @@ export interface components {
             multimodal?: boolean | null;
             /** @description Enable foreign key support for document hydration */
             foreignKeys?: boolean | null;
-            /** @description Disable documents fetch queue */
-            disableDocumentsFetchQueue?: boolean | null;
             /** @description Enable legacy search pipeline */
             legacySearch?: boolean | null;
-            /** @description Enable the `POST /render-template` route */
-            renderRoute?: boolean | null;
             /** @description Enable the `POST /mcp` route */
             mcpRoute?: boolean | null;
+            /** @description Ignore embedder failure */
+            ignoreEmbedderFailure?: boolean | null;
         };
         /** @description An action that applies a multiplicative factor to the score of selected documents. */
         ScaleAction: {
             /**
              * @description List of index patterns.
              *
-             *     For the action to select any document, when this parameter is provided,
-             *     the index of the query must match the provided parameter.
+             *     For the action to select any document, when this parameter is provided, the index of the query must match the provided parameter.
              */
             indexUid?: string | null;
             /**
              * @description Array of specific document IDs to select.
              *
-             *     Only documents whose [primary key](https://www.meilisearch.com/docs/learn/getting_started/primary_key) value
-             *     matches the specified ids will be selected by the action.
+             *     Only documents whose [primary key](https://www.meilisearch.com/docs/learn/getting_started/primary_key) value matches the specified ids will be selected by the action.
              *
-             *     If `filter` is also specified,
-             *     the documents must also satisfy the filter to be selected.
+             *     If `filter` is also specified, the documents must also satisfy the filter to be selected.
              */
             ids?: string[] | null;
             /**
-             * @description Filter expression to select documents. Attributes must be added to the
-             *     `filterableAttributes` index setting before they can be used in filters.
-             *     Accepts a string or an array of arrays of strings for AND/OR combinations.
+             * @description Filter expression to select documents. Attributes must be added to the `filterableAttributes` index setting before they can be used in filters. Accepts a string or an array of arrays of strings for AND/OR combinations.
              *
              *     Only documents matching the specified filter will be selected.
              *
-             *     If `ids` is also specified,
-             *     the documents matching the filter must also have their primary key part of the `ids`
-             *     list to be selected.
+             *     If `ids` is also specified, the documents matching the filter must also have their primary key part of the `ids` list to be selected.
              *
-             *     If the filter cannot be evaluated for the current index due to referencing attributes
-             *     that are not filterable, then no document will be applied for this action.
+             *     If the filter cannot be evaluated for the current index due to referencing attributes that are not filterable, then no document will be applied for this action.
              */
             filter?: unknown;
             /**
@@ -4999,8 +4720,7 @@ export interface components {
              *     1. the metadata corresponds to a query in a federated search request, **and**
              *     2. that federated search request query is not a placeholder search (empty or missing `q`)
              *
-             *     Never set for regular search and non-federated multi-search because
-             *     the query(ies) are already present in the response.
+             *     Never set for regular search and non-federated multi-search because the query(ies) are already present in the response.
              */
             query?: string | null;
             /**
@@ -5147,8 +4867,9 @@ export interface components {
              *     This is useful when you need custom highlighting.
              *
              *     Note: reports match positions in all attributes, even non-searchable ones. Positions are measured in bytes, not characters.
+             * @default false
              */
-            showMatchesPosition?: boolean;
+            showMatchesPosition: boolean;
             /**
              * @description A [filter](https://www.meilisearch.com/docs/learn/filtering_and_sorting/filter_search_results) expression to narrow results.
              *
@@ -5157,6 +4878,8 @@ export interface components {
              *     You can pass a string (e.g. `"(genres = horror OR genres = mystery) AND director = 'Jordan Peele'"`) or an array (e.g. `[["genres = horror", "genres = mystery"], "director = 'Jordan Peele'"]`).
              *
              *     For [geo search](https://www.meilisearch.com/docs/learn/filtering_and_sorting/geosearch), use `_geoRadius(lat, lng, distance_in_meters)`, `_geoBoundingBox([lat,lng],[lat,lng])`, or `_geoPolygon([lat,lng], ...)` (GeoJSON only for polygon).
+             *
+             *     Some filters require an experimental feature: `CONTAINS` requires `containsFilter`, filters on a foreign index require `foreignKeys`, `_shard` requires `network`, and `_vectors` requires `multimodal`. See [how to enable experimental features](https://www.meilisearch.com/docs/capabilities/platform/management/experimental_features).
              */
             filter?: unknown;
             /**
@@ -5182,7 +4905,8 @@ export interface components {
              */
             distinct?: string | null;
             facets?: null | components["schemas"]["AttributePatterns"];
-            matchingStrategy?: components["schemas"]["MatchingStrategy"];
+            /** @default last */
+            matchingStrategy: components["schemas"]["MatchingStrategy"];
             /**
              * @description Restrict the search to the listed attributes only.
              *
@@ -5193,8 +4917,7 @@ export interface components {
             attributesToSearchOn?: string[] | null;
             /**
              * Format: double
-             * @description Stop the search at the first document whose [ranking score](https://www.meilisearch.com/docs/learn/relevancy/ranking_score) is below this value (between 0.0 and 1.0).
-             *     All the documents after this document are excluded from the hits.
+             * @description Stop the search at the first document whose [ranking score](https://www.meilisearch.com/docs/learn/relevancy/ranking_score) is below this value (between 0.0 and 1.0). All the documents after this document are excluded from the hits.
              *
              *     Excluded hits do not count toward `estimatedTotalHits`, `totalHits`, or facet distribution.
              *
@@ -5228,8 +4951,9 @@ export interface components {
              * @description When true, the response includes document and query embeddings in each hit's `_vectors` field.
              *
              *     The `_vectors` field must be listed in [displayedAttributes](https://www.meilisearch.com/docs/reference/api/settings/update-all-settings#body-displayed-attributes-one-of-0) for it to appear.
+             * @default false
              */
-            retrieveVectors?: boolean;
+            retrieveVectors: boolean;
             /**
              * @description For [multimodal search](https://www.meilisearch.com/docs/learn/ai_powered_search/image_search_with_multimodal_embeddings): provide data (e.g. image, text) that populates a single search fragment configured in index settings.
              *
@@ -5238,11 +4962,15 @@ export interface components {
              *     An embedder is required; this parameter is incompatible with `vector`.
              *
              *     POST only.
+             *
+             *     Requires the `multimodal` experimental feature. See [how to enable experimental features](https://www.meilisearch.com/docs/capabilities/platform/management/experimental_features).
              */
             media?: unknown;
             personalize?: null | components["schemas"]["Personalize"];
             /**
-             * @description When `true`, runs the query on the whole network (all shards covered exactly once).
+             * @description Requires the `network` experimental feature. See [how to enable experimental features](https://www.meilisearch.com/docs/capabilities/platform/management/experimental_features).
+             *
+             *     When `true`, runs the query on the whole network (all shards covered exactly once).
              *
              *     When `false`, the query runs locally.
              *
@@ -5250,12 +4978,6 @@ export interface components {
              *
              *     - If the instance has sharding enabled (has a leader), defaults to `true`.
              *     - Otherwise defaults to `false`.
-             *
-             *     It also requires the `network` [experimental feature](http://localhost:3000/reference/api/experimental-features/configure-experimental-features).
-             *
-             *     Values: `true` = use the whole network; `false` = local, default = see above.
-             *
-             *     When using the network, the index must exist with compatible settings on all remotes.
              */
             useNetwork?: boolean | null;
             /**
@@ -5264,16 +4986,21 @@ export interface components {
              *     See [ranking score](https://www.meilisearch.com/docs/learn/relevancy/ranking_score).
              *
              *     The `sort` ranking rule does not affect the value of `_rankingScore`.
+             * @default false
              */
-            showRankingScore?: boolean;
+            showRankingScore: boolean;
             /**
              * @description When true, each document includes `_rankingScoreDetails`, which breaks down the score contribution of each [ranking rule](https://www.meilisearch.com/docs/learn/relevancy/ranking_rules).
              *
              *     Useful for debugging relevancy.
+             * @default false
              */
-            showRankingScoreDetails?: boolean;
-            /** @description When true, the response includes a `performanceDetails` object with a timing breakdown of the query processing. */
-            showPerformanceDetails?: boolean;
+            showRankingScoreDetails: boolean;
+            /**
+             * @description When true, the response includes a `performanceDetails` object with a timing breakdown of the query processing.
+             * @default false
+             */
+            showPerformanceDetails: boolean;
             inlineRule?: null | components["schemas"]["InlineDynamicSearchRule"];
         };
         /** @description A `SearchQuery` + an index UID and optional FederationOptions. */
@@ -5294,35 +5021,47 @@ export interface components {
             attributesToRetrieve?: string[] | null;
             /** @description Attributes whose values have to be cropped */
             attributesToCrop?: string[] | null;
-            /** @description Maximum length of cropped value in words */
-            cropLength?: number;
-            /** @description String marking crop boundaries */
-            cropMarker?: string;
+            /**
+             * @description Maximum length of cropped value in words
+             * @default 10
+             */
+            cropLength: number;
+            /**
+             * @description String marking crop boundaries
+             * @default …
+             */
+            cropMarker: string;
             /** @description Highlight matching terms contained in an attribute */
             attributesToHighlight?: string[] | null;
-            /** @description String inserted at the start of a highlighted term */
-            highlightPreTag?: string;
-            /** @description String inserted at the end of a highlighted term */
-            highlightPostTag?: string;
-            /** @description Return matching terms location */
-            showMatchesPosition?: boolean;
+            /**
+             * @description String inserted at the start of a highlighted term
+             * @default <em>
+             */
+            highlightPreTag: string;
+            /**
+             * @description String inserted at the end of a highlighted term
+             * @default </em>
+             */
+            highlightPostTag: string;
+            /**
+             * @description Return matching terms location
+             * @default false
+             */
+            showMatchesPosition: boolean;
             /** @description Filter queries by an attribute's value */
             filter?: unknown;
             /** @description Sort search results by an attribute's value */
             sort?: string[] | null;
-            /**
-             * @description Restrict search to documents with unique values of specified
-             *     attribute
-             */
+            /** @description Restrict search to documents with unique values of specified attribute */
             distinct?: string | null;
             facets?: null | components["schemas"]["AttributePatterns"];
-            matchingStrategy?: components["schemas"]["MatchingStrategy"];
+            /** @default last */
+            matchingStrategy: components["schemas"]["MatchingStrategy"];
             /** @description Restrict search to the specified attributes */
             attributesToSearchOn?: string[] | null;
             /**
              * Format: double
-             * @description Stop the search at the first document whose [ranking score](https://www.meilisearch.com/docs/learn/relevancy/ranking_score) is below this value (between 0.0 and 1.0).
-             *     All the documents after this document are excluded from the hits.
+             * @description Stop the search at the first document whose [ranking score](https://www.meilisearch.com/docs/learn/relevancy/ranking_score) is below this value (between 0.0 and 1.0). All the documents after this document are excluded from the hits.
              *
              *     Excluded hits do not count toward `estimatedTotalHits`, `totalHits`, or facet distribution.
              *
@@ -5334,13 +5073,22 @@ export interface components {
             hybrid?: null | components["schemas"]["HybridQuery"];
             /** @description Search using a custom query vector */
             vector?: number[] | null;
-            /** @description Return document and query vector data */
-            retrieveVectors?: boolean;
-            /** @description Perform AI-powered search queries with multimodal content */
+            /**
+             * @description Return document and query vector data
+             * @default false
+             */
+            retrieveVectors: boolean;
+            /**
+             * @description Perform AI-powered search queries with multimodal content
+             *
+             *     Requires the `multimodal` experimental feature. See [how to enable experimental features](https://www.meilisearch.com/docs/capabilities/platform/management/experimental_features).
+             */
             media?: unknown;
             personalize?: null | components["schemas"]["Personalize"];
             /**
-             * @description When `true`, runs the query on the whole network (all shards covered exactly once).
+             * @description Requires the `network` experimental feature. See [how to enable experimental features](https://www.meilisearch.com/docs/capabilities/platform/management/experimental_features).
+             *
+             *     When `true`, runs the query on the whole network (all shards covered exactly once).
              *
              *     When `false`, the query runs locally.
              *
@@ -5348,24 +5096,23 @@ export interface components {
              *
              *     - If the instance has sharding enabled (has a leader), defaults to `true`.
              *     - Otherwise defaults to `false`.
-             *
-             *     It also requires the `network` [experimental feature](http://localhost:3000/reference/api/experimental-features/configure-experimental-features).
-             *
-             *     Values: `true` = use the whole network; `false` = local, default = see above.
-             *
-             *     When using the network, the index must exist with compatible settings on all remotes.
              */
             useNetwork?: boolean | null;
-            /** @description Display the global ranking score of a document */
-            showRankingScore?: boolean;
-            /** @description Adds a detailed global ranking score field */
-            showRankingScoreDetails?: boolean;
+            /**
+             * @description Display the global ranking score of a document
+             * @default false
+             */
+            showRankingScore: boolean;
+            /**
+             * @description Adds a detailed global ranking score field
+             * @default false
+             */
+            showRankingScoreDetails: boolean;
             /** @description Adds a detailed performance details field */
             showPerformanceDetails?: boolean | null;
             federationOptions?: null | components["schemas"]["FederationOptions"];
             inlineRule?: null | components["schemas"]["InlineDynamicSearchRule"];
         };
-        /** @description Search response containing matching documents and metadata. */
         SearchResult: components["schemas"]["HitsInfo"] & {
             /**
              * @description Matching documents.
@@ -5526,9 +5273,7 @@ export interface components {
                  *     - Mandatory for `rest`. Optional for `openAi` and `ollama`.
                  *     - 🌱 When modified for `openAi``, embeddings are never regenerated
                  *     - 🏗️ When modified for `ollama` and `rest`, embeddings are always regenerated
-                 *     - If targetting URL resolving to a non-global IP (such as `localhost`), make sure that
-                 *       `--experimental-allowed-ip-networks` allows it. For details on how use this parameter,
-                 *       refer to [this documentation](https://www.meilisearch.com/docs/learn/self_hosted/configure_meilisearch_at_launch#allow-requests-to-private-networks).
+                 *     - If targetting URL resolving to a non-global IP (such as `localhost`), make sure that `--experimental-allowed-ip-networks` allows it. For details on how use this parameter, refer to [this documentation](https://www.meilisearch.com/docs/learn/self_hosted/configure_meilisearch_at_launch#allow-requests-to-private-networks).
                  * @example http://localhost:11434/api/embeddings
                  */
                 url?: string | null;
@@ -5541,6 +5286,8 @@ export interface components {
                  *
                  *     - 🏗️ When a fragment is deleted by passing `null` to its name, the corresponding embeddings are removed from documents.
                  *     - 🏗️ When a fragment is modified, the corresponding embeddings are regenerated if their rendered version changes.
+                 *
+                 *     Requires the `multimodal` experimental feature. See [how to enable experimental features](https://www.meilisearch.com/docs/capabilities/platform/management/experimental_features).
                  * @default {}
                  */
                 indexingFragments: {
@@ -5554,6 +5301,8 @@ export interface components {
                  *     See also [Image search with multimodal embeddings](https://www.meilisearch.com/docs/learn/ai_powered_search/image_search_with_multimodal_embeddings)
                  *
                  *     - 🌱 Changing the value of this parameter never regenerates embeddings
+                 *
+                 *     Requires the `multimodal` experimental feature. See [how to enable experimental features](https://www.meilisearch.com/docs/capabilities/platform/management/experimental_features).
                  * @default {}
                  */
                 searchFragments: {
@@ -5595,13 +5344,13 @@ export interface components {
         /**
          * @description Index settings: every option you can configure for search and index behavior.
          *
-         *     Used as the request body for PATCH settings. Only the fields you send are updated; pass `null` to reset a setting to its default.
-         *
          *     See also: [Configuring index settings on the Cloud](https://www.meilisearch.com/docs/learn/configuration/configuring_index_settings).
          */
         Settings_Checked: {
             /**
-             * @description Fields returned in search results. Affects only search endpoints, not get-document endpoints. See [displayed and searchable attributes](https://www.meilisearch.com/docs/learn/relevancy/displayed_searchable_attributes).
+             * @description Fields returned in search results. Affects only search endpoints, not get-document endpoints.
+             *
+             *     See [displayed and searchable attributes](https://www.meilisearch.com/docs/learn/relevancy/displayed_searchable_attributes).
              * @default [
              *       "*"
              *     ]
@@ -5614,7 +5363,9 @@ export interface components {
              */
             displayedAttributes: string[] | null;
             /**
-             * @description Fields searched for query words, in order of importance. Defines [attribute ranking order](https://www.meilisearch.com/docs/learn/relevancy/attribute_ranking_order). See [displayed and searchable attributes](https://www.meilisearch.com/docs/learn/relevancy/displayed_searchable_attributes).
+             * @description Fields searched for query words, in order of importance. Defines [attribute ranking order](https://www.meilisearch.com/docs/learn/relevancy/attribute_ranking_order).
+             *
+             *     See [displayed and searchable attributes](https://www.meilisearch.com/docs/learn/relevancy/displayed_searchable_attributes).
              * @default [
              *       "*"
              *     ]
@@ -5655,6 +5406,8 @@ export interface components {
             sortableAttributes: string[] | null;
             /**
              * @description Foreign keys to use for cross-index filtering search.
+             *
+             *     Requires the `foreignKeys` experimental feature. See [how to enable experimental features](https://www.meilisearch.com/docs/capabilities/platform/management/experimental_features).
              * @example [
              *       {
              *         "foreignIndexUid": "products",
@@ -5732,7 +5485,9 @@ export interface components {
                 [key: string]: string[];
             } | null;
             /**
-             * @description Field whose value must be unique in the returned documents. One document per distinct value. See [distinct attribute](https://www.meilisearch.com/docs/learn/relevancy/distinct_attribute).
+             * @description Field whose value must be unique in the returned documents. One document per distinct value.
+             *
+             *     See [distinct attribute](https://www.meilisearch.com/docs/learn/relevancy/distinct_attribute).
              * @example sku
              */
             distinctAttribute?: string | null;
@@ -5825,13 +5580,13 @@ export interface components {
         /**
          * @description Index settings: every option you can configure for search and index behavior.
          *
-         *     Used as the request body for PATCH settings. Only the fields you send are updated; pass `null` to reset a setting to its default.
-         *
          *     See also: [Configuring index settings on the Cloud](https://www.meilisearch.com/docs/learn/configuration/configuring_index_settings).
          */
         Settings_Unchecked: {
             /**
-             * @description Fields returned in search results. Affects only search endpoints, not get-document endpoints. See [displayed and searchable attributes](https://www.meilisearch.com/docs/learn/relevancy/displayed_searchable_attributes).
+             * @description Fields returned in search results. Affects only search endpoints, not get-document endpoints.
+             *
+             *     See [displayed and searchable attributes](https://www.meilisearch.com/docs/learn/relevancy/displayed_searchable_attributes).
              * @default [
              *       "*"
              *     ]
@@ -5844,7 +5599,9 @@ export interface components {
              */
             displayedAttributes: string[] | null;
             /**
-             * @description Fields searched for query words, in order of importance. Defines [attribute ranking order](https://www.meilisearch.com/docs/learn/relevancy/attribute_ranking_order). See [displayed and searchable attributes](https://www.meilisearch.com/docs/learn/relevancy/displayed_searchable_attributes).
+             * @description Fields searched for query words, in order of importance. Defines [attribute ranking order](https://www.meilisearch.com/docs/learn/relevancy/attribute_ranking_order).
+             *
+             *     See [displayed and searchable attributes](https://www.meilisearch.com/docs/learn/relevancy/displayed_searchable_attributes).
              * @default [
              *       "*"
              *     ]
@@ -5885,6 +5642,8 @@ export interface components {
             sortableAttributes: string[] | null;
             /**
              * @description Foreign keys to use for cross-index filtering search.
+             *
+             *     Requires the `foreignKeys` experimental feature. See [how to enable experimental features](https://www.meilisearch.com/docs/capabilities/platform/management/experimental_features).
              * @example [
              *       {
              *         "foreignIndexUid": "products",
@@ -5962,7 +5721,9 @@ export interface components {
                 [key: string]: string[];
             } | null;
             /**
-             * @description Field whose value must be unique in the returned documents. One document per distinct value. See [distinct attribute](https://www.meilisearch.com/docs/learn/relevancy/distinct_attribute).
+             * @description Field whose value must be unique in the returned documents. One document per distinct value.
+             *
+             *     See [distinct attribute](https://www.meilisearch.com/docs/learn/relevancy/distinct_attribute).
              * @example sku
              */
             distinctAttribute?: string | null;
@@ -6055,8 +5816,7 @@ export interface components {
         /**
          * @description Configuration for a named shard of the network
          *
-         *     Documents are distributed among the various declared shards.
-         *     Remotes own shards, meaning they own the documents that belong to these shards.
+         *     Documents are distributed among the various declared shards. Remotes own shards, meaning they own the documents that belong to these shards.
          */
         Shard: {
             /**
@@ -6082,8 +5842,7 @@ export interface components {
              *     - The remotes may or may not be part of the network's configuration
              *     - Setting this to non-`null` will remove the listed remotes from the list of owners of this shard.
              *     - `remotes` and `addRemotes` are applied before `removeRemotes`
-             *     - Remotes removed from the configuration are automatically removed from all shards and it is not necessary
-             *       to explicitly pass them as `removeRemotes`.
+             *     - Remotes removed from the configuration are automatically removed from all shards and it is not necessary to explicitly pass them as `removeRemotes`.
              */
             removeRemotes?: string[] | null;
         };
@@ -6107,21 +5866,32 @@ export interface components {
             embedder: string;
             /** @description Attributes to display in the returned documents */
             attributesToRetrieve?: string[] | null;
-            /** @description Return document vector data */
-            retrieveVectors?: boolean;
-            /** @description Display the global ranking score of a document */
-            showRankingScore?: boolean;
-            /** @description Adds a detailed global ranking score field */
-            showRankingScoreDetails?: boolean;
-            /** @description Adds a detailed performance details field */
-            showPerformanceDetails?: boolean;
+            /**
+             * @description Return document vector data
+             * @default false
+             */
+            retrieveVectors: boolean;
+            /**
+             * @description Display the global ranking score of a document
+             * @default false
+             */
+            showRankingScore: boolean;
+            /**
+             * @description Adds a detailed global ranking score field
+             * @default false
+             */
+            showRankingScoreDetails: boolean;
+            /**
+             * @description Adds a detailed performance details field
+             * @default false
+             */
+            showPerformanceDetails: boolean;
             /**
              * Format: double
              * @description Excludes results with low ranking scores
              */
             rankingScoreThreshold?: number;
         };
-        /** @description Response containing similar documents */
         SimilarResult: components["schemas"]["HitsInfo"] & {
             /** @description Results of the query */
             hits: components["schemas"]["SearchHit"][];
@@ -6135,7 +5905,6 @@ export interface components {
         Size: number | string;
         /** @enum {string} */
         SizeFormat: "human" | "raw";
-        /** @description Global statistics for the Meilisearch instance */
         Stats: {
             /** @description Total disk space used by the database in bytes */
             databaseSize: components["schemas"]["Size"];
@@ -6143,8 +5912,7 @@ export interface components {
             usedDatabaseSize: components["schemas"]["Size"];
             /**
              * Format: date-time
-             * @description Date of the last update in RFC 3339 format. Null if no update has been
-             *     processed
+             * @description Date of the last update in RFC 3339 format. Null if no update has been processed
              */
             lastUpdate?: string | null;
             /** @description Statistics for each index */
@@ -6234,9 +6002,7 @@ export interface components {
              *     - Mandatory for `rest`. Optional for `openAi` and `ollama`.
              *     - 🌱 When modified for `openAi``, embeddings are never regenerated
              *     - 🏗️ When modified for `ollama` and `rest`, embeddings are always regenerated
-             *     - If targetting URL resolving to a non-global IP (such as `localhost`), make sure that
-             *       `--experimental-allowed-ip-networks` allows it. For details on how use this parameter,
-             *       refer to [this documentation](https://www.meilisearch.com/docs/learn/self_hosted/configure_meilisearch_at_launch#allow-requests-to-private-networks).
+             *     - If targetting URL resolving to a non-global IP (such as `localhost`), make sure that `--experimental-allowed-ip-networks` allows it. For details on how use this parameter, refer to [this documentation](https://www.meilisearch.com/docs/learn/self_hosted/configure_meilisearch_at_launch#allow-requests-to-private-networks).
              * @example http://localhost:11434/api/embeddings
              */
             url?: string | null;
@@ -6250,6 +6016,8 @@ export interface components {
              *     - Only available for `indexingEmbedder`, not `searchEmbedder`.
              *     - 🏗️ When a fragment is deleted by passing `null` to its name, the corresponding embeddings are removed from documents.
              *     - 🏗️ When a fragment is modified, the corresponding embeddings are regenerated if their rendered version changes.
+             *
+             *     Requires the `multimodal` experimental feature. See [how to enable experimental features](https://www.meilisearch.com/docs/capabilities/platform/management/experimental_features).
              * @default {}
              */
             indexingFragments: {
@@ -6263,6 +6031,8 @@ export interface components {
              *     See also [Image search with multimodal embeddings](https://www.meilisearch.com/docs/learn/ai_powered_search/image_search_with_multimodal_embeddings)
              *
              *     - 🌱 Changing the value of this parameter never regenerates embeddings
+             *
+             *     Requires the `multimodal` experimental feature. See [how to enable experimental features](https://www.meilisearch.com/docs/capabilities/platform/management/experimental_features).
              * @default {}
              */
             searchFragments: {
@@ -6297,7 +6067,6 @@ export interface components {
                 [key: string]: string;
             } | null;
         };
-        /** @description A summarized view of a task, returned when a task is enqueued */
         SummarizedTaskView: {
             /**
              * Format: u-int32
@@ -6306,10 +6075,7 @@ export interface components {
             taskUid: number;
             /** @description Unique identifier of the targeted index. Null for global tasks. */
             indexUid?: string | null;
-            /**
-             * @description Status of the task. Possible values are `enqueued`, `processing`,
-             *     `succeeded`, `failed`, and `canceled`.
-             */
+            /** @description Status of the task. Possible values are `enqueued`, `processing`, `succeeded`, `failed`, and `canceled`. */
             status: components["schemas"]["Status"];
             /** @description Type of operation performed by the task. */
             type: components["schemas"]["Kind"];
@@ -6318,18 +6084,18 @@ export interface components {
              * @description Date and time when the task was enqueued.
              */
             enqueuedAt: string;
-            /**
-             * @description Custom metadata attached to this task at creation. Use it to associate
-             *     tasks with external systems or add application-specific information.
-             */
+            /** @description Custom metadata attached to this task at creation. Use it to associate tasks with external systems or add application-specific information. */
             customMetadata?: string | null;
         };
         /** @description Request body for swapping two indexes */
         SwapIndexesPayload: {
             /** @description Array of the two index names to be swapped */
             indexes: components["schemas"]["IndexUid"][];
-            /** @description If true, rename the first index to the second instead of swapping */
-            rename?: boolean;
+            /**
+             * @description If true, rename the first index to the second instead of swapping
+             * @default false
+             */
+            rename: boolean;
         };
         TaskCompactionSummary: {
             /** @description Size of the task queue database before compaction. */
@@ -6343,97 +6109,57 @@ export interface components {
             /** @description Error message if compaction failed. */
             errorMessage?: string | null;
         };
-        /**
-         * @description Represents the current state and details of an asynchronous task.
-         *
-         *     Tasks are created when you perform operations like adding documents,
-         *     updating settings, or creating indexes. Use this view to monitor task
-         *     progress and check for errors.
-         */
+        /** @description Represents the current state and details of an asynchronous task. */
         TaskView: {
             /**
              * Format: u-int32
-             * @description The unique sequential identifier assigned to this task. Task UIDs are
-             *     assigned in order of creation and can be used to retrieve specific
-             *     task information or track task dependencies.
+             * @description The unique sequential identifier assigned to this task. Task UIDs are assigned in order of creation and can be used to retrieve specific task information or track task dependencies.
              * @example 4312
              */
             uid: number;
             /**
              * Format: u-int32
-             * @description The unique identifier of the batch that processed this task. Multiple
-             *     tasks may share the same batch UID if they were processed together
-             *     for efficiency. This is `null` for tasks that haven't been processed.
+             * @description The unique identifier of the batch that processed this task. Multiple tasks may share the same batch UID if they were processed together for efficiency. This is `null` for tasks that haven't been processed.
              * @example 12
              */
             batchUid?: number | null;
-            /**
-             * @description The unique identifier of the index this task operates on. This is
-             *     `null` for global tasks like `dumpCreation` or `taskDeletion` that
-             *     don't target a specific index.
-             */
+            /** @description The unique identifier of the index this task operates on. This is `null` for global tasks like `dumpCreation` or `taskDeletion` that don't target a specific index. */
             indexUid?: string | null;
-            /**
-             * @description The current processing status of the task. Possible values are:
-             *     `enqueued` (waiting), `processing` (executing), `succeeded`,
-             *     `failed`, or `canceled`.
-             */
+            /** @description The current processing status of the task. Possible values are: `enqueued` (waiting), `processing` (executing), `succeeded`, `failed`, or `canceled`. */
             status: components["schemas"]["Status"];
-            /**
-             * @description The type of operation this task performs. Examples include
-             *     `documentAdditionOrUpdate`, `documentDeletion`, `settingsUpdate`,
-             *     `indexCreation`, `indexDeletion`, `dumpCreation`, etc.
-             */
+            /** @description The type of operation this task performs. Examples include `documentAdditionOrUpdate`, `documentDeletion`, `settingsUpdate`, `indexCreation`, `indexDeletion`, `dumpCreation`, etc. */
             type: components["schemas"]["Kind"];
             /**
              * Format: u-int32
-             * @description If this task was canceled, this field contains the UID of the
-             *     `taskCancelation` task that canceled it. This is `null` for tasks
-             *     that were not canceled.
+             * @description If this task was canceled, this field contains the UID of the `taskCancelation` task that canceled it. This is `null` for tasks that were not canceled.
              * @example 4326
              */
             canceledBy?: number | null;
-            /**
-             * @description Contains type-specific information about the task, such as the number
-             *     of documents processed, settings that were applied, or filters that
-             *     were used. The structure varies depending on the task type.
-             */
+            /** @description Contains type-specific information about the task, such as the number of documents processed, settings that were applied, or filters that were used. The structure varies depending on the task type. */
             details?: Record<string, never> | null;
             error?: null | components["schemas"]["ResponseError"];
             /**
-             * @description The total time spent processing this task, formatted as an ISO-8601
-             *     duration (e.g., `PT0.5S` for 0.5 seconds). This is `null` for tasks
-             *     that haven't finished processing yet.
-             * @example null
+             * @description The total time spent processing this task, formatted as an ISO-8601 duration (e.g., `PT0.5S` for 0.5 seconds). This is `null` for tasks that haven't finished processing yet.
+             * @example PT0.5S
              */
             duration?: string | null;
             /**
-             * @description The timestamp when this task was added to the queue, formatted as an
-             *     RFC 3339 date-time string. All tasks have an enqueued timestamp as
-             *     it's set when the task is created.
+             * @description The timestamp when this task was added to the queue, formatted as an RFC 3339 date-time string. All tasks have an enqueued timestamp as it's set when the task is created.
              * @example 2024-08-08_14:12:09.393Z
              */
             enqueuedAt: string;
             /**
-             * @description The timestamp when Meilisearch began processing this task, formatted
-             *     as an RFC 3339 date-time string. This is `null` for tasks that are
-             *     still in the queue waiting to be processed.
+             * @description The timestamp when Meilisearch began processing this task, formatted as an RFC 3339 date-time string. This is `null` for tasks that are still in the queue waiting to be processed.
              * @example 2024-08-08_14:12:09.393Z
              */
             startedAt?: string;
             /**
-             * @description The timestamp when this task finished processing (whether successfully
-             *     or with an error), formatted as an RFC 3339 date-time string. This is
-             *     `null` for tasks that haven't finished yet.
+             * @description The timestamp when this task finished processing (whether successfully or with an error), formatted as an RFC 3339 date-time string. This is `null` for tasks that haven't finished yet.
              * @example 2024-08-08_14:12:09.393Z
              */
             finishedAt?: string;
             network?: null | components["schemas"]["DbTaskNetwork"];
-            /**
-             * @description Custom metadata string that was attached to this task when it was
-             *     created. This can be used to associate tasks with external systems,
-             *     track task origins, or add any application-specific information.
-             */
+            /** @description Custom metadata string that was attached to this task when it was created. This can be used to associate tasks with external systems, track task origins, or add any application-specific information. */
             customMetadata?: string | null;
         };
         TimeCondition: {
@@ -6503,7 +6229,9 @@ export interface components {
              */
             disableOnAttributes: string[] | null;
             /**
-             * @description When true, typo tolerance is disabled on numeric tokens. For example, 123 will not match 132.
+             * @description When true, typo tolerance is disabled on numeric tokens.
+             *
+             *     For example, 123 will not match 132.
              * @default false
              * @example false
              */
@@ -6521,8 +6249,7 @@ export interface components {
         /** @description Request body for updating stderr log configuration */
         UpdateStderrLogs: {
             /**
-             * @description Log targets to filter. Format: code_part=log_level (e.g.,
-             *     milli=trace,actix_web=off)
+             * @description Log targets to filter. Format: code_part=log_level (e.g., milli=trace,actix_web=off)
              * @default info
              * @example milli=trace,index_scheduler,actix_web=off
              */
@@ -6537,7 +6264,6 @@ export interface components {
             /** @description The version of Meilisearch. */
             pkgVersion: string;
         };
-        /** @description Response containing a list of all registered webhooks. */
         WebhookResults: {
             /** @description All webhooks configured on the instance. Each entry includes UUID, URL, headers (authorization redacted), and editability. */
             results: components["schemas"]["WebhookWithMetadataRedactedAuthorization"][];
@@ -6559,7 +6285,6 @@ export interface components {
                 [key: string]: string;
             } | null;
         };
-        /** @description Webhook object with metadata and redacted authorization headers. */
         WebhookWithMetadataRedactedAuthorization: components["schemas"]["WebhookSettings"] & {
             /**
              * Format: uuid
@@ -6608,10 +6333,9 @@ export interface operations {
                  */
                 reverse?: boolean;
                 /**
-                 * @description Permits to filter tasks by their batch uid. By default, when the
-                 *     `batchUids` query parameter is not set, all task uids are returned.
-                 *     It's possible to specify several batch uids by separating them with
-                 *     the `,` character.
+                 * @description Permits to filter tasks by their batch uid.
+                 *
+                 *     By default, when the `batchUids` query parameter is not set, all task uids are returned. It's possible to specify several batch uids by separating them with the `,` character.
                  * @example [
                  *       1,
                  *       2,
@@ -6620,9 +6344,9 @@ export interface operations {
                  */
                 batchUids?: number[];
                 /**
-                 * @description Permits to filter tasks by their uid. By default, when the uids query
-                 *     parameter is not set, all task uids are returned. It's possible to
-                 *     specify several uids by separating them with the `,` character.
+                 * @description Permits to filter tasks by their uid.
+                 *
+                 *     By default, when the uids query parameter is not set, all task uids are returned. It's possible to specify several uids by separating them with the `,` character.
                  * @example [
                  *       231,
                  *       423,
@@ -6631,28 +6355,25 @@ export interface operations {
                  */
                 uids?: number[];
                 /**
-                 * @description Permits to filter tasks using the uid of the task that canceled them.
-                 *     It's possible to specify several task uids by separating them with
-                 *     the `,` character.
+                 * @description Permits to filter tasks using the uid of the task that canceled them. It's possible to specify several task uids by separating them with the `,` character.
                  * @example [
                  *       374
                  *     ]
                  */
                 canceledBy?: number[];
                 /**
-                 * @description Permits to filter tasks by their related type. By default, when `types`
-                 *     query parameter is not set, all task types are returned. It's possible
-                 *     to specify several types by separating them with the `,` character.
+                 * @description Permits to filter tasks by their related type.
+                 *
+                 *     By default, when `types` query parameter is not set, all task types are returned. It's possible to specify several types by separating them with the `,` character.
                  * @example [
                  *       "documentAdditionOrUpdate"
                  *     ]
                  */
                 types?: string[];
                 /**
-                 * @description Permits to filter tasks by their status. By default, when `statuses`
-                 *     query parameter is not set, all task statuses are returned. It's
-                 *     possible to specify several statuses by separating them with the `,`
-                 *     character.
+                 * @description Permits to filter tasks by their status.
+                 *
+                 *     By default, when `statuses` query parameter is not set, all task statuses are returned. It's possible to specify several statuses by separating them with the `,` character.
                  * @example [
                  *       "succeeded",
                  *       "failed",
@@ -6663,10 +6384,9 @@ export interface operations {
                  */
                 statuses?: components["schemas"]["Status"][];
                 /**
-                 * @description Permits to filter tasks by their related index. By default, when
-                 *     `indexUids` query parameter is not set, the tasks of all the indexes
-                 *     are returned. It is possible to specify several indexes by separating
-                 *     them with the `,` character.
+                 * @description Permits to filter tasks by their related index.
+                 *
+                 *     By default, when `indexUids` query parameter is not set, the tasks of all the indexes are returned. It is possible to specify several indexes by separating them with the `,` character.
                  * @example [
                  *       "movies",
                  *       "theater"
@@ -6674,38 +6394,32 @@ export interface operations {
                  */
                 indexUids?: string[];
                 /**
-                 * @description Permits to filter tasks based on their enqueuedAt time. Matches tasks
-                 *     enqueued after the given date. Supports RFC 3339 date format.
+                 * @description Permits to filter tasks based on their enqueuedAt time. Matches tasks enqueued after the given date. Supports RFC 3339 date format.
                  * @example 2024-08-08T16:37:09.971Z
                  */
                 afterEnqueuedAt?: string;
                 /**
-                 * @description Permits to filter tasks based on their enqueuedAt time. Matches tasks
-                 *     enqueued before the given date. Supports RFC 3339 date format.
+                 * @description Permits to filter tasks based on their enqueuedAt time. Matches tasks enqueued before the given date. Supports RFC 3339 date format.
                  * @example 2024-08-08T16:37:09.971Z
                  */
                 beforeEnqueuedAt?: string;
                 /**
-                 * @description Permits to filter tasks based on their startedAt time. Matches tasks
-                 *     started after the given date. Supports RFC 3339 date format.
+                 * @description Permits to filter tasks based on their startedAt time. Matches tasks started after the given date. Supports RFC 3339 date format.
                  * @example 2024-08-08T16:37:09.971Z
                  */
                 afterStartedAt?: string;
                 /**
-                 * @description Permits to filter tasks based on their startedAt time. Matches tasks
-                 *     started before the given date. Supports RFC 3339 date format.
+                 * @description Permits to filter tasks based on their startedAt time. Matches tasks started before the given date. Supports RFC 3339 date format.
                  * @example 2024-08-08T16:37:09.971Z
                  */
                 beforeStartedAt?: string;
                 /**
-                 * @description Permits to filter tasks based on their finishedAt time. Matches tasks
-                 *     finished after the given date. Supports RFC 3339 date format.
+                 * @description Permits to filter tasks based on their finishedAt time. Matches tasks finished after the given date. Supports RFC 3339 date format.
                  * @example 2024-08-08T16:37:09.971Z
                  */
                 afterFinishedAt?: string;
                 /**
-                 * @description Permits to filter tasks based on their finishedAt time. Matches tasks
-                 *     finished before the given date. Supports RFC 3339 date format.
+                 * @description Permits to filter tasks based on their finishedAt time. Matches tasks finished before the given date. Supports RFC 3339 date format.
                  * @example 2024-08-08T16:37:09.971Z
                  */
                 beforeFinishedAt?: string;
@@ -7119,7 +6833,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Start a conversation. */
+            /** @description The chat completion is returned. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -7908,10 +7622,9 @@ export interface operations {
                      *       "chatCompletions": false,
                      *       "multimodal": false,
                      *       "foreignKeys": false,
-                     *       "disableDocumentsFetchQueue": false,
                      *       "legacySearch": false,
-                     *       "renderRoute": false,
-                     *       "mcpRoute": false
+                     *       "mcpRoute": false,
+                     *       "ignoreEmbedderFailure": false
                      *     }
                      */
                     "application/json": components["schemas"]["RuntimeTogglableFeatures"];
@@ -7970,10 +7683,9 @@ export interface operations {
                      *       "chatCompletions": false,
                      *       "multimodal": false,
                      *       "foreignKeys": false,
-                     *       "disableDocumentsFetchQueue": false,
                      *       "legacySearch": false,
-                     *       "renderRoute": false,
-                     *       "mcpRoute": false
+                     *       "mcpRoute": false,
+                     *       "ignoreEmbedderFailure": false
                      *     }
                      */
                     "application/json": components["schemas"]["RuntimeTogglableFeatures"];
@@ -8056,7 +7768,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Instance is healthy. */
+            /** @description The instance is available. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -8065,6 +7777,20 @@ export interface operations {
                     /**
                      * @example {
                      *       "status": "available"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["HealthResponse"];
+                };
+            };
+            /** @description The instance needs to be restarted before it answers requests again, so `status` holds `mustRestart`. Compacting the task queue is one of the operations asking for such a restart. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "status": "mustRestart"
                      *     }
                      */
                     "application/json": components["schemas"]["HealthResponse"];
@@ -8468,50 +8194,42 @@ export interface operations {
         parameters: {
             query?: {
                 /**
-                 * @description Number of documents to skip in the response. Use this parameter
-                 *     together with `limit` to paginate through large document sets. For
-                 *     example, to get documents 21-40, set `offset=20` and `limit=20`.
-                 *     Defaults to `0`.
+                 * @description Number of documents to skip in the response. Use this parameter together with `limit` to paginate through large document sets.
+                 *
+                 *     For example, to get documents 21-40, set `offset=20` and `limit=20`.
                  */
                 offset?: number;
-                /**
-                 * @description Maximum number of documents to return in a single response. Use
-                 *     together with `offset` for pagination. Defaults to `20`.
-                 */
+                /** @description Maximum number of documents to return in a single response. Use together with `offset` for pagination. */
                 limit?: number;
                 /**
-                 * @description Comma-separated list of document attributes to include in the
-                 *     response. Use `*` to retrieve all attributes. By default, all
-                 *     attributes are returned. Example: `title,description,price`.
+                 * @description Comma-separated list of document attributes to include in the response. Use `*` to retrieve all attributes.
+                 *
+                 *     By default, all attributes are returned.
+                 *
+                 *     Example: `title,description,price`.
                  */
                 fields?: string[];
-                /**
-                 * @description When `true`, includes vector embeddings in the response for documents
-                 *     that have them. This is useful when you need to inspect or export
-                 *     vector data. Defaults to `false`.
-                 */
+                /** @description When `true`, includes vector embeddings in the response for documents that have them. This is useful when you need to inspect or export vector data. */
                 retrieveVectors?: boolean;
-                /**
-                 * @description Comma-separated list of document IDs to retrieve. Only documents with
-                 *     matching IDs will be returned. If not specified, all documents
-                 *     matching other criteria are returned.
-                 */
+                /** @description Comma-separated list of document IDs to retrieve. Only documents with matching IDs will be returned. If not specified, all documents matching other criteria are returned. */
                 ids?: string[];
                 /**
-                 * @description Filter expression to select which documents to return. Attributes must be added to the
-                 *     `filterableAttributes` index setting before they can be used in filters. Only accepts
-                 *     string expressions (not array syntax). Example: `genres = action AND rating > 4`.
+                 * @description Filter expression to select which documents to return. Attributes must be added to the `filterableAttributes` index setting before they can be used in filters. Only accepts string expressions (not array syntax).
+                 *
+                 *     Example: `genres = action AND rating > 4`.
                  * @example popularity > 1000
                  */
                 filter?: string;
                 /**
-                 * @description Attribute(s) to sort the documents by. Format: `attribute:asc` or
-                 *     `attribute:desc`. Multiple sort criteria can be comma-separated.
+                 * @description Attribute(s) to sort the documents by. Format: `attribute:asc` or `attribute:desc`. Multiple sort criteria can be comma-separated.
+                 *
                  *     Example: `price:asc,rating:desc`.
                  */
                 sort?: string;
                 /**
-                 * @description When `true`, runs the query on the whole network (all shards covered exactly once).
+                 * @description Requires the `network` experimental feature. See [how to enable experimental features](https://www.meilisearch.com/docs/capabilities/platform/management/experimental_features).
+                 *
+                 *     When `true`, runs the query on the whole network (all shards covered exactly once).
                  *
                  *     When `false`, the query runs locally.
                  *
@@ -8519,12 +8237,6 @@ export interface operations {
                  *
                  *     - If the instance has sharding enabled (has a leader), defaults to `true`.
                  *     - Otherwise defaults to `false`.
-                 *
-                 *     It also requires the `network` [experimental feature](http://localhost:3000/reference/api/experimental-features/configure-experimental-features).
-                 *
-                 *     Values: `true` = use the whole network; `false` = local, default = see above.
-                 *
-                 *     When using the network, the index must exist with compatible settings on all remotes.
                  */
                 useNetwork?: boolean;
             };
@@ -8612,32 +8324,22 @@ export interface operations {
         parameters: {
             query?: {
                 /**
-                 * @description The [primary key](https://www.meilisearch.com/docs/learn/getting_started/primary_key) field for uniquely identifying each document.
-                 *     This parameter is optional and can only be set the first time documents are added to an index.
-                 *     Subsequent attempts to specify it will be ignored if the primary key has already been set.
+                 * @description The [primary key](https://www.meilisearch.com/docs/learn/getting_started/primary_key) field for uniquely identifying each document. This parameter is optional and can only be set the first time documents are added to an index. Subsequent attempts to specify it will be ignored if the primary key has already been set.
                  * @example id
                  */
                 primaryKey?: string;
                 /**
-                 * @description Customize the CSV column delimiter when importing CSV documents. Must be a single ASCII
-                 *     character. Only valid when the content type is `text/csv`; using this parameter with
-                 *     `application/json` or `application/x-ndjson` will return an error. Default: `,`.
+                 * @description Customize the CSV column delimiter when importing CSV documents. Must be a single ASCII character. Only valid when the content type is `text/csv`; using this parameter with `application/json` or `application/x-ndjson` will return an error.
                  * @example ;
                  */
                 csvDelimiter?: string;
                 /**
-                 * @description A string that can be used to identify and filter tasks. This metadata
-                 *     is stored with the task and returned in task responses. Useful for
-                 *     tracking tasks from external systems or associating tasks with
-                 *     specific operations in your application.
+                 * @description A string that can be used to identify and filter tasks. This metadata is stored with the task and returned in task responses. Useful for tracking tasks from external systems or associating tasks with specific operations in your application.
                  * @example custom
                  */
                 customMetadata?: string;
                 /**
-                 * @description When set to `true`, only updates existing documents and skips creating
-                 *     new ones. Documents that don't already exist in the index will be
-                 *     ignored. This is useful for partial updates where you only want to
-                 *     modify existing records without adding new ones.
+                 * @description When set to `true`, only updates existing documents and skips creating new ones. Documents that don't already exist in the index will be ignored. This is useful for partial updates where you only want to modify existing records without adding new ones.
                  * @example true
                  */
                 skipCreation?: boolean;
@@ -8716,32 +8418,22 @@ export interface operations {
         parameters: {
             query?: {
                 /**
-                 * @description The [primary key](https://www.meilisearch.com/docs/learn/getting_started/primary_key) field for uniquely identifying each document.
-                 *     This parameter is optional and can only be set the first time documents are added to an index.
-                 *     Subsequent attempts to specify it will be ignored if the primary key has already been set.
+                 * @description The [primary key](https://www.meilisearch.com/docs/learn/getting_started/primary_key) field for uniquely identifying each document. This parameter is optional and can only be set the first time documents are added to an index. Subsequent attempts to specify it will be ignored if the primary key has already been set.
                  * @example id
                  */
                 primaryKey?: string;
                 /**
-                 * @description Customize the CSV column delimiter when importing CSV documents. Must be a single ASCII
-                 *     character. Only valid when the content type is `text/csv`; using this parameter with
-                 *     `application/json` or `application/x-ndjson` will return an error. Default: `,`.
+                 * @description Customize the CSV column delimiter when importing CSV documents. Must be a single ASCII character. Only valid when the content type is `text/csv`; using this parameter with `application/json` or `application/x-ndjson` will return an error.
                  * @example ;
                  */
                 csvDelimiter?: string;
                 /**
-                 * @description A string that can be used to identify and filter tasks. This metadata
-                 *     is stored with the task and returned in task responses. Useful for
-                 *     tracking tasks from external systems or associating tasks with
-                 *     specific operations in your application.
+                 * @description A string that can be used to identify and filter tasks. This metadata is stored with the task and returned in task responses. Useful for tracking tasks from external systems or associating tasks with specific operations in your application.
                  * @example custom
                  */
                 customMetadata?: string;
                 /**
-                 * @description When set to `true`, only updates existing documents and skips creating
-                 *     new ones. Documents that don't already exist in the index will be
-                 *     ignored. This is useful for partial updates where you only want to
-                 *     modify existing records without adding new ones.
+                 * @description When set to `true`, only updates existing documents and skips creating new ones. Documents that don't already exist in the index will be ignored. This is useful for partial updates where you only want to modify existing records without adding new ones.
                  * @example true
                  */
                 skipCreation?: boolean;
@@ -8820,10 +8512,7 @@ export interface operations {
         parameters: {
             query?: {
                 /**
-                 * @description A string that can be used to identify and filter tasks. This metadata
-                 *     is stored with the task and returned in task responses. Useful for
-                 *     tracking tasks from external systems or associating tasks with
-                 *     specific operations in your application.
+                 * @description A string that can be used to identify and filter tasks. This metadata is stored with the task and returned in task responses. Useful for tracking tasks from external systems or associating tasks with specific operations in your application.
                  * @example custom
                  */
                 customMetadata?: string;
@@ -8898,10 +8587,7 @@ export interface operations {
         parameters: {
             query?: {
                 /**
-                 * @description A string that can be used to identify and filter tasks. This metadata
-                 *     is stored with the task and returned in task responses. Useful for
-                 *     tracking tasks from external systems or associating tasks with
-                 *     specific operations in your application.
+                 * @description A string that can be used to identify and filter tasks. This metadata is stored with the task and returned in task responses. Useful for tracking tasks from external systems or associating tasks with specific operations in your application.
                  * @example custom
                  */
                 customMetadata?: string;
@@ -8980,10 +8666,7 @@ export interface operations {
         parameters: {
             query?: {
                 /**
-                 * @description A string that can be used to identify and filter tasks. This metadata
-                 *     is stored with the task and returned in task responses. Useful for
-                 *     tracking tasks from external systems or associating tasks with
-                 *     specific operations in your application.
+                 * @description A string that can be used to identify and filter tasks. This metadata is stored with the task and returned in task responses. Useful for tracking tasks from external systems or associating tasks with specific operations in your application.
                  * @example custom
                  */
                 customMetadata?: string;
@@ -9062,10 +8745,7 @@ export interface operations {
         parameters: {
             query?: {
                 /**
-                 * @description A string that can be used to identify and filter tasks. This metadata
-                 *     is stored with the task and returned in task responses. Useful for
-                 *     tracking tasks from external systems or associating tasks with
-                 *     specific operations in your application.
+                 * @description A string that can be used to identify and filter tasks. This metadata is stored with the task and returned in task responses. Useful for tracking tasks from external systems or associating tasks with specific operations in your application.
                  * @example custom
                  */
                 customMetadata?: string;
@@ -9237,21 +8917,23 @@ export interface operations {
         parameters: {
             query?: {
                 /**
-                 * @description Comma-separated list of document attributes to include in the
-                 *     response. Use `*` to retrieve all attributes. By default, all
-                 *     attributes listed in the `displayedAttributes` setting are returned.
+                 * @description Comma-separated list of document attributes to include in the response. Use `*` to retrieve all attributes.
+                 *
+                 *     By default, all attributes listed in the `displayedAttributes` setting are returned.
+                 *
                  *     Example: `title,description,price`.
                  */
                 fields?: string[];
                 /**
-                 * @description When `true`, includes the vector embeddings in the response for this
-                 *     document. This is useful when you need to inspect or export vector
-                 *     data. Note that this can significantly increase response size if the
-                 *     document has multiple embedders configured. Defaults to `false`.
+                 * @description When `true`, includes the vector embeddings in the response for this document. This is useful when you need to inspect or export vector data.
+                 *
+                 *     Note that this can significantly increase response size if the document has multiple embedders configured.
                  */
                 retrieveVectors?: boolean;
                 /**
-                 * @description When `true`, runs the query on the whole network (all shards covered exactly once).
+                 * @description Requires the `network` experimental feature. See [how to enable experimental features](https://www.meilisearch.com/docs/capabilities/platform/management/experimental_features).
+                 *
+                 *     When `true`, runs the query on the whole network (all shards covered exactly once).
                  *
                  *     When `false`, the query runs locally.
                  *
@@ -9259,12 +8941,6 @@ export interface operations {
                  *
                  *     - If the instance has sharding enabled (has a leader), defaults to `true`.
                  *     - Otherwise defaults to `false`.
-                 *
-                 *     It also requires the `network` [experimental feature](http://localhost:3000/reference/api/experimental-features/configure-experimental-features).
-                 *
-                 *     Values: `true` = use the whole network; `false` = local, default = see above.
-                 *
-                 *     When using the network, the index must exist with compatible settings on all remotes.
                  */
                 useNetwork?: boolean;
             };
@@ -9343,10 +9019,7 @@ export interface operations {
         parameters: {
             query?: {
                 /**
-                 * @description A string that can be used to identify and filter tasks. This metadata
-                 *     is stored with the task and returned in task responses. Useful for
-                 *     tracking tasks from external systems or associating tasks with
-                 *     specific operations in your application.
+                 * @description A string that can be used to identify and filter tasks. This metadata is stored with the task and returned in task responses. Useful for tracking tasks from external systems or associating tasks with specific operations in your application.
                  * @example custom
                  */
                 customMetadata?: string;
@@ -9817,8 +9490,6 @@ export interface operations {
                  *     **`all`**: Only returns documents that contain all query terms. Meilisearch does not relax the query even if fewer than `limit` documents match.
                  *
                  *     **`frequency`**: Returns documents containing all query terms first. If there are not enough, removes one term at a time starting with the word that is most frequent in the dataset, giving more weight to rarer terms (e.g. in "white cotton shirt", prioritizes documents containing "white" if "shirt" is very common).
-                 *
-                 *     Default: `last`.
                  */
                 matchingStrategy?: components["schemas"]["MatchingStrategy"];
                 /**
@@ -9830,8 +9501,7 @@ export interface operations {
                  */
                 attributesToSearchOn?: string[];
                 /**
-                 * @description Stop the search at the first document whose [ranking score](https://www.meilisearch.com/docs/learn/relevancy/ranking_score) is below this value (between 0.0 and 1.0).
-                 *     All the documents after this document are excluded from the hits.
+                 * @description Stop the search at the first document whose [ranking score](https://www.meilisearch.com/docs/learn/relevancy/ranking_score) is below this value (between 0.0 and 1.0). All the documents after this document are excluded from the hits.
                  *
                  *     Excluded hits do not count toward `estimatedTotalHits`, `totalHits`, or facet distribution.
                  *
@@ -9849,17 +9519,17 @@ export interface operations {
                  */
                 locales?: components["schemas"]["Locale"][];
                 /**
-                 * @description Name of the embedder for [hybrid search](https://www.meilisearch.com/docs/learn/ai_powered_search/getting_started_with_ai_search), which combines keyword and semantic search.
-                 *
-                 *     Must match an embedder configured in the index settings.
+                 * @description Name of the embedder used for [hybrid search](https://www.meilisearch.com/docs/learn/ai_powered_search/getting_started_with_ai_search). Must match an embedder configured in the index settings.
                  *
                  *     Required when `vector` or `hybridSemanticRatio` is set.
                  */
                 hybridEmbedder?: string;
                 /**
-                 * @description Balance between keyword and semantic search: 0.0 means keyword-only results, 1.0 means semantic-only.
+                 * @description Balance between keyword (0.0) and semantic (1.0) search.
                  *
                  *     When `q` is empty and this value is greater than 0, Meilisearch performs a pure semantic search.
+                 *
+                 *     Defaults to `0.5`.
                  *
                  *     Requires `hybridEmbedder` when set.
                  */
@@ -9891,15 +9561,11 @@ export interface operations {
                  */
                 personalizeUserContext?: string;
                 /**
-                 * @description When `true`, runs the query on the whole network (all shards covered, documents deduplicated across remotes).
+                 * @description Requires the `network` experimental feature. See [how to enable experimental features](https://www.meilisearch.com/docs/capabilities/platform/management/experimental_features).
+                 *
+                 *     When `true`, runs the query on the whole network (all shards covered, documents deduplicated across remotes).
                  *
                  *     When `false` or omitted, the query runs locally.
-                 *
-                 *     It also requires the `network` [experimental feature](http://localhost:3000/reference/api/experimental-features/configure-experimental-features).
-                 *
-                 *     Values: `true` = use the whole network; `false` or omitted = local (default).
-                 *
-                 *     When using the network, the index must exist with compatible settings on all remotes.
                  *
                  *     Documents with the same id are assumed identical for deduplication.
                  */
@@ -10107,7 +9773,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Returns all settings with their current or default values. Same structure as the PATCH request body. */
+            /** @description Returns all settings with their current or default values. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -15258,79 +14924,45 @@ export interface operations {
     similar_get: {
         parameters: {
             query: {
-                /**
-                 * @description The unique identifier ([primary key](https://www.meilisearch.com/docs/learn/getting_started/primary_key) value) of the target document.
-                 *     Meilisearch will find and return documents that are semantically
-                 *     similar to this document based on their vector embeddings. This is a
-                 *     required parameter.
-                 */
+                /** @description The unique identifier ([primary key](https://www.meilisearch.com/docs/learn/getting_started/primary_key) value) of the target document. Meilisearch will find and return documents that are semantically similar to this document based on their vector embeddings. This is a required parameter. */
                 id: string;
-                /**
-                 * @description The name of the embedder to use for finding similar documents. This
-                 *     must match one of the embedders configured in your index settings. The
-                 *     embedder determines how document similarity is calculated based on
-                 *     vector embeddings.
-                 */
+                /** @description The name of the embedder to use for finding similar documents. This must match one of the embedders configured in your index settings. The embedder determines how document similarity is calculated based on vector embeddings. */
                 embedder: string;
                 /**
-                 * @description Number of similar documents to skip in the response. Use together with
-                 *     `limit` for pagination through large result sets. For example, to get
-                 *     similar documents 21-40, set `offset=20` and `limit=20`. Defaults to
-                 *     `0`.
+                 * @description Number of similar documents to skip in the response. Use together with `limit` for pagination through large result sets.
+                 *
+                 *     For example, to get similar documents 21-40, set `offset=20` and `limit=20`.
                  */
                 offset?: number;
-                /**
-                 * @description Maximum number of similar documents to return in a single response. Use
-                 *     together with `offset` for pagination. Higher values return more
-                 *     results but may increase response time. Defaults to `20`.
-                 */
+                /** @description Maximum number of similar documents to return in a single response. Use together with `offset` for pagination. Higher values return more results but may increase response time. */
                 limit?: number;
                 /**
-                 * @description Comma-separated list of document attributes to include in the response.
-                 *     Use `*` to retrieve all attributes. By default, all attributes listed
-                 *     in the `displayedAttributes` setting are returned. Example:
-                 *     `title,description,price`.
+                 * @description Comma-separated list of document attributes to include in the response. Use `*` to retrieve all attributes.
+                 *
+                 *     By default, all attributes listed in the `displayedAttributes` setting are returned.
+                 *
+                 *     Example: `title,description,price`.
                  */
                 attributes_to_retrieve?: string[];
                 /**
-                 * @description When `true`, includes the vector embeddings for each returned document.
-                 *     Useful for debugging or when you need to inspect the vector data. Note
-                 *     that this can significantly increase response size. Defaults to
-                 *     `false`.
+                 * @description When `true`, includes the vector embeddings for each returned document. Useful for debugging or when you need to inspect the vector data.
+                 *
+                 *     Note that this can significantly increase response size.
                  */
                 retrieve_vectors?: boolean;
                 /**
-                 * @description Filter expression to narrow down which documents can be returned as
-                 *     similar. Uses the same syntax as search filters. Only documents
-                 *     matching this filter will be considered when finding similar documents.
+                 * @description Filter expression to narrow down which documents can be returned as similar. Uses the same syntax as search filters. Only documents matching this filter will be considered when finding similar documents.
+                 *
                  *     Example: `genres = action AND year > 2000`.
                  */
                 filter?: string;
-                /**
-                 * @description When `true`, includes a global `_rankingScore` field in each document
-                 *     showing how similar it is to the target document. The score is a value
-                 *     between 0 and 1, where higher values indicate greater similarity.
-                 *     Defaults to `false`.
-                 */
+                /** @description When `true`, includes a global `_rankingScore` field in each document showing how similar it is to the target document. The score is a value between 0 and 1, where higher values indicate greater similarity. */
                 show_ranking_score?: boolean;
-                /**
-                 * @description When `true`, includes a detailed `_rankingScoreDetails` object in each
-                 *     document breaking down how the similarity score was calculated. Useful
-                 *     for debugging and understanding why certain documents are considered
-                 *     more similar. Defaults to `false`.
-                 */
+                /** @description When `true`, includes a detailed `_rankingScoreDetails` object in each document breaking down how the similarity score was calculated. Useful for debugging and understanding why certain documents are considered more similar. */
                 show_ranking_score_details?: boolean;
-                /**
-                 * @description When `true`, includes a `_performanceDetails` object showing the
-                 *     performance details of the search.
-                 */
+                /** @description When `true`, includes a `_performanceDetails` object showing the performance details of the search. */
                 show_performance_details?: boolean;
-                /**
-                 * @description Minimum ranking score threshold (between 0.0 and 1.0) that documents
-                 *     must meet to be included in results. Documents with a similarity score
-                 *     below this threshold will be excluded. Useful for ensuring only highly
-                 *     similar documents are returned.
-                 */
+                /** @description Minimum ranking score threshold (between 0.0 and 1.0) that documents must meet to be included in results. Documents with a similarity score below this threshold will be excluded. Useful for ensuring only highly similar documents are returned. */
                 ranking_score_threshold?: number;
             };
             header?: never;
@@ -15597,9 +15229,9 @@ export interface operations {
     list_api_keys: {
         parameters: {
             query?: {
-                /** @description Number of keys to skip. Use with `limit` for pagination. Defaults to 0. */
+                /** @description Number of keys to skip. Use with `limit` for pagination. */
                 offset?: number;
-                /** @description Maximum number of keys to return. Use with `offset` for pagination. Defaults to 20. */
+                /** @description Maximum number of keys to return. Use with `offset` for pagination. */
                 limit?: number;
             };
             header?: never;
@@ -16756,10 +16388,9 @@ export interface operations {
                  */
                 reverse?: boolean;
                 /**
-                 * @description Permits to filter tasks by their batch uid. By default, when the
-                 *     `batchUids` query parameter is not set, all task uids are returned.
-                 *     It's possible to specify several batch uids by separating them with
-                 *     the `,` character.
+                 * @description Permits to filter tasks by their batch uid.
+                 *
+                 *     By default, when the `batchUids` query parameter is not set, all task uids are returned. It's possible to specify several batch uids by separating them with the `,` character.
                  * @example [
                  *       1,
                  *       2,
@@ -16768,9 +16399,9 @@ export interface operations {
                  */
                 batchUids?: number[];
                 /**
-                 * @description Permits to filter tasks by their uid. By default, when the uids query
-                 *     parameter is not set, all task uids are returned. It's possible to
-                 *     specify several uids by separating them with the `,` character.
+                 * @description Permits to filter tasks by their uid.
+                 *
+                 *     By default, when the uids query parameter is not set, all task uids are returned. It's possible to specify several uids by separating them with the `,` character.
                  * @example [
                  *       231,
                  *       423,
@@ -16779,28 +16410,25 @@ export interface operations {
                  */
                 uids?: number[];
                 /**
-                 * @description Permits to filter tasks using the uid of the task that canceled them.
-                 *     It's possible to specify several task uids by separating them with
-                 *     the `,` character.
+                 * @description Permits to filter tasks using the uid of the task that canceled them. It's possible to specify several task uids by separating them with the `,` character.
                  * @example [
                  *       374
                  *     ]
                  */
                 canceledBy?: number[];
                 /**
-                 * @description Permits to filter tasks by their related type. By default, when `types`
-                 *     query parameter is not set, all task types are returned. It's possible
-                 *     to specify several types by separating them with the `,` character.
+                 * @description Permits to filter tasks by their related type.
+                 *
+                 *     By default, when `types` query parameter is not set, all task types are returned. It's possible to specify several types by separating them with the `,` character.
                  * @example [
                  *       "documentAdditionOrUpdate"
                  *     ]
                  */
                 types?: string[];
                 /**
-                 * @description Permits to filter tasks by their status. By default, when `statuses`
-                 *     query parameter is not set, all task statuses are returned. It's
-                 *     possible to specify several statuses by separating them with the `,`
-                 *     character.
+                 * @description Permits to filter tasks by their status.
+                 *
+                 *     By default, when `statuses` query parameter is not set, all task statuses are returned. It's possible to specify several statuses by separating them with the `,` character.
                  * @example [
                  *       "succeeded",
                  *       "failed",
@@ -16811,10 +16439,9 @@ export interface operations {
                  */
                 statuses?: components["schemas"]["Status"][];
                 /**
-                 * @description Permits to filter tasks by their related index. By default, when
-                 *     `indexUids` query parameter is not set, the tasks of all the indexes
-                 *     are returned. It is possible to specify several indexes by separating
-                 *     them with the `,` character.
+                 * @description Permits to filter tasks by their related index.
+                 *
+                 *     By default, when `indexUids` query parameter is not set, the tasks of all the indexes are returned. It is possible to specify several indexes by separating them with the `,` character.
                  * @example [
                  *       "movies",
                  *       "theater"
@@ -16822,38 +16449,32 @@ export interface operations {
                  */
                 indexUids?: string[];
                 /**
-                 * @description Permits to filter tasks based on their enqueuedAt time. Matches tasks
-                 *     enqueued after the given date. Supports RFC 3339 date format.
+                 * @description Permits to filter tasks based on their enqueuedAt time. Matches tasks enqueued after the given date. Supports RFC 3339 date format.
                  * @example 2024-08-08T16:37:09.971Z
                  */
                 afterEnqueuedAt?: string;
                 /**
-                 * @description Permits to filter tasks based on their enqueuedAt time. Matches tasks
-                 *     enqueued before the given date. Supports RFC 3339 date format.
+                 * @description Permits to filter tasks based on their enqueuedAt time. Matches tasks enqueued before the given date. Supports RFC 3339 date format.
                  * @example 2024-08-08T16:37:09.971Z
                  */
                 beforeEnqueuedAt?: string;
                 /**
-                 * @description Permits to filter tasks based on their startedAt time. Matches tasks
-                 *     started after the given date. Supports RFC 3339 date format.
+                 * @description Permits to filter tasks based on their startedAt time. Matches tasks started after the given date. Supports RFC 3339 date format.
                  * @example 2024-08-08T16:37:09.971Z
                  */
                 afterStartedAt?: string;
                 /**
-                 * @description Permits to filter tasks based on their startedAt time. Matches tasks
-                 *     started before the given date. Supports RFC 3339 date format.
+                 * @description Permits to filter tasks based on their startedAt time. Matches tasks started before the given date. Supports RFC 3339 date format.
                  * @example 2024-08-08T16:37:09.971Z
                  */
                 beforeStartedAt?: string;
                 /**
-                 * @description Permits to filter tasks based on their finishedAt time. Matches tasks
-                 *     finished after the given date. Supports RFC 3339 date format.
+                 * @description Permits to filter tasks based on their finishedAt time. Matches tasks finished after the given date. Supports RFC 3339 date format.
                  * @example 2024-08-08T16:37:09.971Z
                  */
                 afterFinishedAt?: string;
                 /**
-                 * @description Permits to filter tasks based on their finishedAt time. Matches tasks
-                 *     finished before the given date. Supports RFC 3339 date format.
+                 * @description Permits to filter tasks based on their finishedAt time. Matches tasks finished before the given date. Supports RFC 3339 date format.
                  * @example 2024-08-08T16:37:09.971Z
                  */
                 beforeFinishedAt?: string;
@@ -16919,9 +16540,7 @@ export interface operations {
         parameters: {
             query?: {
                 /**
-                 * @description Permits to select tasks by their uid. When the `uids` query
-                 *     parameter is set to `*`, all task uids included. It's possible to
-                 *     specify several uids by separating them with the `,` character.
+                 * @description Permits to select tasks by their uid. When the `uids` query parameter is set to `*`, all task uids included. It's possible to specify several uids by separating them with the `,` character.
                  * @example [
                  *       231,
                  *       423,
@@ -16939,28 +16558,25 @@ export interface operations {
                  */
                 batchUids?: number[];
                 /**
-                 * @description Permits to filter tasks using the uid of the task that canceled them.
-                 *     It's possible to specify several task uids by separating them with
-                 *     the `,` character.
+                 * @description Permits to filter tasks using the uid of the task that canceled them. It's possible to specify several task uids by separating them with the `,` character.
                  * @example [
                  *       374
                  *     ]
                  */
                 canceledBy?: number[];
                 /**
-                 * @description Permits to filter tasks by their related type. By default, when `types`
-                 *     query parameter is not set, all task types are returned. It's possible
-                 *     to specify several types by separating them with the `,` character.
+                 * @description Permits to filter tasks by their related type.
+                 *
+                 *     By default, when `types` query parameter is not set, all task types are returned. It's possible to specify several types by separating them with the `,` character.
                  * @example [
                  *       "documentDeletion"
                  *     ]
                  */
                 types?: components["schemas"]["Kind"][];
                 /**
-                 * @description Permits to filter tasks by their status. By default, when `statuses`
-                 *     query parameter is not set, all task statuses are returned. It's
-                 *     possible to specify several statuses by separating them with the `,`
-                 *     character.
+                 * @description Permits to filter tasks by their status.
+                 *
+                 *     By default, when `statuses` query parameter is not set, all task statuses are returned. It's possible to specify several statuses by separating them with the `,` character.
                  * @example [
                  *       "succeeded",
                  *       "failed",
@@ -16969,10 +16585,9 @@ export interface operations {
                  */
                 statuses?: components["schemas"]["Status"][];
                 /**
-                 * @description Permits to filter tasks by their related index. By default, when
-                 *     `indexUids` query parameter is not set, the tasks of all the indexes
-                 *     are returned. It is possible to specify several indexes by separating
-                 *     them with the `,` character.
+                 * @description Permits to filter tasks by their related index.
+                 *
+                 *     By default, when `indexUids` query parameter is not set, the tasks of all the indexes are returned. It is possible to specify several indexes by separating them with the `,` character.
                  * @example [
                  *       "movies",
                  *       "theater"
@@ -16980,38 +16595,32 @@ export interface operations {
                  */
                 indexUids?: string[];
                 /**
-                 * @description Permits to filter tasks based on their enqueuedAt time. Matches tasks
-                 *     enqueued after the given date. Supports RFC 3339 date format.
+                 * @description Permits to filter tasks based on their enqueuedAt time. Matches tasks enqueued after the given date. Supports RFC 3339 date format.
                  * @example 2024-08-08T16:37:09.971Z
                  */
                 afterEnqueuedAt?: string;
                 /**
-                 * @description Permits to filter tasks based on their enqueuedAt time. Matches tasks
-                 *     enqueued before the given date. Supports RFC 3339 date format.
+                 * @description Permits to filter tasks based on their enqueuedAt time. Matches tasks enqueued before the given date. Supports RFC 3339 date format.
                  * @example 2024-08-08T16:37:09.971Z
                  */
                 beforeEnqueuedAt?: string;
                 /**
-                 * @description Permits to filter tasks based on their startedAt time. Matches tasks
-                 *     started after the given date. Supports RFC 3339 date format.
+                 * @description Permits to filter tasks based on their startedAt time. Matches tasks started after the given date. Supports RFC 3339 date format.
                  * @example 2024-08-08T16:37:09.971Z
                  */
                 afterStartedAt?: string;
                 /**
-                 * @description Permits to filter tasks based on their startedAt time. Matches tasks
-                 *     started before the given date. Supports RFC 3339 date format.
+                 * @description Permits to filter tasks based on their startedAt time. Matches tasks started before the given date. Supports RFC 3339 date format.
                  * @example 2024-08-08T16:37:09.971Z
                  */
                 beforeStartedAt?: string;
                 /**
-                 * @description Permits to filter tasks based on their finishedAt time. Matches tasks
-                 *     finished after the given date. Supports RFC 3339 date format.
+                 * @description Permits to filter tasks based on their finishedAt time. Matches tasks finished after the given date. Supports RFC 3339 date format.
                  * @example 2024-08-08T16:37:09.971Z
                  */
                 afterFinishedAt?: string;
                 /**
-                 * @description Permits to filter tasks based on their finishedAt time. Matches tasks
-                 *     finished before the given date. Supports RFC 3339 date format.
+                 * @description Permits to filter tasks based on their finishedAt time. Matches tasks finished before the given date. Supports RFC 3339 date format.
                  * @example 2024-08-08T16:37:09.971Z
                  */
                 beforeFinishedAt?: string;
@@ -17097,9 +16706,7 @@ export interface operations {
         parameters: {
             query?: {
                 /**
-                 * @description Permits to select tasks by their uid. When the `uids` query
-                 *     parameter is set to `*`, all task uids included. It's possible to
-                 *     specify several uids by separating them with the `,` character.
+                 * @description Permits to select tasks by their uid. When the `uids` query parameter is set to `*`, all task uids included. It's possible to specify several uids by separating them with the `,` character.
                  * @example [
                  *       231,
                  *       423,
@@ -17117,28 +16724,25 @@ export interface operations {
                  */
                 batchUids?: number[];
                 /**
-                 * @description Permits to filter tasks using the uid of the task that canceled them.
-                 *     It's possible to specify several task uids by separating them with
-                 *     the `,` character.
+                 * @description Permits to filter tasks using the uid of the task that canceled them. It's possible to specify several task uids by separating them with the `,` character.
                  * @example [
                  *       374
                  *     ]
                  */
                 canceledBy?: number[];
                 /**
-                 * @description Permits to filter tasks by their related type. By default, when `types`
-                 *     query parameter is not set, all task types are returned. It's possible
-                 *     to specify several types by separating them with the `,` character.
+                 * @description Permits to filter tasks by their related type.
+                 *
+                 *     By default, when `types` query parameter is not set, all task types are returned. It's possible to specify several types by separating them with the `,` character.
                  * @example [
                  *       "documentDeletion"
                  *     ]
                  */
                 types?: components["schemas"]["Kind"][];
                 /**
-                 * @description Permits to filter tasks by their status. By default, when `statuses`
-                 *     query parameter is not set, all task statuses are returned. It's
-                 *     possible to specify several statuses by separating them with the `,`
-                 *     character.
+                 * @description Permits to filter tasks by their status.
+                 *
+                 *     By default, when `statuses` query parameter is not set, all task statuses are returned. It's possible to specify several statuses by separating them with the `,` character.
                  * @example [
                  *       "succeeded",
                  *       "failed",
@@ -17147,10 +16751,9 @@ export interface operations {
                  */
                 statuses?: components["schemas"]["Status"][];
                 /**
-                 * @description Permits to filter tasks by their related index. By default, when
-                 *     `indexUids` query parameter is not set, the tasks of all the indexes
-                 *     are returned. It is possible to specify several indexes by separating
-                 *     them with the `,` character.
+                 * @description Permits to filter tasks by their related index.
+                 *
+                 *     By default, when `indexUids` query parameter is not set, the tasks of all the indexes are returned. It is possible to specify several indexes by separating them with the `,` character.
                  * @example [
                  *       "movies",
                  *       "theater"
@@ -17158,38 +16761,32 @@ export interface operations {
                  */
                 indexUids?: string[];
                 /**
-                 * @description Permits to filter tasks based on their enqueuedAt time. Matches tasks
-                 *     enqueued after the given date. Supports RFC 3339 date format.
+                 * @description Permits to filter tasks based on their enqueuedAt time. Matches tasks enqueued after the given date. Supports RFC 3339 date format.
                  * @example 2024-08-08T16:37:09.971Z
                  */
                 afterEnqueuedAt?: string;
                 /**
-                 * @description Permits to filter tasks based on their enqueuedAt time. Matches tasks
-                 *     enqueued before the given date. Supports RFC 3339 date format.
+                 * @description Permits to filter tasks based on their enqueuedAt time. Matches tasks enqueued before the given date. Supports RFC 3339 date format.
                  * @example 2024-08-08T16:37:09.971Z
                  */
                 beforeEnqueuedAt?: string;
                 /**
-                 * @description Permits to filter tasks based on their startedAt time. Matches tasks
-                 *     started after the given date. Supports RFC 3339 date format.
+                 * @description Permits to filter tasks based on their startedAt time. Matches tasks started after the given date. Supports RFC 3339 date format.
                  * @example 2024-08-08T16:37:09.971Z
                  */
                 afterStartedAt?: string;
                 /**
-                 * @description Permits to filter tasks based on their startedAt time. Matches tasks
-                 *     started before the given date. Supports RFC 3339 date format.
+                 * @description Permits to filter tasks based on their startedAt time. Matches tasks started before the given date. Supports RFC 3339 date format.
                  * @example 2024-08-08T16:37:09.971Z
                  */
                 beforeStartedAt?: string;
                 /**
-                 * @description Permits to filter tasks based on their finishedAt time. Matches tasks
-                 *     finished after the given date. Supports RFC 3339 date format.
+                 * @description Permits to filter tasks based on their finishedAt time. Matches tasks finished after the given date. Supports RFC 3339 date format.
                  * @example 2024-08-08T16:37:09.971Z
                  */
                 afterFinishedAt?: string;
                 /**
-                 * @description Permits to filter tasks based on their finishedAt time. Matches tasks
-                 *     finished before the given date. Supports RFC 3339 date format.
+                 * @description Permits to filter tasks based on their finishedAt time. Matches tasks finished before the given date. Supports RFC 3339 date format.
                  * @example 2024-08-08T16:37:09.971Z
                  */
                 beforeFinishedAt?: string;
@@ -17807,7 +17404,11 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Webhook updated successfully. Returns the webhook with metadata and redacted authorization headers. */
+            /**
+             * @description Webhook updated successfully.
+             *
+             *     Returns the webhook with metadata and redacted authorization headers.
+             */
             200: {
                 headers: {
                     [name: string]: unknown;

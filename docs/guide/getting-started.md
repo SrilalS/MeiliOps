@@ -1,6 +1,6 @@
 # Getting started
 
-MeiliOps is an admin console for [Meilisearch](https://www.meilisearch.com) servers, in the spirit of MongoDB Compass and pgAdmin. This page gets you started with the **desktop app**; to run it as a web app for a team, with single sign-on and roles, see [Web hosting](./hosted). It targets the **latest stable Meilisearch release** (currently v1.59) and supports **every release from v1.18**. On an older server, screens for features it doesn't have explain which version they need.
+MeiliOps is an admin console for [Meilisearch](https://www.meilisearch.com) servers, in the spirit of MongoDB Compass and pgAdmin. This page gets you started with the **desktop app**; to run it as a web app for a team, with single sign-on and roles, see [Web hosting](./hosted). It targets the **latest stable Meilisearch release** (currently v1.60) and supports **every release from v1.18**. On an older server, screens for features it doesn't have explain which version they need.
 
 ## Install
 

@@ -15,7 +15,7 @@ name: meiliops-demo
 
 services:
   meilisearch:
-    image: docker.io/getmeili/meilisearch:v1.59.0
+    image: docker.io/getmeili/meilisearch:v1.60.2
     # The two flags turn on the routes behind MeiliOps' Logs and Metrics screens.
     command: ["meilisearch", "--experimental-enable-logs-route", "--experimental-enable-metrics"]
     environment:

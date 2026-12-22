@@ -13,7 +13,7 @@
 <p align="center">
   <a href="https://github.com/SrilalS/MeiliOps/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/SrilalS/MeiliOps?color=ff5cb2&label=download" /></a>
   <a href="https://github.com/SrilalS/MeiliOps/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/SrilalS/MeiliOps/actions/workflows/ci.yml/badge.svg" /></a>
-  <img alt="Meilisearch stable API coverage" src="https://img.shields.io/badge/Meilisearch%201.59%20stable%20API-100%25-5468ff" />
+  <img alt="Meilisearch stable API coverage" src="https://img.shields.io/badge/Meilisearch%201.60%20stable%20API-100%25-5468ff" />
   <img alt="Status: beta" src="https://img.shields.io/badge/status-beta-f5a524" />
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-00c7b7" /></a>
 </p>
@@ -43,7 +43,7 @@ Self-hosted Meilisearch ships a search preview, but no admin tool, and no way to
 
 - 🔐 **Your keys never sit in a browser.** Hosted, they stay in the server's environment and it adds them to each request it forwards. On the desktop they go to Windows Credential Manager, macOS Keychain or the Secret Service. Nothing to paste into a web page, and no CORS to open on your Meilisearch.
 - 👥 **Built for a team.** People sign in with your identity provider (OpenID Connect, tested with Microsoft Entra ID). Their groups make them an admin or read-only, and read-only is enforced on the server, not just hidden in the UI. Every change is logged with who made it.
-- 🧭 **The whole stable API, checked.** Every stable Meilisearch operation has a screen (144 of 147 in v1.59; the other 3 are Enterprise-only and reachable from the built-in API console). CI fails the build when a new one doesn't. Works with Meilisearch 1.18 and newer.
+- 🧭 **The whole stable API, checked.** Every stable Meilisearch operation has a screen (144 of 147 in v1.60; the other 3 are Enterprise-only and reachable from the built-in API console). CI fails the build when a new one doesn't. Works with Meilisearch 1.18 and newer.
 - 🕵️ **No telemetry.** MeiliOps talks to your servers and, on the desktop, GitHub (update check, Meilisearch downloads). Nothing else. [Every host it contacts](https://srilals.github.io/MeiliOps/reference/security#network-access).
 
 ## Two ways to run it
@@ -127,7 +127,7 @@ From 0.4 on, MeiliOps updates itself: an **Update** button appears in the title 
 > [!NOTE]
 > Builds aren't code-signed yet. On Windows, choose **More info → Run anyway** in the SmartScreen prompt; on macOS, right-click the app and choose **Open** the first time. [More help](https://srilals.github.io/MeiliOps/guide/troubleshooting).
 
-MeiliOps supports **Meilisearch 1.18 and newer**, with full coverage of the latest stable release (currently 1.59). Features a server is too old for are marked with the version they need.
+MeiliOps supports **Meilisearch 1.18 and newer**, with full coverage of the latest stable release (currently 1.60). Features a server is too old for are marked with the version they need.
 
 ## Development
 
