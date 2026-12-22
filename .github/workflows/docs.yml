@@ -8,6 +8,11 @@ on:
     branches: [main]
     paths: ["docs/**", ".github/workflows/docs.yml"]
   workflow_dispatch:
+    inputs:
+      notify_all:
+        description: Tell IndexNow about every page (normally only the pages a push changed)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -49,3 +54,21 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  # Tells Bing and the other IndexNow search engines which pages changed (Google is not one of
+  # them). A failure here must not make the deploy look failed: the site is already live.
+  notify:
+    needs: deploy
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the script compares the commits before and after the push
+      - run: node .github/scripts/indexnow.mjs
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+          NOTIFY_ALL: ${{ inputs.notify_all }}
