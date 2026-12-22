@@ -23,7 +23,7 @@ services:
       MEILI_MASTER_KEY: demo-master-key-0123456789abcdef
 
   meiliops:
-    image: ghcr.io/srilals/meiliops-web:0.7.0
+    image: ghcr.io/srilals/meiliops-web:0.7.1
     ports:
       - "127.0.0.1:8098:8080"
       - "127.0.0.1:9099:9099" # the sign-in provider, which shares this container's network
@@ -48,7 +48,7 @@ services:
   # MeiliOps (which checks the sign-in) and for your browser (which shows the page). It uses
   # the MeiliOps image only because that image has Node.js.
   sign-in:
-    image: ghcr.io/srilals/meiliops-web:0.7.0
+    image: ghcr.io/srilals/meiliops-web:0.7.1
     network_mode: "service:meiliops"
     command: ["node", "/demo/mock-oidc.mjs"]
     environment:
@@ -62,7 +62,7 @@ services:
 
   # Loads the sample data once, then exits.
   seed:
-    image: ghcr.io/srilals/meiliops-web:0.7.0
+    image: ghcr.io/srilals/meiliops-web:0.7.1
     command: ["node", "/demo/seed.mjs"]
     environment:
       MEILI_URL: http://meilisearch:7700

@@ -1,6 +1,6 @@
 [package]
 name = "meiliops"
-version = "0.7.0"
+version = "0.7.1"
 description = "Native desktop admin app for Meilisearch"
 authors = ["MeiliOps contributors"]
 license = "MIT"
