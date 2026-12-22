@@ -1,3 +1,8 @@
+---
+title: "Search several Meilisearch indexes at once, search rules and chats"
+description: "Multi-search across indexes as you type, as one ranked list or index by index, plus Meilisearch search rules and chat workspaces."
+---
+
 # Search features
 
 Screens for the search features that span indexes or change how search behaves.

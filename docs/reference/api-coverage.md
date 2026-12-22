@@ -1,3 +1,8 @@
+---
+title: "Meilisearch API coverage in MeiliOps"
+description: "Which of Meilisearch's API operations have a screen in MeiliOps, by area, which need a newer server, and how CI keeps coverage of the stable API complete."
+---
+
 # API coverage
 
 MeiliOps aims to cover **100% of Meilisearch's stable API** for the latest stable release. Coverage is measured, not estimated: `npm run coverage` scans the source for every API call and compares it with the operations in Meilisearch's published OpenAPI spec.

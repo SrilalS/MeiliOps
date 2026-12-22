@@ -1,3 +1,8 @@
+---
+title: "Security of the MeiliOps desktop app"
+description: "Where MeiliOps stores API keys, every host it contacts, what it sends when it connects, how updates are verified, and what it does not collect."
+---
+
 # Security
 
 This page is about the **desktop app**. In hosted mode the keys live on the MeiliOps server and never reach the browser, people sign in with your identity provider, and the server enforces their role: see [Web hosting, Security details](../guide/hosted#security-details).

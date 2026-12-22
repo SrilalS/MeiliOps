@@ -1,3 +1,8 @@
+---
+title: "Updating MeiliOps for a new Meilisearch release"
+description: "The steps to bring MeiliOps up to a new Meilisearch version: new OpenAPI spec, regenerated types, and the checks that point at what changed."
+---
+
 # New Meilisearch versions
 
 MeiliOps targets the latest stable Meilisearch release. The API types are generated from the OpenAPI spec Meilisearch publishes with each release, so an update is mostly mechanical.

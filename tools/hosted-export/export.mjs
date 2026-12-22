@@ -195,6 +195,8 @@ run("npm", ["install", "--package-lock-only", "--ignore-scripts", "--no-audit", 
 
 const SITE = "https://srilals.github.io/MeiliOps";
 const hosting = read("docs/guide/hosted.md")
+  // The site's page title and description, which a plain Markdown viewer would show as text.
+  .replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n\s*/, "")
   // Links to other pages of the documentation site, which is not part of the export.
   .replace(/\]\(\.\/([^)#]+)(#[^)]*)?\)/g, (_m, page, hash = "") => `](${SITE}/guide/${page}${hash})`)
   .replace(/\]\(\.\.\/([^)#]+)(#[^)]*)?\)/g, (_m, page, hash = "") => `](${SITE}/${page}${hash})`)

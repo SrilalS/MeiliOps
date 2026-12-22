@@ -1,24 +1,44 @@
 import { defineConfig } from "vitepress";
 
 const repo = "https://github.com/SrilalS/MeiliOps";
+const site = "https://srilals.github.io/MeiliOps/";
+const siteDescription = "The admin console for self-hosted Meilisearch: a web app for a team with single sign-on and roles, or a small desktop app.";
 
 export default defineConfig({
   title: "MeiliOps",
-  description: "The admin console for self-hosted Meilisearch: a web app for a team with single sign-on and roles, or a small desktop app.",
+  description: siteDescription,
   // Served from GitHub Pages at https://srilals.github.io/MeiliOps/
   base: "/MeiliOps/",
   cleanUrls: true,
   lastUpdated: true,
+  // So search engines find every page. Each page says what it is about in its own
+  // frontmatter (`title`, `description`); the tags below repeat that for link previews.
+  sitemap: { hostname: site },
   head: [
     ["link", { rel: "icon", type: "image/svg+xml", href: "/MeiliOps/logo.svg" }],
     ["meta", { name: "theme-color", content: "#ff5cb2" }],
+    ["meta", { property: "og:site_name", content: "MeiliOps" }],
+    ["meta", { property: "og:type", content: "website" }],
+    ["meta", { property: "og:image", content: `${site}screenshots/documents.png` }],
+    ["meta", { name: "twitter:card", content: "summary_large_image" }],
   ],
+  transformHead({ pageData }) {
+    const path = pageData.relativePath.replace(/(^|\/)index\.md$/, "$1").replace(/\.md$/, "");
+    const title = pageData.frontmatter.layout === "home" ? "MeiliOps: the admin console for self-hosted Meilisearch" : `${pageData.title} | MeiliOps`;
+    return [
+      ["link", { rel: "canonical", href: site + path }],
+      ["meta", { property: "og:url", content: site + path }],
+      ["meta", { property: "og:title", content: title }],
+      ["meta", { property: "og:description", content: pageData.description || siteDescription }],
+    ];
+  },
   themeConfig: {
     logo: "/logo.svg",
     nav: [
       { text: "Guide", link: "/guide/getting-started", activeMatch: "/guide/" },
       { text: "Reference", link: "/reference/api-coverage", activeMatch: "/reference/" },
       { text: "Development", link: "/development/", activeMatch: "/development/" },
+      { text: "Notes", link: "/notes/", activeMatch: "/notes/" },
       { text: "Download", link: `${repo}/releases/latest` },
     ],
     sidebar: {
@@ -30,6 +50,7 @@ export default defineConfig({
             { text: "Connections", link: "/guide/connections" },
             { text: "Local instances", link: "/guide/local-instances" },
             { text: "Web hosting (Kubernetes)", link: "/guide/hosted" },
+            { text: "Access for a team", link: "/guide/team-access" },
           ],
         },
         {
@@ -67,6 +88,16 @@ export default defineConfig({
             { text: "API coverage", link: "/reference/api-coverage" },
             { text: "Security", link: "/reference/security" },
             { text: "Performance", link: "/reference/performance" },
+          ],
+        },
+      ],
+      "/notes/": [
+        {
+          text: "Notes",
+          items: [
+            { text: "All notes", link: "/notes/" },
+            { text: "API coverage, checked by CI", link: "/notes/api-coverage-in-ci" },
+            { text: "A map with no tile server", link: "/notes/map-without-tiles" },
           ],
         },
       ],

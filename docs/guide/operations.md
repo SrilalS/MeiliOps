@@ -1,3 +1,8 @@
+---
+title: "Meilisearch logs, metrics, dumps, snapshots and webhooks"
+description: "Server administration in MeiliOps: a Prometheus metrics dashboard, live logs, export to another instance, webhooks, dumps and snapshots, and experimental features."
+---
+
 # Operations
 
 Screens for running a Meilisearch server day to day.

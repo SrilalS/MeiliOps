@@ -1,3 +1,8 @@
+---
+title: "Edit Meilisearch index settings"
+description: "Every Meilisearch index setting in one place, with unsaved changes highlighted against the server, a warning before a change that re-indexes, and a tester for embedder templates."
+---
+
 # Index settings
 
 The **Settings** tab covers every index setting Meilisearch exposes, grouped the way the documentation groups them (attributes, relevancy, tokenization, facets and pagination, AI, and more).

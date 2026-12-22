@@ -1,3 +1,8 @@
+---
+title: "Contributing to MeiliOps"
+description: "Set up a development environment for MeiliOps (Node.js, Rust, Tauri 2, SolidJS), run it, and what CI checks."
+---
+
 # Contributing
 
 MeiliOps is MIT licensed and contributions are welcome. The whole app is **TypeScript**; you don't need to know Rust.

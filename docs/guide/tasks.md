@@ -1,3 +1,8 @@
+---
+title: "Watch Meilisearch tasks and batches"
+description: "Follow Meilisearch's task queue live: filter by status, type and index, see progress and errors, and cancel or delete tasks by filter."
+---
+
 # Tasks and batches
 
 Meilisearch processes every write (documents, settings, index operations) as an asynchronous **task**, and groups tasks into **batches**.

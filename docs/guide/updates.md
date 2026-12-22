@@ -1,3 +1,8 @@
+---
+title: "Updating MeiliOps"
+description: "How the MeiliOps desktop app updates itself with signed updates, how to update through winget, and how hosted mode is updated."
+---
+
 # Updates
 
 MeiliOps updates itself from its GitHub releases.

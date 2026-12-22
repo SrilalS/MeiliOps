@@ -1,3 +1,8 @@
+---
+title: "Appearance"
+description: "Light, dark and system themes in MeiliOps."
+---
+
 # Appearance
 
 ## Theme

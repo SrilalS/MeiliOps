@@ -1,3 +1,8 @@
+---
+title: "Size and memory use of MeiliOps"
+description: "Measured installer size and memory of the MeiliOps desktop app (Tauri, not Electron), and why the figures changed with WebView2 158."
+---
+
 # Performance
 
 MeiliOps is built to stay small and light. These numbers were measured on Windows 11 x64 with MeiliOps 0.7.0 on WebView2 158, summing memory across the **whole process tree** (the app plus every WebView2 process), which is how Task Manager's per-app total works.

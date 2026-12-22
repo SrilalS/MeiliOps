@@ -1,3 +1,8 @@
+---
+title: "A search playground for Meilisearch"
+description: "Try Meilisearch queries as you type: filters, sort, facets, hybrid and semantic search, ranking score details and similar documents."
+---
+
 # Search playground
 
 The **Search** tab runs real queries against an index, so you can see exactly what your users will get.

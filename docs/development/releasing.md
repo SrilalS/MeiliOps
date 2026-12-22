@@ -1,3 +1,8 @@
+---
+title: "Releasing MeiliOps"
+description: "The release steps for MeiliOps: version bump, tag, signed desktop builds, the signed container image, and the winget submission."
+---
+
 # Releasing
 
 Releases are built and published by GitHub Actions when a version tag is pushed.

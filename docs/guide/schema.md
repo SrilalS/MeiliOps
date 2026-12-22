@@ -1,3 +1,8 @@
+---
+title: "See the fields and types in a Meilisearch index"
+description: "MeiliOps analyses a sample of documents and shows each field's type, fill rate, value range and top values, with one click to make a field filterable."
+---
+
 # Schema
 
 Meilisearch is schemaless, which makes it easy to lose track of what's actually in an index. The **Schema** tab analyzes your documents and shows each field's shape, the way MongoDB Compass does.
