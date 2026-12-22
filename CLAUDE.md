@@ -42,7 +42,7 @@ No AI-DLC or other process frameworks: plan briefly, build, verify.
 | `.github/workflows/release.yml` | Tag `v*`: checks, draft release, builds (Windows NSIS, macOS arm64 + x64 DMG, Linux deb/rpm/AppImage), then the hosted image (`ghcr.io/srilals/meiliops-web`, amd64 + arm64), then publishes |
 | `.github/scripts/updater-manifest.mjs` | Writes the updater feed `latest.json` in the release's publish job (`--test` checks the file-name mapping) |
 | `.github/workflows/rust-cache.yml` | Keeps a compiled Rust dependency cache on `main` (on `Cargo.lock` changes + weekly) so releases start warm. Builds nothing that ships |
-| `.github/workflows/docs.yml` | Builds `docs/` (VitePress) and deploys it to GitHub Pages on changes to `main` |
+| `.github/workflows/docs.yml` | Builds `docs/` (VitePress) and deploys it to GitHub Pages on changes to `main`, then tells IndexNow (Bing and others, not Google) which pages changed (`.github/scripts/indexnow.mjs`, `--dry-run` to see the list). Its key is the public file `docs/public/<key>.txt`, not a secret: renaming or deleting it breaks the notification. Run the workflow by hand with `notify_all` to send every page |
 | `docs/` | User and developer documentation site. Screenshots in `docs/public/screenshots/`. Keep it in sync when features change. Every page starts with `title` and `description` frontmatter written for what people search for (the sidebar keeps its own short labels in `.vitepress/config.mts`, which also emits the sitemap, canonical and link-preview tags): a new page needs both. `docs/notes/` holds engineering write-ups; anything they quote from the code (line counts, limits, numbers) must be re-checked when that code changes |
 | `README.md` | Project front page (features, install, screenshots) |
 
