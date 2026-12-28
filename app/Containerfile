@@ -11,7 +11,7 @@
 
 # The build output (JS, HTML, CSS) is the same for every CPU, so this stage runs on the build
 # machine's own platform: a multi-arch build only emulates the stages below.
-FROM --platform=$BUILDPLATFORM docker.io/library/node:22-alpine@sha256:4e5e4d771c83a7427bf92fa7706b43a3bb0e0374ff2583319a4af2e46e05e694 AS build
+FROM --platform=$BUILDPLATFORM docker.io/library/node:22-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400 AS build
 WORKDIR /src
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
